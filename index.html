@@ -635,7 +635,7 @@
 
   // ── 로그인 게이트 (2026-11-28) — 허용한 구글 계정만 대시보드·데이터 접근 ──
   //    데이터 보호의 실제 장치는 Firestore 보안 규칙(같은 계정만 허용). 이 화면은 그 앞의 입구.
-  const ALLOWED_EMAILS = ['hyun911022@gmail.com'];
+  const ALLOWED_EMAILS = ['hyun911022@gmail.com', 'yuna.park07@gmail.com'];
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
