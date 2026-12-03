@@ -612,6 +612,64 @@
     /* 보관처별 재고 카드 */
     #stockLocationCard .pop-tbl { font-size:11px !important; }
     #stockLocationCard > div { padding:14px 13px !important; }
+
+    /* ══════ 가로 스크롤 제거 (2026-12-03) ══════ */
+    /* 미지급금 표 → 행마다 3줄 카드 (거래처·합계 / 품목 / 지급기한·공급가·세액) */
+    #payableBody { overflow-x:visible !important; }
+    #payableBody .pay-tbl { min-width:0 !important; display:block; margin-bottom:0 !important; }
+    #payableBody .pay-tbl thead { display:none; }
+    #payableBody .pay-tbl tbody { display:block; }
+    #payableBody .pay-tbl tr { display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:10px; row-gap:3px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--border); }
+    #payableBody .pay-tbl tbody tr:last-child { border-bottom:none; }
+    #payableBody .pay-tbl td { display:block; padding:0 !important; border:none !important; white-space:normal; min-width:0; }
+    #payableBody .pay-tbl td:nth-child(1) { grid-column:1 / 3; grid-row:1; font-size:12.5px; font-weight:600; color:var(--text) !important; }
+    #payableBody .pay-tbl td:nth-child(6) { grid-column:3; grid-row:1; font-size:12.5px; font-weight:700; }
+    #payableBody .pay-tbl td:nth-child(2) { grid-column:1 / 4; grid-row:2; font-size:11px; overflow-wrap:anywhere; }
+    #payableBody .pay-tbl td:nth-child(3) { grid-column:1; grid-row:3; text-align:left; font-size:11px; }
+    #payableBody .pay-tbl td:nth-child(4) { grid-column:2; grid-row:3; font-size:10.5px; color:var(--text3); }
+    #payableBody .pay-tbl td:nth-child(5) { grid-column:3; grid-row:3; font-size:10.5px; color:var(--text3); }
+    #payableBody .pay-tbl td:nth-child(4)::before { content:'공급 '; }
+    #payableBody .pay-tbl td:nth-child(5)::before { content:'세액 '; }
+    #payableBody .pay-tbl tr.pay-total { border-top:1px solid #2E3350; border-bottom:none; padding-top:10px; }
+    #payableBody .pay-tbl tr.pay-total td:nth-child(2), #payableBody .pay-tbl tr.pay-total td:nth-child(3) { display:none; }
+    #payableBody .pay-tbl tr.pay-total td:nth-child(1)::before { content:'합계'; }
+    #payableBody .pay-tbl tr.pay-total td:nth-child(4), #payableBody .pay-tbl tr.pay-total td:nth-child(5) { grid-row:2; }
+
+    /* 수익 시뮬레이션 표 → 상품별 카드 (상품·이익 / 정상가·판매가 / 비용 4칸) */
+    .sim-wrap { overflow-x:visible !important; }
+    .sim-tbl { min-width:0 !important; display:block; }
+    .sim-tbl thead { display:none; }
+    .sim-tbl tbody { display:block; }
+    .sim-tbl tr { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:8px; row-gap:8px; align-items:center; padding:12px 12px; }
+    .sim-tbl tbody tr:last-child { border-bottom:none !important; }
+    .sim-tbl td { display:block; padding:0 !important; min-width:0; }
+    .sim-tbl td:nth-child(1) { grid-column:1 / 3; grid-row:1; }
+    .sim-tbl td:nth-child(8) { grid-column:3 / 5; grid-row:1; }
+    .sim-tbl td:nth-child(2) { grid-column:1 / 3; grid-row:2; text-align:left !important; }
+    .sim-tbl td:nth-child(2)::before { content:'정상가 '; font-size:10px; }
+    .sim-tbl td:nth-child(3) { grid-column:3 / 5; grid-row:2; }
+    .sim-tbl td:nth-child(3) input { width:110px !important; font-size:16px !important; }
+    .sim-tbl td[data-label] { grid-row:3; text-align:left !important; font-size:10.5px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .sim-tbl td[data-label]::before { content:attr(data-label); display:block; font-size:9px; color:var(--text3); opacity:.75; margin-bottom:1px; }
+
+    /* 재고현황 · SKU별 출고 현황: 7열을 화면 폭에 맞게 압축 */
+    .stock-out-wrap { overflow-x:visible !important; }
+    .stock-out-tbl { font-size:11px !important; }
+    .stock-out-tbl th, .stock-out-tbl td { padding:6px 3px !important; font-size:inherit; }
+    .stock-out-tbl th { font-size:9px !important; letter-spacing:0 !important; white-space:nowrap; }
+    .stock-out-tbl td:first-child { white-space:normal; word-break:keep-all; }
+
+    /* 대시보드 · SKU 판매현황: 8열을 화면 폭에 맞게 압축 */
+    .sku-tbl-wrap { overflow-x:visible !important; }
+    .sku-tbl { min-width:0 !important; font-size:10.5px; }
+    .sku-tbl th, .sku-tbl td { padding:5px 3px; }
+    .sku-tbl th { font-size:9px; letter-spacing:0; }
+    .sku-tbl td:first-child { white-space:normal !important; word-break:keep-all; }
+
+    /* 재고현황 · 보관처별 재고: 좁은 폰(360px)에서 6열이 카드 밖으로 넘치지 않게 */
+    #stockLocationCard .pop-tbl th, #stockLocationCard .pop-tbl td { padding-left:2px !important; padding-right:2px !important; }
+    #stockLocationCard .pop-tbl td { font-size:10.5px; }
+    #stockLocationCard .pop-tbl td:first-child { white-space:normal; word-break:keep-all; }
   }
 
 </style>
@@ -1183,8 +1241,8 @@
     <!-- SKU별 출고 현황 -->
     <div class="card" style="margin-bottom:16px">
       <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:14px">SKU별 출고 현황</div>
-      <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <div class="stock-out-wrap" style="overflow-x:auto">
+        <table class="stock-out-tbl" style="width:100%;border-collapse:collapse;font-size:13px">
           <thead>
             <tr style="border-bottom:1px solid var(--border)">
               <th style="text-align:left;padding:8px 10px;color:var(--text3);font-size:10px;font-weight:600;letter-spacing:0.5px">SKU</th>
@@ -8921,10 +8979,10 @@ function renderSimulator(){
           <input type="number" value="${price}" oninput="simChangePrice('${p.id}', this.value)" data-cell="input" style="width:100px;padding:6px 10px;border:1px solid ${channelMeta.color}40;border-radius:6px;font-size:13px;color:var(--text);background:#12151F;text-align:right;font-weight:700">
           <div data-cell="discount" style="font-size:10px;color:${discountColor};margin-top:3px;font-weight:600;min-height:14px">${discount!==0 ? `${discount>0?'-':'+'}${Math.abs(discount)}%` : ''}</div>
         </td>
-        <td data-cell="vat" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${Math.round(result.breakdown.vat).toLocaleString()}</td>
-        <td data-cell="fee" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${Math.round(result.breakdown.fee).toLocaleString()}</td>
-        <td data-cell="etc" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${result.breakdown.etc.toLocaleString()}</td>
-        <td data-cell="gwp" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">${gwpDisplay}</td>
+        <td data-cell="vat" data-label="VAT" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${Math.round(result.breakdown.vat).toLocaleString()}</td>
+        <td data-cell="fee" data-label="수수료" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${Math.round(result.breakdown.fee).toLocaleString()}</td>
+        <td data-cell="etc" data-label="${isCoup?'풀필+OPP':'택배·포장'}" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${result.breakdown.etc.toLocaleString()}</td>
+        <td data-cell="gwp" data-label="GWP" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">${gwpDisplay}</td>
         <td data-cell="profit" style="padding:10px 12px;text-align:right">
           <div style="font-size:14px;font-weight:700;color:${result.profit>=0?'var(--text)':'#EF4444'}">${result.profit>=0?'+':'−'}₩${Math.abs(result.profit).toLocaleString()}</div>
           <div style="font-size:11px;color:${marginColor};margin-top:2px;font-weight:600">${result.margin.toFixed(1)}%</div>
@@ -8933,8 +8991,8 @@ function renderSimulator(){
   }).join('');
 
   document.getElementById('simulatorTableWrap').innerHTML = `
-    <div style="background:#0F1622;border:1px solid var(--border);border-radius:10px;overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:840px">
+    <div class="sim-wrap" style="background:#0F1622;border:1px solid var(--border);border-radius:10px;overflow-x:auto">
+      <table class="sim-tbl" style="width:100%;border-collapse:collapse;font-size:12px;min-width:840px">
         <thead>
           <tr style="background:#12151F;border-bottom:1px solid var(--border)">
             <th style="text-align:left;padding:10px 12px;color:${channelMeta.color};font-size:11px;font-weight:700;letter-spacing:0.5px">${channelMeta.label} 상품</th>
