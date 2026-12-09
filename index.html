@@ -1190,6 +1190,45 @@ span.nx-date{background:transparent;padding-left:0}
 #expiryRiskCard{grid-column:1/-1}
 #stockLocationCard>.nx-list,#expiryRiskCard>.nx-list{padding:0!important;border-radius:22px!important}
 #expiryRiskCard>.nx-card{padding:16px!important}
+
+/* ===== 10단계: 다듬기 ===== */
+.nx-big{font-size:28px!important;line-height:34px!important;letter-spacing:.36px!important}
+.nx-big.m,.nx-two .nx-big.m{font-size:22px!important;line-height:28px!important;letter-spacing:.35px!important}
+.ax-num{font-size:28px!important;line-height:34px!important}.ax-num2{font-size:22px!important;line-height:28px!important}
+#axT1,#nxPushT{font-size:28px!important;line-height:34px!important;letter-spacing:.36px!important}
+.nx-h2,.ax-sec{font-size:20px!important;line-height:25px!important;letter-spacing:.38px!important;margin:26px 4px 8px!important}
+.nx-h2.sm{font-size:17px!important;line-height:22px!important;letter-spacing:0!important;font-weight:600!important;margin:20px 4px 8px!important}
+.nx-h2.sm span{font-size:15px}
+.nx-row .tx>div,.nx-row .val,.nx-srow .tx>div,.nx-srow .val{font-size:16px;line-height:21px}
+.nx-row{min-height:56px}
+/* 선택 = 파랑 */
+.nx-seg i{background:#0091FF!important}
+.ax-seg button.on{background:#0091FF!important;color:#fff!important}
+/* 누적 막대 */
+.nx-bars b.st{background:transparent!important;display:flex;flex-direction:column-reverse;overflow:hidden;transition:opacity .15s,height .45s var(--nx-ease)}
+.nx-bars b.st u{display:block;min-height:1px}
+.nx-bars.sel b.st:not(.on){opacity:.3}
+.nx-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:13px;line-height:18px;color:var(--nx-l2)}
+.nx-leg span{display:inline-flex;align-items:center;gap:6px}
+.nx-leg i{width:8px;height:8px;border-radius:50%}
+/* 창(시트) */
+.modal-bg{z-index:400!important;background:rgba(0,0,0,.5)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:flex-end!important;justify-content:center!important;padding:0!important}
+.modal{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:560px!important;max-height:88vh!important;max-height:88dvh!important;display:block!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:28px 28px 0 0!important;padding:0 0 calc(24px + env(safe-area-inset-bottom))!important;animation:nxUp .42s var(--nx-ease);box-sizing:border-box}
+@keyframes nxUp{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+@media(min-width:821px){.modal-bg{align-items:center!important}.modal{border-radius:28px!important;padding-bottom:20px!important}}
+.modal::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--nx-l3);margin:8px auto 0}
+.modal-header{position:sticky!important;top:0;z-index:3;background:#1C1C1E!important;padding:10px 16px 12px!important;border:0!important;border-radius:0!important;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-header h2{font-size:20px!important;line-height:25px!important;font-weight:700!important;color:#fff!important;letter-spacing:.38px}
+.modal-close{flex:none;position:relative;width:30px!important;height:30px!important;border-radius:50%!important;background:rgba(120,120,128,.32)!important;color:rgba(235,235,245,.6)!important;font-size:20px!important;line-height:1!important;display:flex!important;align-items:center;justify-content:center;padding:0 0 2px!important;border:0!important;cursor:pointer}
+.modal-close::after{content:"";position:absolute;inset:-10px}
+.modal .modal-body{overflow:visible!important;padding:0 16px 4px!important;flex:none!important}
+.modal .modal-footer{position:sticky!important;bottom:0;background:#1C1C1E!important;border:0!important;padding:12px 16px!important;display:flex;gap:8px}
+.modal .modal-footer .btn-save,.modal .modal-footer .btn-cancel{flex:1;min-height:50px;border-radius:14px!important;font-size:17px!important;font-weight:600!important}
+.modal .btn-cancel{background:rgba(120,120,128,.24)!important;color:#fff!important}
+.modal .nx-card,.modal .nx-list{background:#2C2C2E!important}
+.modal .nx-h2.sm:first-child{margin-top:4px!important}
+body.nx-modal .ax-tabbar{transform:translate(-50%,130px)!important;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.modal{animation:none}}
 </style>
 
 <script type="module">
@@ -1499,7 +1538,7 @@ span.nx-date{background:transparent;padding-left:0}
 
     <h2 class="nx-h2">하이라이트</h2>
     <div class="nx-card"><div class="nx-hd" style="color:#FF9230"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>이커머스 목표</div><div id="achieveWrap"></div></div>
-    <div class="nx-card" id="nxDaily"><div class="nx-hd" style="color:#6D7CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>이커머스 일 매출</div>
+    <div class="nx-card" id="nxDaily"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>이커머스 일 매출</div>
       <div class="nx-big m" id="nxDayNum">-</div><div class="nx-cap" id="nxDayCap"></div>
       <div class="nx-seg" id="nxSeg"><i></i><button class="on">전체</button><button>자사몰</button><button>네이버</button><button>쿠팡</button><button>무신사</button></div>
       <div id="nxBars"></div>
@@ -1850,11 +1889,11 @@ span.nx-date{background:transparent;padding-left:0}
 <div class="modal-bg" id="profitDetailBg" onclick="if(event.target===this)closeProfitDetail()">
   <div class="modal" style="max-width:400px">
     <div class="modal-header" style="background:#1C1C1E">
-      <h2 style="color:#fff">예상 손익 계산 내역</h2>
+      <h2 style="color:#fff">이커머스 손익</h2>
       <button class="modal-close" onclick="closeProfitDetail()" style="color:#fff">×</button>
     </div>
     <div class="modal-body" style="padding:0">
-      <div id="profitDetailBody" style="padding:20px"></div>
+      <div id="profitDetailBody"></div>
     </div>
   </div>
 </div>
@@ -6229,58 +6268,26 @@ function openProfitDetail(){
   const totFulfil=Math.round(mRecs.reduce((s,r)=>s+(r.coupang?.fulfil||0),0)/1.1);
   const totCoupon=mRecs.reduce((s,r)=>s+(r.coupang?.coupon||0),0);
 
-  const row=(label,val,color='var(--text)',plus=false,sub='')=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-      <div>
-        <div style="font-size:13px;color:var(--text2)">${label}</div>
-        ${sub?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${sub}</div>`:''}
-      </div>
-      <div style="font-size:15px;font-weight:700;color:${color}">${plus&&val>0?'+':''}₩${Math.abs(Math.round(val)).toLocaleString()}</div>
-    </div>`;
-
+  const row=(label,val,color,plus,sub='')=>`<div class="nx-srow"><div class="top"><div class="tx"><div>${label}</div>${sub?`<span>${sub}</span>`:''}</div><div class="val">${plus?(val>0?'+':val<0?'−':''):'−'}₩${Math.abs(Math.round(val)).toLocaleString()}</div></div></div>`;
+  const _costTot = metaAd+naverAd+agencyDaily+_ecExpD;
+  const _monthExp = (typeof expenses!=='undefined' ? expenses : []).filter(x=>x.date && x.date.startsWith(month) && x.category==='ecommerce').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const _costRows = [
+    metaAd>0?row('메타 광고비', metaAd, '', false, `₩86,404/일 × 4/19까지`):'',
+    naverAd>0?row('네이버 광고비', naverAd, '', false, `₩9,058/일 × 4/13까지`):'',
+    agencyDaily>0?row('대행료', agencyDaily, '', false, `₩700,000 × 4/20까지 일할`):'',
+    _monthExp.map(x=>`<div class="nx-srow"><div class="top"><div class="tx"><div>${x.note||'기타 비용'}</div><span>${x.date} · 기타 부대비용</span></div><div class="val">−₩${(x.amount||0).toLocaleString()}</div></div><div class="act"><i></i><button class="nx-chip go" onclick="openExpenseModal(${expenses.indexOf(x)})">수정</button></div></div>`).join('')
+  ].join('');
   const html = `
-    <div style="font-size:11px;color:var(--text3);margin-bottom:14px">${month} · ${days}일 누계 기준 (${daysInMonth}일 중)</div>
-
-    <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:4px">매출이익</div>
-    ${row('자사몰 매출이익', totCprf, '#6D7CFF', true, `수수료·택배·포장·부자재·GWP 차감`)}
-    ${row('네이버 매출이익', totNprf, '#30D158', true, `수수료·택배·포장·부자재·GWP 차감`)}
-    ${row('쿠팡 매출이익', totOprf, '#FF4245', true, `풀필 -₩${totFulfil.toLocaleString()} · 쿠폰 -₩${totCoupon.toLocaleString()} 차감`)}
-    ${totMprf2>0?row('무신사 매출이익', totMprf2, '#00D2E0', true, `수수료·택배·포장·부자재 차감`):''}
-    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--border)">
-      <div style="font-size:13px;font-weight:700;color:var(--text)">합계 매출이익</div>
-      <div style="font-size:15px;font-weight:700;color:var(--text)">+₩${Math.round(totPrf).toLocaleString()}</div>
+    <div class="nx-card"><div class="nx-cap" style="margin:0 0 2px">예상 손익</div><div class="nx-big" style="color:${isPos?'#30D158':'#FF4245'}">${isPos?'+':'−'}₩${Math.abs(netProfit).toLocaleString()}</div><div class="nx-cap">${month} · ${days}일 누계 (${daysInMonth}일 중) · VAT 별도</div></div>
+    <h2 class="nx-h2 sm">매출이익<span>+₩${Math.round(totPrf).toLocaleString()}</span></h2>
+    <div class="nx-list">
+      ${row('자사몰', totCprf, '', true, `수수료·택배·포장·부자재·GWP 차감`)}
+      ${row('네이버', totNprf, '', true, `수수료·택배·포장·부자재·GWP 차감`)}
+      ${row('쿠팡', totOprf, '', true, `풀필 −₩${totFulfil.toLocaleString()} · 쿠폰 −₩${totCoupon.toLocaleString()} 차감`)}
+      ${totMprf2>0?row('무신사', totMprf2, '', true, `수수료·택배·포장·부자재 차감`):''}
     </div>
-
-    <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin:14px 0 4px">차감 비용</div>
-    ${metaAd>0?row('메타 광고비', metaAd, '#FF4245', false, `₩86,404/일 × 4/19까지`):''}
-    ${naverAd>0?row('네이버 광고비', naverAd, '#FF4245', false, `₩9,058/일 × 4/13까지`):''}
-    ${agencyDaily>0?row('대행료', agencyDaily, '#FF4245', false, `₩700,000 × 4/20까지 일할`):''}
-    ${(()=>{
-      const monthExp = (typeof expenses!=='undefined' ? expenses : []).filter(x=>x.date && x.date.startsWith(month) && x.category==='ecommerce').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-      if(monthExp.length===0) return '';
-      return monthExp.map(x=>{
-        const realIdx = expenses.indexOf(x);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
-          <div>
-            <div style="font-size:13px;color:var(--text2)">${x.note||'기타 비용'}</div>
-            <div style="font-size:11px;color:var(--text3);margin-top:2px">${x.date} · 기타 부대비용</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <div style="font-size:15px;font-weight:700;color:#FF4245">-₩${(x.amount||0).toLocaleString()}</div>
-            <button onclick="openExpenseModal(${realIdx})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:11px;padding:2px 4px">수정</button>
-          </div>
-        </div>`;
-      }).join('');
-    })()}
-    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:2px solid var(--border)">
-      <div style="font-size:13px;font-weight:700;color:var(--text)">합계 차감</div>
-      <div style="font-size:15px;font-weight:700;color:#FF4245">-₩${(metaAd+naverAd+agencyDaily+_ecExpD).toLocaleString()}</div>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;margin-top:4px;background:${isPos?'#1C1C1E':'#1C1C1E'};border-radius:10px;padding:14px 16px;margin-top:12px">
-      <div style="font-size:15px;font-weight:700;color:#fff">예상 손익</div>
-      <div style="font-size:20px;font-weight:700;color:${isPos?'#30D158':'#FF4245'}">${isPos?'+':'-'}₩${Math.abs(netProfit).toLocaleString()}</div>
-    </div>`;
+    <h2 class="nx-h2 sm">차감 비용<span>−₩${_costTot.toLocaleString()}</span></h2>
+    ${_costRows.trim()?`<div class="nx-list">${_costRows}</div>`:`<p class="nx-foot" style="margin:0 4px">이번 달 차감 비용이 없습니다.</p>`}`;
 
   document.getElementById('profitDetailBody').innerHTML = html;
   document.getElementById('profitDetailBg').classList.add('open');
@@ -9361,15 +9368,23 @@ document.addEventListener('click',function(e){
   window.nxPop=function(){if(!P.classList.contains('in'))return;P.classList.remove('in');document.body.classList.remove('nx-pushed');timer=setTimeout(flush,430);};
   window.nxPushId=function(id,title){var n=$(id);if(n)nxPush(title,n);};
   var _sw=switchTab;switchTab=window.switchTab=function(t){if(P.classList.contains('in')){P.classList.remove('in');document.body.classList.remove('nx-pushed');flush();}_sw(t);};
+  /* 창이 열리면 배경 고정 */
+  var locked=false,ly=0;
+  function lock(){var any=document.querySelector('.modal-bg.open');
+    if(any&&!locked){ly=window.scrollY;locked=true;var b=document.body;b.style.position='fixed';b.style.top=(-ly)+'px';b.style.left='0';b.style.right='0';b.classList.add('nx-modal');}
+    else if(!any&&locked){locked=false;var b2=document.body;b2.style.position='';b2.style.top='';b2.style.left='';b2.style.right='';b2.classList.remove('nx-modal');window.scrollTo(0,ly);}}
+  [].forEach.call(document.querySelectorAll('.modal-bg'),function(m){new MutationObserver(lock).observe(m,{attributes:true,attributeFilter:['class']});
+    m.addEventListener('click',function(e){if(e.target===m&&m.classList.contains('open')){var x=m.querySelector('.modal-close');if(x)x.click();}});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=document.querySelector('.modal-bg.open .modal-close');if(m)m.click();}});
   /* 막대 */
   function monthLabel(){var v=(($('monthSelect')||{}).value||'').split('-');return v[1]?(+v[1])+'월':'';}
-  function bars(host,numEl,capEl,d,color,totalCap,label){
+  function bars(host,numEl,capEl,d,color,totalCap,label,stack){
     var n=d.length,mx=Math.max.apply(null,d.concat([1])),lastI=-1;d.forEach(function(v,i){if(v>0)lastI=i;});
-    var h='';for(var i=0;i<n;i++){h+=(i<=lastI)?'<b data-i="'+i+'" style="height:'+Math.max(3,d[i]/mx*100)+'%"></b>':'<b class="f" style="height:3px"></b>';}
+    var h='';for(var i=0;i<n;i++){h+=(i<=lastI)?'<b data-i="'+i+'" class="'+(stack?'st':'')+'" style="height:'+Math.max(3,d[i]/mx*100)+'%">'+(stack?stack.map(function(x){return x.d[i]>0?'<u style="flex:'+x.d[i]+' 0 0;background:'+x.c+'"></u>':'';}).join(''):'')+'</b>':'<b class="f" style="height:3px"></b>';}
     var q=Math.round(n/4);
-    host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>';
+    host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>'+(stack?'<div class="nx-leg">'+stack.map(function(x){return '<span><i style="background:'+x.c+'"></i>'+x.n+'</span>';}).join('')+'</div>':'');
     var el=host.firstChild,total=d.reduce(function(a,b){return a+b},0);
-    function pick(i){[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
+    function pick(i){el.classList.toggle('sel',i!=null);[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
       if(i==null){numEl.textContent=won(total);capEl.textContent=totalCap;}else{numEl.textContent=won(d[i]);capEl.textContent=monthLabel()+' '+(i+1)+'일 '+label;}}
     function at(e){var r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*n);return (i>=0&&i<=lastI)?i:null;}
     var down=false;
@@ -9384,7 +9399,7 @@ document.addEventListener('click',function(e){
     var d,c,l,cap;
     if(segK===0){d=ds[0].map(function(_,i){return ds.reduce(function(a,x){return a+(x[i]||0)},0)});c='#6D7CFF';l='이커머스 매출';cap=monthLabel()+' 이커머스 누적';}
     else{d=ds[segK-1];c=COLS[segK-1];l=NAMES[segK-1]+' 매출';cap=monthLabel()+' '+NAMES[segK-1]+' 누적';}
-    bars($('nxBars'),$('nxDayNum'),$('nxDayCap'),d,c,cap,l);}
+    bars($('nxBars'),$('nxDayNum'),$('nxDayCap'),d,c,cap,l,segK===0?ds.map(function(x,i){return {d:x,c:COLS[i],n:NAMES[i]};}):null);}
   var seg=$('nxSeg');
   if(seg){var th=seg.querySelector('i'),bs=[].slice.call(seg.querySelectorAll('button'));th.style.width='calc((100% - 4px)/'+bs.length+')';
     bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(x){x.classList.toggle('on',x===b)});th.style.transform='translateX('+(k*100)+'%)';segK=k;sync();};});}
