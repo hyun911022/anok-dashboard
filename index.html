@@ -7614,10 +7614,15 @@ function buildAlerts(){
     }
     const soon = rows.filter(r=>r.payDate && D(r.payDate)>=0 && D(r.payDate)<=21)
                      .sort((a,b)=>a.payDate.localeCompare(b.payDate));
-    if(soon.length){
-      const nd = D(soon[0].payDate);
-      A.push({lv:1, txt:`${nd===0?'오늘':'D-'+nd} 입금 예정 ${won(soon.reduce((s,r)=>s+r.vatIncl,0))}`,
-              sub:`${soon.length}건 · ${soon[0].payDate.slice(5)} ${soon[0].client}`, tab:'settlement'});
+    const dueToday = soon.filter(r=>D(r.payDate)===0), dueLater = soon.filter(r=>D(r.payDate)>0);
+    if(dueToday.length){
+      A.push({lv:1, txt:`오늘 입금 예정 ${won(dueToday.reduce((s,r)=>s+r.vatIncl,0))}`,
+              sub:`${dueToday.length}건 · ${[...new Set(dueToday.map(r=>r.client))].slice(0,2).join(', ')}`, tab:'settlement'});
+    }
+    if(dueLater.length){
+      const nd = D(dueLater[0].payDate);
+      A.push({lv:dueToday.length?2:1, txt:`3주 내 입금 예정 ${won(dueLater.reduce((s,r)=>s+r.vatIncl,0))}`,
+              sub:`${dueLater.length}건 · 가장 빠른 건 D-${nd} ${dueLater[0].payDate.slice(5)} ${dueLater[0].client}`, tab:'settlement'});
     }
     // 미수금 총액 (정보)
     const totalAR = rows.reduce((s,r)=>s+r.vatIncl,0);
