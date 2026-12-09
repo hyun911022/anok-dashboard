@@ -8583,6 +8583,10 @@ function renderAnnual(){
   const T = {rev:sum('rev'), prf:sum('prf'), units:sum('units'), e:sum('eRev'), b:sum('bRev'), p:sum('pRev'), eNet:sum('eNet'), bNet:sum('bNet'), pPrf:sum('pPrf'),
              eU:sum('eUnits'), bU:sum('bUnits'), pU:sum('pUnits'), ecAd:sum('ecAd'), ePrf:sum('ePrf'), sell:sum('popSellout')};
   const best = rows.reduce((a,r)=>r.rev>a.rev?r:a, rows[0]);
+  // 최근 3개월 월평균 매출: 진행 중인 달 제외, 완결월 3개 vs 직전 3개
+  const doneRows = rows.filter(r=>!r.partial);
+  const win = arr => arr.length ? {avg: arr.reduce((s,r)=>s+r.rev,0)/arr.length, span: arr.length>1?`${arr[0].m}~${arr[arr.length-1].m}월`:`${arr[0].m}월`} : null;
+  const R3 = win(doneRows.slice(-3)), P3raw = win(doneRows.slice(-6,-3)), P3 = (P3raw && P3raw.avg>0) ? P3raw : null;
   const growthX = first.rev>0 ? (last.rev/first.rev) : null;
   const cmgr = (first.rev>0 && n>1) ? (Math.pow(last.rev/first.rev, 1/(n-1))-1)*100 : null;
   const Q = [1,2,3,4].map(q=>{ const qr = rows.filter(r=>Math.ceil(r.m/3)===q); if(!qr.length) return null;
@@ -8732,7 +8736,7 @@ function renderAnnual(){
     <div class="a-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:24px">
       ${kpi('누계 매출', man(T.rev), '만원', `월평균 ${man(T.rev/n)}만원 · 최고 ${best.m}월 ${man(best.rev)}만원`)}
       ${kpi('누계 순이익', man(T.prf), '만원', `이익률 ${pct(T.prf,T.rev)} · 월평균 ${man(T.prf/n)}만원`, T.prf>=0?C.gold:C.red)}
-      ${kpi('월 매출 성장', growthX?growthX.toFixed(1):'–', '배', `${first.m}월 ${man(first.rev)}만원 → ${last.m}월 ${man(last.rev)}만원${cmgr!==null?` · 월평균 +${cmgr.toFixed(0)}%`:''}`, C.gold)}
+      ${kpi('최근 3개월 월평균 매출', R3?man(R3.avg):'–', '만원', R3?`${R3.span} 완결월 기준${P3?` · 직전 ${P3.span} ${man(P3.avg)}만원 대비 <b style="color:${R3.avg>=P3.avg?C.gold:C.red}">${R3.avg>=P3.avg?'+':''}${Math.round((R3.avg/P3.avg-1)*100)}%</b>`:''}`:'완결월 없음', C.gold)}
       ${kpi('누계 출고', T.units.toLocaleString(), '개', `월평균 ${Math.round(T.units/n).toLocaleString()}개 · ${last.m}월 ${last.units.toLocaleString()}개`)}
     </div>
     <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">${qCards}</div>
