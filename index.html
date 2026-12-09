@@ -8728,7 +8728,7 @@ function renderAnnual(){
       <div>
         <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:${C.gold};text-transform:uppercase">ANOK · Annual Performance ${year}</div>
         <div class="a-title" style="font-size:28px;font-weight:800;letter-spacing:-0.8px;margin-top:8px;line-height:1.15">${year}년 사업 성과</div>
-        <div class="a-sub" style="font-size:13px;color:${C.sub};margin-top:8px">${first.m}~${last.m}월 ${n}개월 집계 — 누계 매출 <b style="color:${C.txt}">${eok(T.rev)}억원</b> · 순이익 <b style="color:${C.gold}">${man(T.prf)}만원</b> (${pct(T.prf,T.rev)}) · 월 매출 ${first.m}월 대비 <b style="color:${C.gold}">${growthX?growthX.toFixed(1)+'배':'–'}</b></div>
+        <div class="a-sub" style="font-size:13px;color:${C.sub};margin-top:8px">${first.m}~${last.m}월 ${n}개월 집계 — 누계 매출 <b style="color:${C.txt}">${eok(T.rev)}억원</b> · 순이익 <b style="color:${C.gold}">${man(T.prf)}만원</b> (${pct(T.prf,T.rev)})</div>
       </div>
       <div class="a-meta" style="text-align:right;font-size:11px;color:${C.sub};line-height:1.7">PERFECT DRIVE INC.<br>기준일 ${today}${last.partial?` · ${last.m}월은 ${last.partial}일까지`:''}<br>단위 만원 · VAT 별도</div>
     </div>
