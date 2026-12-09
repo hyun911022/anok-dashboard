@@ -2406,7 +2406,7 @@ window.__authReady = new Promise(res => { window.__resolveAuth = res; });
 // ── 신제품 SKU (2026-11-27) — 단품만(세트 없음). 재고·팝업·B2B·채널 입력 전부 STOCK_SKUS로 함께 돈다 ──
 const NEW_SKUS = ['handcream_sig','handcream_van','roomspray'];
 const NEW_SKU_NAMES  = {handcream_sig:'핸드크림 시그니처', handcream_van:'핸드크림 바닐라', roomspray:'룸스프레이'};
-const NEW_SKU_COLORS = {handcream_sig:'#6D7CFF', handcream_van:'#FFD600', roomspray:'#3CD3FE'};
+const NEW_SKU_COLORS = {handcream_sig:'#6D7CFF', handcream_van:'#FFD600', roomspray:'#30D158'};
 // 신제품 행은 수량이 하나라도 있을 때만 표에 표시 (기존 5종은 항상 표시)
 function _showSku(k, ...vals){ return !NEW_SKUS.includes(k) || vals.some(v=>(v||0)!==0); }
 // ── 5월 광고비 설정 ── 오가닉 운영, 광고비 없음
@@ -3831,8 +3831,8 @@ function renderSkuProfit(mRecs){
   // SKU별 판매량·매출·수익 집계
   // 단품 SKU 정의
   const SKUS = [
-    { key:'shampoo',    name:'샴푸',      color:'#30D158' },
-    { key:'treatment',  name:'트리트먼트', color:'#30D158' },
+    { key:'shampoo',    name:'샴푸',      color:'#F2E6C4' },
+    { key:'treatment',  name:'트리트먼트', color:'#F2E6C4' },
     { key:'bodywash',   name:'바디워시',   color:'#30D158' },
     { key:'bodylotion', name:'바디로션',   color:'#30D158' },
     { key:'wego120',    name:'위고슬림핏', color:'#FF4245' },
@@ -3997,7 +3997,7 @@ function renderSkuProfit(mRecs){
 const STOCK_KEY = 'anok_stock_v2';
 const STOCK_SKUS = ['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS];
 const STOCK_SKU_NAMES = {shampoo:'샴푸', treatment:'트리트먼트', bodywash:'바디워시', bodylotion:'바디로션', wego120:'위고슬림핏'};
-const STOCK_COLORS = {shampoo:'#30D158', treatment:'#30D158', bodywash:'#30D158', bodylotion:'#30D158', wego120:'#FF4245'};
+const STOCK_COLORS = {shampoo:'#F2E6C4',treatment:'#F2E6C4', bodywash:'#30D158', bodylotion:'#30D158', wego120:'#FF4245'};
 Object.assign(STOCK_SKU_NAMES, NEW_SKU_NAMES); Object.assign(STOCK_COLORS, NEW_SKU_COLORS);
 
 // 초기 재고 (최초 1회 설정, 이후 이월)
@@ -4379,7 +4379,7 @@ function renderStock(){
   const TARGET_DAYS_STOCK = 90; // 적정 기준 3개월
   const OVERSTOCK_SKUS = ['shampoo','treatment','bodywash','bodylotion'];
   const OVERSTOCK_NAMES = {shampoo:'샴푸',treatment:'트리트먼트',bodywash:'바디워시',bodylotion:'바디로션',wego120:'위고슬림핏'};
-  const OVERSTOCK_COLORS = {shampoo:'#30D158',treatment:'#30D158',bodywash:'#30D158',bodylotion:'#30D158',wego120:'#FF4245'};
+  const OVERSTOCK_COLORS = {shampoo:'#F2E6C4',treatment:'#F2E6C4',bodywash:'#30D158',bodylotion:'#30D158',wego120:'#FF4245'};
 
   const overstockEl = document.getElementById('overstockCard');
   if(overstockEl){
@@ -4529,7 +4529,7 @@ function renderStock(){
 
     const _sc = dl===null?'#8E8E93':(dl<30?'#FF4245':(dl>270?'#FF9230':'#30D158'));
     return `<div class="ax-card ax-stkc">
-      <div class="ax-h" style="color:${_sc}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>${STOCK_SKU_NAMES[k]}</span><em>일평균 ${avg>0?avg.toFixed(1)+'개':'집계 중'}</em></div>
+      <div class="ax-h" style="color:${color||'#8E8E93'}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>${STOCK_SKU_NAMES[k]}</span><em>일평균 ${avg>0?avg.toFixed(1)+'개':'집계 중'}</em></div>
       <div class="ax-num2">${stock.toLocaleString()}<i>개</i>${(_fcStock[k]||0)>0?`<i>· FC ${(_fcStock[k]||0).toLocaleString()} 별도</i>`:''}</div>
       ${batchRows?`<div class="ax-bts"><div class="ax-bts-t">배치</div>${batchRows}</div>`:''}
     </div>`;
@@ -5502,7 +5502,7 @@ function onNewClientToggle(){
 // ══════════════════════════════════════════════════
 const ORDER_SKUS = ['shampoo','treatment','bodywash','bodylotion','wego120'];
 const ORDER_SKU_NAMES = {shampoo:'샴푸',treatment:'트리트먼트',bodywash:'바디워시',bodylotion:'바디로션',wego120:'위고슬림핏'};
-const ORDER_COLORS = {shampoo:'#30D158',treatment:'#30D158',bodywash:'#30D158',bodylotion:'#30D158',wego120:'#FF4245'};
+const ORDER_COLORS = {shampoo:'#F2E6C4',treatment:'#F2E6C4',bodywash:'#30D158',bodylotion:'#30D158',wego120:'#FF4245'};
 const TARGET_DAYS = 90; // 3개월치 목표 재고
 const LEAD_TIME_PROD = 60; // 생산 리드타임 (일)
 
