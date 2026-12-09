@@ -1150,6 +1150,32 @@ body.nx-pushed{overflow:hidden}
 #nxPushBody .strat3-grid{grid-template-columns:1fr!important}
 #nxPushBody #insightCards>*,#nxPushBody #insightChannelRow>*{background:#1C1C1E!important;border-radius:22px!important;padding:16px!important;border:0!important}
 @media (prefers-reduced-motion:reduce){#nxPush,.ax-tabbar,.nx-lens,.ax-sheet,.nx-bars b{transition:none!important}}
+
+/* ===== 8단계: 정산 ===== */
+#settlementSummary,#payableSummary{display:block!important;margin:0!important}
+.nx-h2{display:flex;justify-content:space-between;align-items:baseline}
+.nx-h2 span{font-size:17px;font-weight:400;letter-spacing:0;color:rgba(235,235,245,.6)}
+.nx-row.still{cursor:default}.nx-row.still:active{background:transparent}
+.nx-srow{padding:12px 16px;position:relative}
+.nx-srow+.nx-srow::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--nx-sep)}
+.nx-srow .top{display:flex;gap:12px;align-items:flex-start}
+.nx-srow .tx{flex:1;min-width:0}
+.nx-srow .tx>div{font-size:17px;line-height:22px;color:#fff}
+.nx-srow .tx>span,.nx-srow .val span{display:block;font-size:13px;line-height:18px;color:var(--nx-l2)}
+.nx-srow .val{text-align:right;font-size:17px;line-height:22px;color:#fff;white-space:nowrap}
+.nx-srow .act{display:flex;align-items:center;gap:6px;margin-top:10px}
+input.nx-date{width:126px;font-size:13px;padding:5px 8px}
+.nx-srow .nx-chip{font-size:13px;padding:0 10px}
+.nx-srow .act i{flex:1}
+.nx-date{font:inherit;font-size:15px;line-height:20px;color:#fff;background:rgba(120,120,128,.24);border:0;border-radius:8px;padding:5px 10px;min-height:30px;color-scheme:dark;cursor:pointer}
+span.nx-date{background:transparent;padding-left:0}
+.nx-date.bad{box-shadow:inset 0 0 0 1px #FF4245}
+.nx-chip,.nx-tint{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:0 12px;border-radius:15px;font-size:15px;line-height:20px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;transition:opacity .15s,transform .15s}
+.nx-chip:active,.nx-tint:active{opacity:.6;transform:scale(.96)}
+.nx-chip.go,.nx-tint{background:rgba(0,145,255,.18);color:#0091FF}
+.nx-chip.ok{background:rgba(48,209,88,.18);color:#30D158}
+.nx-chip.wait{background:rgba(120,120,128,.24);color:#FF9230}
+.nx-empty{padding:60px 20px;text-align:center;color:var(--nx-l2);font-size:15px;line-height:20px}
 </style>
 
 <script type="module">
@@ -4811,40 +4837,23 @@ function _stlRow(r, mode){
   if(mode!=='done' && r.payDate && !valid){ ddayTxt = '날짜 형식 오류'; ddayColor = '#FF4245'; }
   else if(mode==='overdue' && valid){ ddayTxt = `${Math.abs(dday)}일 경과`; ddayColor = '#FF4245'; }
   else if(mode==='upcoming' && valid){
-    if(dday > 0){ ddayTxt = `D-${dday}`; ddayColor = dday<=7 ? '#FFD600' : 'var(--text3)'; }
-    else if(dday === 0){ ddayTxt = '오늘'; ddayColor = '#FFD600'; }
-    else { ddayTxt = `예정일 ${Math.abs(dday)}일 지남 · 이번 달 내`; ddayColor = '#FFD600'; }
+    if(dday > 0){ ddayTxt = `D-${dday}`; ddayColor = dday<=7 ? '#FF9230' : 'var(--text3)'; }
+    else if(dday === 0){ ddayTxt = '오늘'; ddayColor = '#FF9230'; }
+    else { ddayTxt = `예정일 ${Math.abs(dday)}일 지남 · 이번 달 내`; ddayColor = '#FF9230'; }
   }
   else if(mode==='done'){ ddayTxt = '입금 완료'; ddayColor = '#30D158'; }
   else if(mode==='nodate' && r.outDate){ ddayTxt = `익월 정산 기준 ${_stlNextMonth(r.outDate)} 예상`; ddayColor = 'var(--text3)'; }
 
   // 정산 완료 건은 입력칸 없이 텍스트만 · 나머지는 클릭하면 캘린더가 바로 열림
   const dateCell = (mode==='done')
-    ? `<span style="font-size:13px;font-weight:700;color:var(--text)">${r.paidDate || (valid?r.payDate:'') || '입금 완료'}</span>`
-    : `<input type="date" value="${valid?r.payDate:''}" onchange="setSettlementDate('${r.src}', ${r.idx}, this.value)"
-        onclick="if(this.showPicker)this.showPicker()" onfocus="if(this.showPicker)this.showPicker()"
-        style="padding:5px 8px;border:1px solid ${valid?'var(--border)':'#FF4245'};border-radius:6px;font-size:12px;font-weight:600;color:var(--text);background:#2C2C2E;cursor:pointer">`
-      + (r.payDate && !valid ? `<span style="font-size:11px;color:#FF4245">입력값: ${r.payDate}</span>` : '');
-
-  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
-    <div style="min-width:150px">
-      <div style="display:flex;align-items:center;gap:7px;margin-bottom:3px">
-        ${dateCell}
-        ${ddayTxt?`<span style="font-size:11px;font-weight:700;color:${ddayColor}">${ddayTxt}</span>`:''}
-      </div>
-      <div style="font-size:12px;color:var(--text2);font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap">${r.client}
-        ${r.src==='b2b' ? `<span onclick="toggleTaxIssued('${r.src}', ${r.idx})" title="${r.taxIssued?'클릭하면 미발행으로 되돌립니다':'클릭하면 세금계산서 발행 처리'}"
-          style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;cursor:pointer;white-space:nowrap;border:1px solid ${r.taxIssued?'rgba(48,209,88,0.5)':'rgba(255,214,0,0.5)'};color:${r.taxIssued?'#30D158':'#FFD600'};background:${r.taxIssued?'rgba(48,209,88,0.1)':'rgba(255,214,0,0.1)'}">${r.taxIssued?`계산서 ${r.taxDate?r.taxDate.slice(5).replace('-','/'):'발행'}`:'계산서 미발행'}</span>` : ''}
-      </div>
-      <div style="font-size:11px;color:var(--text3)">${r.src==='gb'?'종료':'출고'} ${r.outDate}</div>
-    </div>
-    <div style="text-align:right;display:flex;align-items:center;gap:12px">
-      <div>
-        <div style="font-size:13px;font-weight:700;color:#0091FF">₩${r.vatIncl.toLocaleString()}</div>
-        <div style="font-size:11px;color:var(--text3)">공급가 ₩${r.supply.toLocaleString()}</div>
-      </div>
-      <button onclick="toggleSettlementPaid('${r.src}', ${r.idx})" style="padding:5px 11px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:0;background:${r.paid?'rgba(48,209,88,0.12)':'#1C1C1E'};color:${r.paid?'#30D158':'var(--text2)'};white-space:nowrap">${r.paid?'입금완료':'입금확인'}</button>
-    </div>
+    ? `<span class="nx-date">${r.paidDate || (valid?r.payDate:'') || '입금 완료'}</span>`
+    : `<input type="date" class="nx-date${valid?'':' bad'}" value="${valid?r.payDate:''}" onchange="setSettlementDate('${r.src}', ${r.idx}, this.value)"
+        onclick="if(this.showPicker)this.showPicker()" onfocus="if(this.showPicker)this.showPicker()">`
+      + (r.payDate && !valid ? `<span style="font-size:13px;color:#FF4245">입력값 ${r.payDate}</span>` : '');
+  return `<div class="nx-srow">
+    <div class="top"><div class="tx"><div>${r.client}</div><span>${r.src==='gb'?'종료':'출고'} ${r.outDate}${ddayTxt?` · <em style="font-style:normal;color:${ddayColor==='var(--text3)'?'inherit':ddayColor}">${ddayTxt}</em>`:''}</span></div>
+      <div class="val">₩${r.vatIncl.toLocaleString()}<span>공급가 ₩${r.supply.toLocaleString()}</span></div></div>
+    <div class="act">${dateCell}${r.src==='b2b' ? `<button class="nx-chip ${r.taxIssued?'ok':'wait'}" onclick="toggleTaxIssued('${r.src}', ${r.idx})" title="${r.taxIssued?'누르면 미발행으로 되돌립니다':'누르면 세금계산서 발행 처리'}">${r.taxIssued?`계산서 ${r.taxDate?r.taxDate.slice(5).replace('-','/'):'발행'}`:'계산서 미발행'}</button>` : ''}<i></i><button class="nx-chip ${r.paid?'ok':'go'}" onclick="toggleSettlementPaid('${r.src}', ${r.idx})">${r.paid?'입금 완료':'입금 확인'}</button></div>
   </div>`;
 }
 
@@ -4880,11 +4889,11 @@ function renderSettlement(){
   const totalDone = sum(done);
 
   if(sumEl){
-    const card = (label, val, color, sub, key) => `<div ${key?`onclick="openStlClientBreakdown('${key}')" title="거래처별 합산 보기"`:''} style="background:var(--card);border:0;border-radius:12px;padding:14px 16px${key?';cursor:pointer':''}">
-      <div style="font-size:11px;color:var(--text3);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><span>${label}</span>${key?'<span style="font-size:11px;color:var(--text3)">›</span>':''}</div>
-      <div style="font-size:20px;font-weight:700;color:${color};letter-spacing:-0.5px">₩${val.toLocaleString()}</div>
-      ${sub?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${sub}</div>`:''}
-    </div>`;
+  const _g=(d)=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const _chev='<svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
+  const _I={cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/>',doc:'<path d="M6 3h9l4 4v14H6V3z"/><path d="M9 12h6M9 16h6"/>'};
+  const _row=(bg,ic,title,sub,val,key)=>`<${key?`button onclick="openStlClientBreakdown('${key}')"`:'div'} class="nx-row${key?'':' still'}"><span class="nx-ic" style="background:${bg}">${_g(_I[ic])}</span><span class="tx"><div>${title}</div><span>${sub}</span></span><span class="val">₩${Math.round(val).toLocaleString()}</span>${key?_chev:''}</${key?'button':'div'}>`;
+  const _hd=(color,name,right)=>`<div class="nx-hd" style="color:${color}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.500 12h9"/></svg>${name}${right?`<span class="r">${right}</span>`:''}</div>`;
     const thisMonthRows = upcoming.filter(r=>r.payDate.startsWith(thisMonth));
     _stlCardGroups = {
       unpaid:    { title:'미수금 총액', rows:unpaid, color:'#0091FF' },
@@ -4894,37 +4903,27 @@ function renderSettlement(){
     };
     const noTax = rows.filter(r=>r.src==='b2b' && !r.taxIssued && !r.paid);
     const noTaxAmt = noTax.reduce((s,r)=>s+r.vatIncl,0);
-    const taxLine = `<div style="grid-column:1/-1;font-size:11px;color:${noTax.length?'#FFD600':'var(--text3)'};padding:2px 4px 0">세금계산서 미발행 ${noTax.length}건 · ₩${noTaxAmt.toLocaleString()} <span style="color:var(--text3)">— 행의 뱃지를 눌러 발행 처리</span></div>`;
-    sumEl.innerHTML =
-      card('미수금 총액', totalUnpaid, '#0091FF', `${unpaid.length}건 미입금`, 'unpaid') +
-      card('연체', totalOverdue, totalOverdue>0?'#FF4245':'var(--text3)', `${overdue.length}건 기한 경과`) +
-      card('이번 달 입금 예정', thisMonthDue, '#FFD600', `${thisMonthRows.length}건`, 'thisMonth') +
-      card(`익월 정산 (${nextMonth.slice(5)}월)`, nextMonthDue, '#30D158', `${nextMonthRows.length}건 예정`, 'next') +
-      card(`익익월 정산 (${nextMonth2.slice(5)}월)`, nextMonth2Due, nextMonth2Due>0?'#30D158':'var(--text3)',
-           laterDue>0 ? `${nextMonth2Rows.length}건 · 이후 ₩${laterDue.toLocaleString()}` : `${nextMonth2Rows.length}건 예정`, 'next2');
-    sumEl.insertAdjacentHTML('beforeend', taxLine);
+    sumEl.innerHTML = `<section>
+      <div role="button" class="nx-card nx-press" onclick="openStlClientBreakdown('unpaid')">${_hd('#0091FF','받을 돈',_chev)}<div class="nx-big">₩${totalUnpaid.toLocaleString()}</div><div class="nx-cap">${unpaid.length}건 미입금 · VAT 포함</div></div>
+      <div class="nx-list">
+        ${_row(totalOverdue>0?'#FF4245':'#636366','warn','연체',`${overdue.length}건 기한 경과`,totalOverdue)}
+        ${_row('#30D158','cal','이번 달 입금 예정',`${thisMonthRows.length}건`,thisMonthDue,'thisMonth')}
+        ${_row('#0091FF','cal',`${+nextMonth.slice(5)}월 정산`,`${nextMonthRows.length}건 예정`,nextMonthDue,'next')}
+        ${_row('#6D7CFF','cal',`${+nextMonth2.slice(5)}월 정산`,laterDue>0?`${nextMonth2Rows.length}건 · 이후 ₩${laterDue.toLocaleString()}`:`${nextMonth2Rows.length}건 예정`,nextMonth2Due,'next2')}
+      </div>
+      <p class="nx-foot">세금계산서 미발행 ${noTax.length}건 · ₩${noTaxAmt.toLocaleString()}. 행의 계산서 표시를 누르면 발행 처리됩니다.</p>
+    </section>`;
   }
 
   const section = (title, arr, mode, color, desc) => {
     if(arr.length===0) return '';
-    return `<div style="background:var(--card);border:0;border-radius:20px;padding:16px 18px;margin-bottom:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:7px">
-          <div style="width:3px;height:13px;background:${color};border-radius:2px"></div>
-          <span style="font-size:13px;font-weight:700;color:var(--text)">${title}</span>
-          <span style="font-size:11px;color:var(--text3)">${arr.length}건</span>
-        </div>
-        <span style="font-size:13px;font-weight:700;color:#0091FF">₩${sum(arr).toLocaleString()}</span>
-      </div>
-      ${desc?`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">${desc}</div>`:''}
-      ${arr.map(r=>_stlRow(r, mode)).join('')}
-    </div>`;
+    return `<h2 class="nx-h2">${title}<span>₩${sum(arr).toLocaleString()}</span></h2>${desc?`<p class="nx-foot" style="margin:-4px 4px 10px">${desc}</p>`:''}<div class="nx-list">${arr.map(r=>_stlRow(r, mode)).join('')}</div>`;
   };
 
   let out = '';
-  out += section('연체 (정산월 경과)', overdue, 'overdue', '#FF4245', '정산 예정월이 지났는데 입금 확인이 안 된 건이에요 · 익월 정산 기준');
+  out += section('연체', overdue, 'overdue', '#FF4245', '정산 예정월이 지났는데 입금이 확인되지 않은 건입니다.');
   out += section('입금 예정', upcoming, 'upcoming', '#FFD600');
-  out += section('정산일 미입력 · 수정 필요', nodate, 'nodate', '#8E8E93', '정산 예정일을 입력하면 일정에 반영돼요 · 날짜 형식이 잘못된 건도 여기에 표시됩니다');
+  out += section('정산일 미입력', nodate, 'nodate', '#8E8E93', '정산 예정일을 입력하면 일정에 반영됩니다.');
   // 정산 완료 — 한 페이지 10건
   if(done.length > 0){
     const PER = 10;
@@ -4934,26 +4933,17 @@ function renderSettlement(){
     const from = _stlDonePage * PER;
     const slice = done.slice(from, from + PER);
     const btn = (label, delta, disabled) => `<button onclick="stlDonePage(${delta})" ${disabled?'disabled':''}
-      style="padding:5px 12px;border-radius:999px;font-size:11px;font-weight:600;cursor:${disabled?'default':'pointer'};border:0;background:rgba(118,118,128,.24);color:${disabled?'var(--text3)':'var(--text2)'};opacity:${disabled?0.4:1}">${label}</button>`;
-    out += `<div style="background:var(--card);border:0;border-radius:20px;padding:16px 18px;margin-bottom:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:7px">
-          <div style="width:3px;height:13px;background:#30D158;border-radius:2px"></div>
-          <span style="font-size:13px;font-weight:700;color:var(--text)">정산 완료</span>
-          <span style="font-size:11px;color:var(--text3)">${done.length}건</span>
-        </div>
-        <span style="font-size:13px;font-weight:700;color:#0091FF">₩${sum(done).toLocaleString()}</span>
-      </div>
-      ${slice.map(r=>_stlRow(r, 'done')).join('')}
+      class="nx-tint" style="opacity:${disabled?0.4:1}">${label}</button>`;
+    out += `<h2 class="nx-h2">정산 완료<span>₩${sum(done).toLocaleString()}</span></h2><div class="nx-list">${slice.map(r=>_stlRow(r, 'done')).join('')}</div>
       ${pages > 1 ? `<div style="display:flex;align-items:center;justify-content:center;gap:12px;padding-top:12px">
         ${btn('이전', -1, _stlDonePage===0)}
         <span style="font-size:11px;color:var(--text3);font-weight:600">${_stlDonePage+1} / ${pages}</span>
         ${btn('다음', 1, _stlDonePage>=pages-1)}
       </div>` : ''}
-    </div>`;
+`;
   }
 
-  el.innerHTML = out || '<div style="color:var(--text3);font-size:13px;text-align:center;padding:40px">B2B 납품 내역이 없습니다.</div>';
+  el.innerHTML = out || '<div class="nx-empty">B2B 납품 내역이 없습니다.</div>';
 }
 
 // 입고 등록 헬퍼 — 같은 유통기한 로트가 있으면 합치고, 입고 이력만 추가한다
@@ -7413,61 +7403,40 @@ function renderPayables(){
   const thisMoSum = sum(unpaid.filter(p=>p.dueDate && p.dueDate.startsWith(thisMonth)));
 
   if(sumEl){
-    const card = (label, val, color, sub) => `<div style="background:var(--card);border:0;border-radius:20px;padding:14px 16px">
-      <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${label}</div>
-      <div style="font-size:20px;font-weight:700;color:${color};letter-spacing:-0.5px">₩${Math.round(val).toLocaleString()}</div>
-      ${sub?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${sub}</div>`:''}
-    </div>`;
-    sumEl.innerHTML =
-      card('미지급 총액', sum(unpaid), '#FF4245', `${unpaid.length}건 · VAT 포함`) +
-      card('지급기한 경과', sum(overdue), sum(overdue)>0?'#FF4245':'var(--text3)', `${overdue.length}건`) +
-      card('이번 달 지급 예정', thisMoSum, '#FFD600', `${unpaid.filter(p=>p.dueDate&&p.dueDate.startsWith(thisMonth)).length}건`) +
-      card('이 중 매입세액', unpaid.reduce((s,p)=>s+(p.tax||0),0), '#30D158', '신고 시 공제');
+  const _g=(d)=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const _chev='<svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>';
+  const _I={cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',warn:'<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17v.5"/>',doc:'<path d="M6 3h9l4 4v14H6V3z"/><path d="M9 12h6M9 16h6"/>'};
+  const _row=(bg,ic,title,sub,val,key)=>`<${key?`button onclick=""`:'div'} class="nx-row${key?'':' still'}"><span class="nx-ic" style="background:${bg}">${_g(_I[ic])}</span><span class="tx"><div>${title}</div><span>${sub}</span></span><span class="val">₩${Math.round(val).toLocaleString()}</span>${key?_chev:''}</${key?'button':'div'}>`;
+  const _hd=(color,name,right)=>`<div class="nx-hd" style="color:${color}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.500 12h9"/></svg>${name}${right?`<span class="r">${right}</span>`:''}</div>`;
+    const moN = unpaid.filter(p=>p.dueDate&&p.dueDate.startsWith(thisMonth)).length;
+    sumEl.innerHTML = `<section>
+      <div class="nx-card">${_hd('#FF4245','줄 돈')}<div class="nx-big">₩${Math.round(sum(unpaid)).toLocaleString()}</div><div class="nx-cap">${unpaid.length}건 미지급 · VAT 포함</div></div>
+      <div class="nx-list">
+        ${_row(sum(overdue)>0?'#FF4245':'#636366','warn','지급기한 경과',`${overdue.length}건`,sum(overdue))}
+        ${_row('#FF9230','cal','이번 달 지급 예정',`${moN}건`,thisMoSum)}
+        ${_row('#30D158','doc','이 중 매입세액','신고 시 공제',unpaid.reduce((s,p)=>s+(p.tax||0),0))}
+      </div></section>`;
   }
 
-  const table = list => `<table class="pop-tbl pay-tbl" style="margin-bottom:0">
-      <thead><tr><th class="lft">거래처</th><th class="lft">품목</th><th>지급기한</th><th>공급가액</th><th>세액</th><th>합계</th></tr></thead>
-      <tbody>
-        ${list.map(p=>`<tr onclick="togglePayablePaid(${payables.indexOf(p)})" title="클릭하면 ${p.paid?'미지급':'지급완료'}로 변경">
-          <td class="lft" style="color:var(--text2)">${p.vendor||'-'}</td>
-          <td class="lft" style="color:var(--text2)">${p.item||'-'}${p.issueDate?` <span style="color:var(--text3);font-size:11px">${p.issueDate.slice(5)}</span>`:''}</td>
-          <td style="color:${p.paid?'var(--text3)':(p.dueDate&&p.dueDate<today?'#FF4245':'var(--text)')};font-weight:600">${p.paid ? (p.paidDate? '완료 '+p.paidDate.slice(5) : '완료') : (p.dueDate ? p.dueDate.slice(5).replace('-','/') : '<span style="color:var(--text3);font-weight:400">미정</span>')}</td>
-          <td>${(p.supply||0).toLocaleString()}</td>
-          <td>${(p.tax||0).toLocaleString()}</td>
-          <td>${(p.amount||0).toLocaleString()}</td>
-        </tr>`).join('')}
-        <tr class="pay-total">
-          <td class="lft"></td><td class="lft"></td><td></td>
-          <td>${list.reduce((s,p)=>s+(p.supply||0),0).toLocaleString()}</td>
-          <td>${list.reduce((s,p)=>s+(p.tax||0),0).toLocaleString()}</td>
-          <td>${sum(list).toLocaleString()}</td>
-        </tr>
-      </tbody></table>`;
+  const table = list => `<div class="nx-list">${list.map(p=>`<div class="nx-srow">
+      <div class="top"><div class="tx"><div>${p.vendor||'-'}</div><span>${p.item||'-'}${p.issueDate?` · 발행 ${p.issueDate.slice(5).replace('-','/')}`:''}</span></div>
+        <div class="val">₩${(p.amount||0).toLocaleString()}<span>세액 ₩${(p.tax||0).toLocaleString()}</span></div></div>
+      <div class="act"><span class="nx-date" style="color:${!p.paid&&p.dueDate&&p.dueDate<today?'#FF4245':'#fff'}">${p.paid ? (p.paidDate? '지급 '+p.paidDate.slice(5).replace('-','/') : '지급 완료') : (p.dueDate ? '기한 '+p.dueDate.slice(5).replace('-','/') : '기한 미정')}</span><i></i><button class="nx-chip ${p.paid?'ok':'go'}" onclick="togglePayablePaid(${payables.indexOf(p)})">${p.paid?'지급 완료':'지급 확인'}</button></div>
+    </div>`).join('')}</div>`;
 
   const section = (title, arr, color, desc, muted) => {
     if(!arr.length) return '';
-    return `<div style="background:var(--card);border:0;border-radius:20px;padding:16px 18px;margin-bottom:14px${muted?';opacity:.6':''}">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div style="display:flex;align-items:center;gap:7px">
-          <div style="width:3px;height:13px;background:${color};border-radius:2px"></div>
-          <span style="font-size:13px;font-weight:700;color:var(--text)">${title}</span>
-          <span style="font-size:11px;color:var(--text3)">${arr.length}건</span>
-        </div>
-        <span style="font-size:13px;font-weight:700;color:#FF4245">₩${sum(arr).toLocaleString()}</span>
-      </div>
-      ${desc?`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">${desc}</div>`:''}
-      ${table(arr)}
-    </div>`;
+    return `<h2 class="nx-h2">${title}<span>₩${sum(arr).toLocaleString()}</span></h2>${desc?`<p class="nx-foot" style="margin:-4px 4px 10px">${desc}</p>`:''}${table(arr)}`;
   };
 
   if(payables.length===0){
-    el.innerHTML = '<div style="background:var(--card);border:0;border-radius:20px;padding:24px;text-align:center;color:var(--text3);font-size:12px">등록된 미지급금이 없습니다.</div>';
+    el.innerHTML = '<div class="nx-empty">등록된 미지급금이 없습니다.</div>';
     return;
   }
   let out = '';
-  out += section('지급기한 경과', overdue, '#FF4245', '지급 기한이 지난 건이에요');
+  out += section('지급기한 경과', overdue, '#FF4245', '지급 기한이 지난 건입니다.');
   out += section('지급 예정', upcoming, '#FFD600');
-  out += section('지급기한 미입력', nodate, '#8E8E93', '지급 기한을 입력하면 일정에 반영돼요 · 행을 클릭하면 지급완료로 바뀝니다');
+  out += section('지급기한 미입력', nodate, '#8E8E93', '지급 기한을 입력하면 일정에 반영됩니다.');
   out += section('지급 완료', done, '#30D158', '', true);
   el.innerHTML = out;
 }
