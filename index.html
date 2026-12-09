@@ -7416,17 +7416,6 @@ function buildAlerts(){
     else if(p.length) A.push({lv:2, txt:`미지급금 ${won(p.reduce((s,x)=>s+x.amount,0))}`, sub:`${p.length}건 · 기한 미입력`, tab:'settlement'});
   }catch(e){}
 
-  // ── 3. 재고 소진 ──
-  try{
-    const tot = calcCurrentStock(), rate = calcTotalDailyRate();
-    STOCK_SKUS.forEach(k=>{
-      const q=tot[k]||0, r=rate[k]||0;
-      if(r<=0) return;
-      const d=Math.floor(q/r);
-      if(d<=30) A.push({lv:d<=14?0:1, txt:`${CH_SKU_NAMES[k]} 재고 ${d}일분`, sub:`${q.toLocaleString()}개 · 일평균 ${r.toFixed(1)}`, tab:'stock'});
-    });
-  }catch(e){}
-
   // ── 4. 유통기한 ──
   try{
     const st = calcFIFOBatchState();
