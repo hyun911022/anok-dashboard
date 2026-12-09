@@ -1031,6 +1031,125 @@ details.ax-d>summary{font-size:17px!important;padding:14px 0!important}
 #tabProducts button,#tabPricing button,#tabExpenses button,#tabSimulator button{min-height:32px}
 .ax-seg button{min-height:0!important}
 #tabSimulator input,#tabPricing input,#tabProducts input,#tabExpenses input{border-radius:10px!important}
+
+/* ===== 7단계: 새 표시 층 ===== */
+:root{--nx-sep:rgba(84,84,88,.6);--nx-l2:rgba(235,235,245,.6);--nx-l3:rgba(235,235,245,.3);--nx-ease:cubic-bezier(.22,.9,.24,1)}
+body{font-size:17px;line-height:22px;word-break:keep-all}
+.main{padding:0 16px 24px!important}
+@media(min-width:821px){#tabDashboard,body[data-ax-tab=dashboard] .ax-title{max-width:760px;margin-left:auto;margin-right:auto}}
+/* 머리 바 */
+.header.ax-top{background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 16px!important;min-height:52px;transition:background .2s}
+.header.ax-top.solid{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--nx-sep)!important}
+#nxMid{position:absolute;left:16px;text-align:left;font-size:17px;font-weight:600;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
+.header.ax-top.solid #nxMid{opacity:1}
+.header.ax-top.solid>img{opacity:0}.header.ax-top>img{transition:opacity .2s}
+.ax-pill,.ax-circ{height:36px!important;border-radius:18px!important;background:rgba(120,120,128,.28)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .15s,opacity .15s}
+.ax-circ{width:36px!important}.ax-pill select{height:36px!important;font-size:15px!important}
+.ax-pill:active,.ax-circ:active{transform:scale(.96);opacity:.7}
+/* 큰 제목 */
+.ax-title{padding:4px 0 14px!important}
+#axT2{font-size:13px!important;line-height:18px!important;font-weight:600!important;color:var(--nx-l2)!important}
+#axT1{font-size:34px!important;line-height:41px!important;font-weight:700!important;letter-spacing:.37px;color:#fff!important}
+#axT3{display:none}
+/* 카드·제목 */
+.nx-card,.ax-card{background:#1C1C1E;border-radius:22px!important;padding:16px;margin-bottom:12px}
+button.nx-card{all:unset;box-sizing:border-box;display:block;background:#1C1C1E;border-radius:22px;padding:16px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:#fff;min-width:0}
+.nx-press{transition:transform .15s,opacity .15s}.nx-press:active{transform:scale(.97);opacity:.7}
+.nx-h2,.ax-sec{font-size:22px!important;line-height:28px!important;font-weight:700!important;letter-spacing:.35px;color:#fff;margin:30px 4px 10px!important}
+.ax-sec span{font-size:13px!important;font-weight:400!important;letter-spacing:0;color:var(--nx-l2)!important}
+.nx-hd{display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;margin-bottom:10px}
+.nx-hd svg{flex:none}.nx-hd .r{margin-left:auto;font-weight:400;color:var(--nx-l2);display:flex;align-items:center}
+.nx-hd .r .nx-chev{color:var(--nx-l3)}
+.nx-big{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;color:#fff}
+.nx-big.m{font-size:28px;line-height:34px;letter-spacing:.36px}
+.nx-cap{font-size:13px;line-height:18px;color:var(--nx-l2);margin-top:2px}
+.nx-cap #kpiTotalProfit{color:#30D158!important;font-size:13px!important;font-weight:600}
+.nx-cap #kpiTotalProfitRate{font-size:13px!important;color:var(--nx-l2)!important}
+.nx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nx-two .nx-card{cursor:pointer;min-width:0}
+.nx-two .nx-big.m{font-size:22px;line-height:28px;letter-spacing:.35px;white-space:nowrap}
+#tabDashboard .kpi-pop-line:empty{display:none}
+#tabDashboard .kpi-pop-line{font-size:13px;line-height:18px;color:var(--nx-l2);margin-top:2px}
+/* 목록 */
+.nx-list{background:#1C1C1E;border-radius:22px;overflow:hidden;margin-bottom:12px}
+.nx-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;min-height:60px;position:relative;cursor:pointer;font-family:inherit;color:#fff;transition:background .15s}
+.nx-row:active{background:#2C2C2E}
+.nx-row+.nx-row::before{content:"";position:absolute;top:0;left:60px;right:0;height:.5px;background:var(--nx-sep)}
+.nx-row.plain{min-height:48px;cursor:default}.nx-row.plain+.nx-row.plain::before{left:16px}
+.nx-ic{flex:none;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.nx-row .tx{flex:1;min-width:0}
+.nx-row .tx>div{font-size:17px;line-height:22px}
+.nx-row .tx>span{display:block;font-size:13px;line-height:18px;color:var(--nx-l2)}
+.nx-row .val{text-align:right;font-size:17px;line-height:22px;color:#fff;white-space:nowrap}
+.nx-row.plain .val{color:var(--nx-l2)}
+.nx-chev{flex:none;color:var(--nx-l3)}
+.nx-row .ax-badge{all:unset;font-size:13px;color:var(--nx-l2)}
+.nx-row .ax-badge:not(.none)::before{content:" · "}
+.nx-row .ax-badge.none{display:none}
+.nx-row .ax-badge.neg{color:#FF4245}
+/* 전환 버튼 */
+.nx-seg{position:relative;display:flex;background:rgba(120,120,128,.24);border-radius:9px;padding:2px;margin:12px 0 14px}
+.nx-seg button{all:unset;flex:1;position:relative;z-index:1;text-align:center;font-size:13px;line-height:18px;font-weight:500;padding:5px 0;cursor:pointer;color:#fff;font-family:inherit}
+.nx-seg button.on{font-weight:600}
+.nx-seg i{position:absolute;top:2px;bottom:2px;left:2px;border-radius:7px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:transform .3s var(--nx-ease)}
+.ax-seg{background:rgba(120,120,128,.24)!important;border-radius:9px!important;padding:2px!important}
+.ax-seg button{border-radius:7px!important;padding:5px 0!important;font-size:13px!important;line-height:18px!important;color:#fff!important}
+.ax-seg button.on{background:#636366!important;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+/* 막대 */
+.nx-bars{display:flex;align-items:flex-end;gap:3px;height:120px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.nx-bars b{flex:1;border-radius:3px 3px 1px 1px;background:#48484A;min-height:3px;transition:background .15s,height .45s var(--nx-ease)}
+.nx-bars b.f{background:#2C2C2E}
+.nx-bars b.on{background:var(--c,#0091FF)}
+.nx-axis{display:flex;justify-content:space-between;font-size:11px;line-height:13px;color:var(--nx-l3);margin-top:6px}
+.nx-foot{font-size:13px;line-height:18px;color:var(--nx-l2);margin:8px 16px 0}
+/* 탭 바: 리퀴드 글래스 */
+.ax-tabbar{gap:0!important;padding:4px!important;border-radius:33px!important;isolation:isolate;bottom:calc(18px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 45%,rgba(255,255,255,.04))!important;
+  -webkit-backdrop-filter:blur(5px) saturate(190%) brightness(1.12)!important;backdrop-filter:blur(5px) saturate(190%) brightness(1.12)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2),inset 0 1px 1px rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 14px rgba(255,255,255,.05)!important;
+  transition:transform .5s var(--nx-ease),opacity .3s}
+.ax-tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.08) 30%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ax-tabbar.small{transform:translateX(-50%) scale(.86)}
+body.nx-pushed .ax-tabbar{transform:translate(-50%,130px);opacity:0}
+.nx-lens{position:absolute;z-index:-1;top:4px;left:0;width:64px;height:54px;border-radius:27px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 10px rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.28);
+  transition:transform .55s cubic-bezier(.3,1.35,.4,1),scale .25s var(--nx-ease),opacity .2s}
+.ax-tabbar.press .nx-lens{scale:1.14 1.1}
+.ax-tb,.tab.ax-tb{width:64px!important;height:54px!important;border-radius:27px!important;color:#fff!important;background:transparent!important;text-shadow:0 1px 3px rgba(0,0,0,.6);transition:color .25s,transform .2s var(--nx-ease)}
+.ax-tb span{font-size:10px!important;line-height:12px!important}
+.ax-tb svg{width:24px!important;height:24px!important;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.ax-tb.active,.tab.ax-tb.active{background:transparent!important;color:#0091FF!important}
+.ax-tb.active span{font-weight:600}
+.ax-tb:active{transform:scale(1.08)}
+/* 더보기 시트 */
+.ax-sheet-bg{display:flex!important;z-index:310!important;opacity:0;pointer-events:none;transition:opacity .3s}
+.ax-sheet-bg.on{opacity:1;pointer-events:auto}
+.ax-sheet{border-radius:28px 28px 0 0!important;padding:8px 16px calc(34px + env(safe-area-inset-bottom))!important;transform:translateY(105%);transition:transform .45s var(--nx-ease)}
+.ax-sheet-bg.on .ax-sheet{transform:none}
+.ax-grab{background:var(--nx-l3)!important;margin-bottom:14px!important}
+.ax-sheet-t{text-align:center}
+.ax-sheet .ax-card{border-radius:16px!important;padding:0 16px!important}
+.tab.ax-more-row{font-size:17px!important;min-height:48px;padding:0!important;border-top:.5px solid var(--nx-sep)!important}
+.tab.ax-more-row:first-child{border-top:0!important}
+/* 들어가기 화면 */
+#nxPush{position:fixed;inset:0;z-index:250;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 60px;transform:translateX(100%);visibility:hidden;transition:transform .42s var(--nx-ease),visibility 0s .42s;box-shadow:-20px 0 40px rgba(0,0,0,.5)}
+#nxPush.in{transform:none;visibility:visible;transition:transform .42s var(--nx-ease)}
+#nxPush>*{max-width:760px;margin-left:auto;margin-right:auto}
+.nx-nav{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;margin:0 -16px!important;padding:0 16px;max-width:none!important;transition:background .2s}
+.nx-nav.solid{background:rgba(0,0,0,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--nx-sep)}
+.nx-nav .mid{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.nx-nav.solid .mid{opacity:1}
+.nx-back{all:unset;position:relative;z-index:1;color:#0091FF;font-size:17px;display:inline-flex;align-items:center;gap:5px;height:44px;padding-right:12px;cursor:pointer;font-family:inherit}
+.nx-back:active{opacity:.5}
+#nxPushT{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;margin-top:6px;margin-bottom:14px;color:#fff}
+body.nx-pushed{overflow:hidden}
+#nxPushBody .kpi4-grid{grid-template-columns:1fr 1fr!important}
+#nxPushBody .strat3-grid{grid-template-columns:1fr!important}
+#nxPushBody #insightCards>*,#nxPushBody #insightChannelRow>*{background:#1C1C1E!important;border-radius:22px!important;padding:16px!important;border:0!important}
+@media (prefers-reduced-motion:reduce){#nxPush,.ax-tabbar,.nx-lens,.ax-sheet,.nx-bars b{transition:none!important}}
 </style>
 
 <script type="module">
@@ -1220,7 +1339,7 @@ details.ax-d>summary{font-size:17px!important;padding:14px 0!important}
   </div>
 </div>
 
-<div class="header ax-top">
+<div class="header ax-top"><div id="nxMid"></div>
   <img src="brand/anok-white.png" alt="anok" onclick="switchTab('dashboard');window.scrollTo({top:0,behavior:'smooth'})" style="height:20px;width:auto;display:block;cursor:pointer" title="홈으로">
   <div class="ax-top-r">
     <div class="ax-pill">
@@ -1318,45 +1437,47 @@ details.ax-d>summary{font-size:17px!important;padding:14px 0!important}
   </div>
 </div>
 
+<div id="nxPush"><div class="nx-nav"><button class="nx-back" onclick="nxPop()"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2L2 10l8 8"/></svg><span id="nxBackL">요약</span></button><div class="mid" id="nxPushMid"></div></div><h1 id="nxPushT"></h1><div id="nxPushBody"></div></div>
 <div class="main">
-  <div class="ax-title"><div id="axT1">대시보드</div><div id="axT2"></div><div id="axT3"></div></div>
-<nav class="ax-tabbar"><button class="tab ax-tb" data-tab="dashboard" onclick="switchTab('dashboard')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>대시보드</span></button><button class="tab ax-tb" data-tab="stock" onclick="switchTab('stock')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>재고</span></button><button class="tab ax-tb" data-tab="settlement" onclick="switchTab('settlement')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>정산</span></button><button class="tab ax-tb" data-tab="annual" onclick="switchTab('annual')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M9 15.5v-3M12 15.5v-6M15 15.5v-4"/></svg><span>전략보고</span></button><button class="ax-tb" id="axMoreBtn" onclick="axMore()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg><span>더보기</span></button></nav>
+  <div class="ax-title"><div id="axT2"></div><div id="axT1">요약</div><div id="axT3"></div></div>
+<nav class="ax-tabbar"><button class="tab ax-tb" data-tab="dashboard" onclick="switchTab('dashboard')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>요약</span></button><button class="tab ax-tb" data-tab="stock" onclick="switchTab('stock')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg><span>재고</span></button><button class="tab ax-tb" data-tab="settlement" onclick="switchTab('settlement')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>정산</span></button><button class="tab ax-tb" data-tab="annual" onclick="switchTab('annual')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="3"/><path d="M9 15.5v-3M12 15.5v-6M15 15.5v-4"/></svg><span>보고</span></button><button class="ax-tb" id="axMoreBtn" onclick="axMore()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/></svg><span>더보기</span></button></nav>
 <div class="ax-sheet-bg" id="axSheetBg" onclick="axMore(false)"><div class="ax-sheet" onclick="event.stopPropagation()"><div class="ax-grab"></div><div class="ax-sheet-t">더보기</div><div class="ax-card ax-list"><button class="tab ax-more-row" data-tab="channel" onclick="axMore(false);switchTab('channel')"><span>채널</span><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="tab ax-more-row" data-tab="expenses" onclick="axMore(false);switchTab('expenses')"><span>비용관리</span><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="tab ax-more-row" data-tab="products" onclick="axMore(false);switchTab('products')"><span>상품관리</span><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="tab ax-more-row" data-tab="pricing" onclick="axMore(false);switchTab('pricing')"><span>판매가 관리</span><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="tab ax-more-row" data-tab="simulator" onclick="axMore(false);switchTab('simulator')"><span>수익 시뮬레이션</span><svg viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div></div></div>
 
   <!-- 대시보드 탭 -->
   <div id="tabDashboard">
-
-    <div class="ax-card ax-hero">
-      <div class="ax-h" style="color:#0091FF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.6 6 2.4-6 2.4 6L16 9M7.5 12h9"/></svg><span>이번 달 매출</span><em>전 채널 · VAT 별도</em></div>
-      <div class="ax-num" id="kpiTotal">0</div>
-      <div class="kpi-pop-line" id="kpiTotalWithPop"></div>
+    <div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.5 12h9"/></svg>이번 달 매출<span class="r">VAT 별도</span></div>
+      <div class="nx-big" id="kpiTotal">0</div>
+      <div class="nx-cap">상품 수익 <span id="kpiTotalProfit">0</span> · <span id="kpiTotalProfitRate"></span></div>
+      <div class="kpi-pop-line" id="kpiTotalWithPop"></div><div class="kpi-pop-line" id="kpiTotalProfitWithPop"></div>
     </div>
-    <div class="ax-pins">
-      <div class="ax-card"><div class="ax-h" style="color:#30D158"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-6 4 3 7-8"/><path d="M15 6h5v5"/></svg><span>상품 수익</span></div><div class="ax-num2" id="kpiTotalProfit">0</div><div class="ax-note" id="kpiTotalProfitRate"></div><div class="kpi-pop-line" id="kpiTotalProfitWithPop"></div></div>
-      <div class="ax-card ax-tap" onclick="openProfitDetail()"><div class="ax-h" style="color:#FF9230"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>이커머스 손익</span><em>내역<svg class="ax-chev" viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></em></div><div class="ax-num2" id="profitVal">0</div><div class="ax-note">광고·운영비 차감 후</div></div>
-      <div class="ax-card ax-tap" onclick="openB2BDetail()"><div class="ax-h" style="color:#6D7CFF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6l8-3v17M12 9l8 3v8M3 20h18"/></svg><span>B2B 손익</span><em>내역<svg class="ax-chev" viewBox="0 0 8 14" width="7" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></em></div><div class="ax-num2" id="profitB2BNet">-</div><div class="ax-note">부대비용 차감 후</div></div>
+    <div class="nx-two">
+      <div role="button" class="nx-card nx-press" onclick="openProfitDetail()"><div class="nx-hd" style="color:#FF9230"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>이커머스 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitVal">0</div><div class="nx-cap">광고·운영비 차감 후</div></div>
+      <div role="button" class="nx-card nx-press" onclick="openB2BDetail()"><div class="nx-hd" style="color:#6D7CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></svg>B2B 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitB2BNet">-</div><div class="nx-cap">부대비용 차감 후</div></div>
     </div>
 
     <div id="alertBanner" class="alert-wrap"></div>
 
-    <div class="ax-sec">하이라이트</div>
-    <div class="ax-card"><div class="ax-h" style="color:#0091FF"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>이커머스 목표</span><em>누적 + 잔여일 페이스</em></div><div id="achieveWrap"></div></div>
-    <div class="ax-card"><div class="ax-h" style="color:#FF9230"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>일 매출</span><em id="trendCumDays"></em></div>
-      <div class="ax-num2"><span id="trendCumTotal">-</span><i>이커머스 누적</i></div>
-      <div style="position:relative;height:170px;margin-top:14px"><canvas id="trendChart"></canvas></div>
-      <div class="ax-leg"><span><i class="ax-sq" style="background:#6D7CFF"></i>자사몰</span><span><i class="ax-sq" style="background:#30D158"></i>네이버</span><span><i class="ax-sq" style="background:#FF9230"></i>쿠팡</span><span><i class="ax-sq" style="background:#00D2E0"></i>무신사</span><span><i class="ax-dash"></i>일평균</span></div>
+    <h2 class="nx-h2">하이라이트</h2>
+    <div class="nx-card"><div class="nx-hd" style="color:#FF9230"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>이커머스 목표</div><div id="achieveWrap"></div></div>
+    <div class="nx-card" id="nxDaily"><div class="nx-hd" style="color:#6D7CFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>이커머스 일 매출</div>
+      <div class="nx-big m" id="nxDayNum">-</div><div class="nx-cap" id="nxDayCap"></div>
+      <div class="nx-seg" id="nxSeg"><i></i><button class="on">전체</button><button>자사몰</button><button>네이버</button><button>쿠팡</button><button>무신사</button></div>
+      <div id="nxBars"></div>
     </div>
     <div style="display:none">
+      <span id="trendCumTotal">-</span><em id="trendCumDays"></em>
+      <div style="position:relative;height:170px;width:600px"><canvas id="trendChart"></canvas></div>
       <div style="position:relative;height:170px"><canvas id="donutChart"></canvas></div>
       <span id="legCafe"></span><span id="legNaver"></span><span id="legCoupang"></span><span id="legMusinsa"></span>
     </div>
 
-    <div class="ax-sec">채널<span>매출 · 수익률</span></div>
-    <div class="ax-card ax-list"><div class="ax-row ch-cafe"><i class="ax-dot" style="background:#6D7CFF"></i><div class="ax-row-m"><div class="ax-row-t">자사몰</div><div class="ax-row-s">수익 <span id="profitCafeVal">-</span></div></div><div class="ax-row-r"><div class="ax-row-v" id="kpiCafe">0</div><span class="ax-badge" id="profitCafeRate">-</span></div></div><div class="ax-row ch-naver"><i class="ax-dot" style="background:#30D158"></i><div class="ax-row-m"><div class="ax-row-t">네이버</div><div class="ax-row-s">수익 <span id="profitNaverVal">-</span></div></div><div class="ax-row-r"><div class="ax-row-v" id="kpiNaver">0</div><span class="ax-badge" id="profitNaverRate">-</span></div></div><div class="ax-row ch-coup"><i class="ax-dot" style="background:#FF9230"></i><div class="ax-row-m"><div class="ax-row-t">쿠팡</div><div class="ax-row-s">수익 <span id="profitCoupangVal">-</span></div></div><div class="ax-row-r"><div class="ax-row-v" id="kpiCoupang">0</div><span class="ax-badge" id="profitCoupangRate">-</span></div></div><div class="ax-row ch-musinsa"><i class="ax-dot" style="background:#00D2E0"></i><div class="ax-row-m"><div class="ax-row-t">무신사</div><div class="ax-row-s">수익 <span id="profitMusinsaVal">-</span></div></div><div class="ax-row-r"><div class="ax-row-v" id="kpiMusinsa">0</div><span class="ax-badge" id="profitMusinsaRate">-</span></div></div><div class="ax-row ch-b2b" onclick="openB2BDetail()" style="cursor:pointer"><i class="ax-dot" style="background:#0091FF"></i><div class="ax-row-m"><div class="ax-row-t">B2B</div><div class="ax-row-s">순이익 <span id="profitB2BVal">-</span></div></div><div class="ax-row-r"><div class="ax-row-v" id="kpiB2B">0</div><span class="ax-badge" id="profitB2BRate">-</span></div></div></div>
+    <h2 class="nx-h2">채널</h2>
+    <div class="nx-list"><button class="nx-row ch-cafe" onclick="nxChannel(0)"><span class="nx-ic" style="background:#6D7CFF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><span class="tx"><div>자사몰</div><span>수익 <span id="profitCafeVal">-</span><span class="ax-badge" id="profitCafeRate">-</span></span></span><span class="val" id="kpiCafe">0</span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row ch-naver" onclick="nxChannel(1)"><span class="nx-ic" style="background:#30D158"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.5h10.3l2-7.5H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/></svg></span><span class="tx"><div>네이버</div><span>수익 <span id="profitNaverVal">-</span><span class="ax-badge" id="profitNaverRate">-</span></span></span><span class="val" id="kpiNaver">0</span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row ch-coup" onclick="nxChannel(2)"><span class="nx-ic" style="background:#FF9230"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span class="tx"><div>쿠팡</div><span>수익 <span id="profitCoupangVal">-</span><span class="ax-badge" id="profitCoupangRate">-</span></span></span><span class="val" id="kpiCoupang">0</span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row ch-musinsa" onclick="nxChannel(3)"><span class="nx-ic" style="background:#00D2E0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="8" cy="9" r="1.3"/></svg></span><span class="tx"><div>무신사</div><span>수익 <span id="profitMusinsaVal">-</span><span class="ax-badge" id="profitMusinsaRate">-</span></span></span><span class="val" id="kpiMusinsa">0</span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row ch-b2b" onclick="openB2BDetail()"><span class="nx-ic" style="background:#0091FF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></svg></span><span class="tx"><div>B2B</div><span>순이익 <span id="profitB2BVal">-</span><span class="ax-badge" id="profitB2BRate">-</span></span></span><span class="val" id="kpiB2B">0</span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div>
 
-    <div class="ax-sec">자세히</div>
-    <div class="ax-card ax-list">
-      <details class="ax-d"><summary><i class="ax-ic" style="background:#0091FF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg></i><span>상품별 판매 수량</span></summary><div class="ax-d-body"><div class="sku-tbl-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <h2 class="nx-h2">자세히</h2>
+    <div class="nx-list"><button class="nx-row" onclick="nxPushId('nxP-sku','상품별 판매 수량')"><span class="nx-ic" style="background:#0091FF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span class="tx"><div>상품별 판매 수량</div></span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row" onclick="nxPushId('nxP-prf','상품별 수익성')"><span class="nx-ic" style="background:#30D158"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span><span class="tx"><div>상품별 수익성</div></span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row" onclick="nxPushId('nxP-kpi','성과 지표')"><span class="nx-ic" style="background:#6D7CFF"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></span><span class="tx"><div>성과 지표</div></span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button><button class="nx-row" onclick="nxPushId('nxP-cp','쿠팡 비용')"><span class="nx-ic" style="background:#FF9230"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/></svg></span><span class="tx"><div>쿠팡 비용</div></span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button></div>
+    <div id="nxHold" style="display:none">
+      <div id="nxP-sku"><div class="nx-card"><div class="sku-tbl-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
         <table class="sku-tbl" style="width:100%;min-width:360px">
           <thead><tr>
             <th style="white-space:nowrap">상품</th>
@@ -1370,16 +1491,12 @@ details.ax-d>summary{font-size:17px!important;padding:14px 0!important}
           </tr></thead>
           <tbody id="skuBody"></tbody>
         </table>
-        </div></div></details>
-      <details class="ax-d"><summary><i class="ax-ic" style="background:#30D158"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/></svg></i><span>상품별 수익성</span></summary><div class="ax-d-body"><div id="skuProfitSection"></div></div></details>
-      <details class="ax-d"><summary><i class="ax-ic" style="background:#6D7CFF"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V10M12 19V5M19 19v-7"/></svg></i><span>성과 지표</span></summary><div class="ax-d-body"><div id="insightCards" class="kpi4-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"></div><div id="insightChannelRow" class="strat3-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px"></div></div></details>
-      <details class="ax-d"><summary><i class="ax-ic" style="background:#FF9230"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/></svg></i><span>쿠팡 비용</span></summary><div class="ax-d-body"><div class="adg-rows" id="coupangAdSummary">-</div></div></details>
+        </div></div></div>
+      <div id="nxP-prf"><div class="nx-card"><div id="skuProfitSection"></div></div></div>
+      <div id="nxP-kpi"><div id="insightCards" class="kpi4-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px"></div><div id="insightChannelRow" class="strat3-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px"></div></div>
+      <div id="nxP-cp"><div class="nx-card"><div class="adg-rows" id="coupangAdSummary">-</div></div></div>
     </div>
-
-
   </div>
-  
-
 
   <!-- 재고현황 탭 -->
   <div id="tabChannel" style="display:none">
@@ -9229,7 +9346,7 @@ setTimeout(async function(){
 
 <script>
 (function(){
-  var CAP={dashboard:['대시보드','채널 실적 · VAT 별도'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고현황','배치별 유통기한 · 납품 가용'],settlement:['정산일정','입금 · 지급 예정'],expenses:['비용관리','월 고정비 · 변동비'],products:['상품관리','SKU · 원가 · 채널가'],pricing:['판매가 관리','채널별 판매가 · 행사가'],simulator:['수익 시뮬레이션','가격 · 수량 가정'],annual:['전략보고','누계 성과 · 만원 · VAT 별도']};
+  var CAP={dashboard:['요약','채널 실적 · VAT 별도'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용관리','월 고정비 · 변동비'],products:['상품관리','SKU · 원가 · 채널가'],pricing:['판매가 관리','채널별 판매가 · 행사가'],simulator:['수익 시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · VAT 별도']};
   var MORE=['channel','expenses','products','pricing','simulator'];
   var DOW=['일','월','화','수','목','금','토'];
   function chrome(tab){
@@ -9242,7 +9359,7 @@ setTimeout(async function(){
     if(m&&m!==ym){ var p=m.split('-'); l2=p[0]+'년 '+(+p[1])+'월'; }
     else { l2=(now.getUTCMonth()+1)+'월 '+now.getUTCDate()+'일'; l3=DOW[now.getUTCDay()]+'요일 · '+c[1]; }
     var a=document.getElementById('axT1'),b=document.getElementById('axT2'),d=document.getElementById('axT3');
-    if(a)a.textContent=c[0]; if(b)b.textContent=l2; if(d)d.textContent=l3;
+    if(a)a.textContent=c[0]; if(b)b.textContent=(m&&m!==ym)?l2:l2+' '+DOW[now.getUTCDay()]+'요일';var md=document.getElementById('nxMid');if(md)md.textContent=c[0]; if(d)d.textContent=l3;
     var mb=document.getElementById('axMoreBtn'); if(mb)mb.classList.toggle('active',MORE.indexOf(tab)>=0);
     document.body.setAttribute('data-ax-tab',tab);
   }
@@ -9276,6 +9393,76 @@ document.addEventListener('click',function(e){
   seg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
   document.querySelectorAll('[data-pane^="'+name+'-"]').forEach(function(p){p.style.display=(p.getAttribute('data-pane')===name+'-'+b.getAttribute('data-p'))?'':'none';});
 });
+</script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var top=document.querySelector('.header.ax-top'), tb=document.querySelector('.ax-tabbar'), P=$('nxPush'), PB=$('nxPushBody');
+  var won=function(n){return '₩'+Math.round(n).toLocaleString('ko-KR')};
+  var num=function(t){var m=String(t||'').replace(/[^\d.-]/g,'');return parseFloat(m)||0};
+  /* 탭 바 렌즈 */
+  var lens=document.createElement('i');lens.className='nx-lens';tb.insertBefore(lens,tb.firstChild);
+  function place(){var a=tb.querySelector('.ax-tb.active');if(!a){lens.style.opacity=0;return;}lens.style.opacity=1;lens.style.width=a.offsetWidth+'px';lens.style.transform='translateX('+a.offsetLeft+'px)';}
+  new MutationObserver(place).observe(tb,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',place);setTimeout(place,0);setTimeout(place,600);
+  tb.addEventListener('pointerdown',function(e){if(e.target.closest('.ax-tb'))tb.classList.add('press');});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(n){tb.addEventListener(n,function(){tb.classList.remove('press');});});
+  /* 스크롤: 머리 바·탭 바 */
+  var last=0;
+  window.addEventListener('scroll',function(){var y=window.scrollY;top.classList.toggle('solid',y>56);
+    if(Math.abs(y-last)>6){tb.classList.toggle('small',y>last&&y>80);last=y;}},{passive:true});
+  tb.addEventListener('click',function(){tb.classList.remove('small');});
+  P.addEventListener('scroll',function(){P.querySelector('.nx-nav').classList.toggle('solid',P.scrollTop>44);},{passive:true});
+  /* 들어가기 화면 */
+  var restore=null,timer=null;
+  function flush(){if(timer){clearTimeout(timer);timer=null;}if(restore){restore();restore=null;}PB.innerHTML='';}
+  window.nxPush=function(title,node){flush();$('nxPushT').textContent=title;$('nxPushMid').textContent=title;$('nxBackL').textContent=($('axT1')||{}).textContent||'뒤로';
+    if(typeof node==='string'){PB.innerHTML=node;}
+    else if(node){var ph=document.createComment('nx');node.parentNode.insertBefore(ph,node);PB.appendChild(node);restore=function(){ph.parentNode.insertBefore(node,ph);ph.parentNode.removeChild(ph);};}
+    P.scrollTop=0;P.classList.add('in');document.body.classList.add('nx-pushed');};
+  window.nxPop=function(){if(!P.classList.contains('in'))return;P.classList.remove('in');document.body.classList.remove('nx-pushed');timer=setTimeout(flush,430);};
+  window.nxPushId=function(id,title){var n=$(id);if(n)nxPush(title,n);};
+  var _sw=switchTab;switchTab=window.switchTab=function(t){if(P.classList.contains('in')){P.classList.remove('in');document.body.classList.remove('nx-pushed');flush();}_sw(t);};
+  /* 막대 */
+  function monthLabel(){var v=(($('monthSelect')||{}).value||'').split('-');return v[1]?(+v[1])+'월':'';}
+  function bars(host,numEl,capEl,d,color,totalCap,label){
+    var n=d.length,mx=Math.max.apply(null,d.concat([1])),lastI=-1;d.forEach(function(v,i){if(v>0)lastI=i;});
+    var h='';for(var i=0;i<n;i++){h+=(i<=lastI)?'<b data-i="'+i+'" style="height:'+Math.max(3,d[i]/mx*100)+'%"></b>':'<b class="f" style="height:3px"></b>';}
+    var q=Math.round(n/4);
+    host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>';
+    var el=host.firstChild,total=d.reduce(function(a,b){return a+b},0);
+    function pick(i){[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
+      if(i==null){numEl.textContent=won(total);capEl.textContent=totalCap;}else{numEl.textContent=won(d[i]);capEl.textContent=monthLabel()+' '+(i+1)+'일 '+label;}}
+    function at(e){var r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*n);return (i>=0&&i<=lastI)?i:null;}
+    var down=false;
+    el.addEventListener('pointerdown',function(e){down=true;pick(at(e));});
+    el.addEventListener('pointermove',function(e){if(down)pick(at(e));});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(k){el.addEventListener(k,function(){down=false;});});
+    pick(null);
+  }
+  var NAMES=['자사몰','네이버','쿠팡','무신사'],COLS=['#6D7CFF','#30D158','#FF9230','#00D2E0'],KEYS=['Cafe','Naver','Coupang','Musinsa'],segK=0;
+  function sets(){try{return trendChart.data.datasets.map(function(x){return x.data.map(function(v){return +v||0});});}catch(e){return null;}}
+  function sync(){var ds=sets();if(!ds||!ds.length||!$('nxBars'))return;var n=ds[0].length;if(!n){$('nxBars').innerHTML='';$('nxDayNum').textContent='-';$('nxDayCap').textContent='판매 기록 없음';return;}
+    var d,c,l,cap;
+    if(segK===0){d=ds[0].map(function(_,i){return ds.reduce(function(a,x){return a+(x[i]||0)},0)});c='#6D7CFF';l='이커머스 매출';cap=monthLabel()+' 이커머스 누적';}
+    else{d=ds[segK-1];c=COLS[segK-1];l=NAMES[segK-1]+' 매출';cap=monthLabel()+' '+NAMES[segK-1]+' 누적';}
+    bars($('nxBars'),$('nxDayNum'),$('nxDayCap'),d,c,cap,l);}
+  var seg=$('nxSeg');
+  if(seg){var th=seg.querySelector('i'),bs=[].slice.call(seg.querySelectorAll('button'));th.style.width='calc((100% - 4px)/'+bs.length+')';
+    bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(x){x.classList.toggle('on',x===b)});th.style.transform='translateX('+(k*100)+'%)';segK=k;sync();};});}
+  var deb=null;function later(){clearTimeout(deb);deb=setTimeout(sync,80);}
+  ['trendCumTotal','kpiTotal','trendCumDays'].forEach(function(id){var e=$(id);if(e)new MutationObserver(later).observe(e,{childList:true,characterData:true,subtree:true});});
+  setTimeout(sync,800);setTimeout(sync,2500);
+  /* 채널 상세 */
+  window.nxChannel=function(k){var ds=sets()||[],d=ds[k]||[],key=KEYS[k],rev=num(($('kpi'+key)||{}).textContent),days=d.filter(function(v){return v>0}).length;
+    var all=['Cafe','Naver','Coupang','Musinsa','B2B'].reduce(function(a,x){return a+num(($('kpi'+x)||{}).textContent)},0);
+    var rate=(($('profit'+key+'Rate')||{}).textContent||'').trim();
+    var rows=[['매출',($('kpi'+key)||{}).textContent],['수익',($('profit'+key+'Val')||{}).textContent],['이익률',rate||'-'],['일평균 매출',days?won(d.reduce(function(a,b){return a+b},0)/days):'-'],['매출 비중',all>0?Math.round(rev/all*100)+'%':'-']];
+    nxPush(NAMES[k],'<div class="nx-card"><div class="nx-hd" style="color:'+COLS[k]+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>일 매출</div><div class="nx-big" id="nxCNum"></div><div class="nx-cap" id="nxCCap"></div><div style="height:14px"></div><div id="nxCBars"></div></div>'+
+      '<div class="nx-list">'+rows.map(function(r){return '<div class="nx-row plain"><span class="tx"><div>'+r[0]+'</div></span><span class="val">'+(r[1]||'-')+'</span></div>';}).join('')+'</div><p class="nx-foot">'+monthLabel()+' 기준, VAT 별도</p>');
+    if(d.length)bars($('nxCBars'),$('nxCNum'),$('nxCCap'),d,COLS[k],monthLabel()+' 누적',NAMES[k]+' 매출');else{$('nxCNum').textContent=($('kpi'+key)||{}).textContent;}
+  };
+})();
 </script>
 </body>
 </html>
