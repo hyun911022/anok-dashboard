@@ -1176,6 +1176,20 @@ span.nx-date{background:transparent;padding-left:0}
 .nx-chip.ok{background:rgba(48,209,88,.18);color:#30D158}
 .nx-chip.wait{background:rgba(120,120,128,.24);color:#FF9230}
 .nx-empty{padding:60px 20px;text-align:center;color:var(--nx-l2);font-size:15px;line-height:20px}
+
+/* ===== 9단계: 재고 ===== */
+.nx-say{font-size:17px;line-height:22px;font-weight:600;color:#fff;margin:0 0 6px}
+.nx-srow .tx small{font-size:13px;font-weight:400;color:var(--nx-l2);margin-left:4px}
+.nx-chip.bad{background:rgba(255,66,69,.18);color:#FF4245}
+.nx-chip.wait{color:#FF9230}
+.nx-note2{flex:1;min-width:0;font-size:13px;line-height:18px;color:var(--nx-l2)}
+.nx-srow .act .nx-chip{flex:none}
+[data-pane="stock-b"] .card{background:#1C1C1E!important;border:0!important;border-radius:22px!important;padding:16px!important}
+[data-pane="stock-b"] .io2-title{font-size:17px!important;font-weight:600!important;color:#fff!important}
+[data-pane="stock-b"] .ch-btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:15px;background:rgba(0,145,255,.18);color:#0091FF;font-size:13px;font-weight:600;cursor:pointer}
+#expiryRiskCard{grid-column:1/-1}
+#stockLocationCard>.nx-list,#expiryRiskCard>.nx-list{padding:0!important;border-radius:22px!important}
+#expiryRiskCard>.nx-card{padding:16px!important}
 </style>
 
 <script type="module">
@@ -1563,25 +1577,8 @@ span.nx-date{background:transparent;padding-left:0}
     </div>
 
     </div><div data-pane="stock-b" style="display:none"><!-- SKU별 출고 현황 -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-title">이번 달 출고</div>
-      <div class="stock-out-wrap" style="overflow-x:auto">
-        <table class="stock-out-tbl" style="width:100%;border-collapse:collapse;font-size:13px">
-          <thead>
-            <tr style="border-bottom:1px solid var(--border)">
-              <th style="text-align:left;padding:8px 10px;color:var(--text3);font-size:11px;font-weight:600;letter-spacing:0">SKU</th>
-              <th style="text-align:right;padding:8px 10px;color:#6D7CFF;font-size:11px;font-weight:600;letter-spacing:0">자사몰</th>
-              <th style="text-align:right;padding:8px 10px;color:#30D158;font-size:11px;font-weight:600;letter-spacing:0">네이버</th>
-              <th style="text-align:right;padding:8px 10px;color:#FF4245;font-size:11px;font-weight:600;letter-spacing:0">쿠팡</th>
-              <th style="text-align:right;padding:8px 10px;color:#00D2E0;font-size:11px;font-weight:600;letter-spacing:0">무신사</th>
-              <th style="text-align:right;padding:8px 10px;color:var(--text3);font-size:11px;font-weight:600;letter-spacing:0">수기출고</th>
-              <th style="text-align:right;padding:8px 10px;color:var(--text2);font-size:11px;font-weight:600;letter-spacing:0">총출고</th>
-            </tr>
-          </thead>
-          <tbody id="stockOutTableBody"></tbody>
-        </table>
-      </div>
-    </div>
+    <h2 class="nx-h2" style="margin-top:8px!important">이번 달 출고<span id="nxOutSum"></span></h2>
+    <div class="nx-list" id="stockOutTableBody"></div>
 
     <!-- 입출고 -->
     <div class="card" style="margin-bottom:16px">
@@ -4390,7 +4387,7 @@ function renderStock(){
       const ch = choin[k]||0;             // 초인 위탁 잔량
       const grand = total + ch;           // 합계 = 대화 + 이천 + 초인 + FC
       const costVal = grand * (UNIT_COSTS[k]||0);   // 원가가치
-      return `<div class="ax-row"><div style="flex:1;min-width:0"><b>${CH_SKU_NAMES[k]}</b><small>이천 ${ic.toLocaleString()} · 초인 위탁 ${ch.toLocaleString()} · 쿠팡 FC ${fcQty.toLocaleString()}</small></div><div style="text-align:right"><b>${grand.toLocaleString()}개</b><small>원가 ${Math.round(costVal/10000).toLocaleString()}만원</small></div></div>`;
+      return `<div class="nx-srow"><div class="top"><div class="tx"><div>${CH_SKU_NAMES[k]}</div><span>이천 ${ic.toLocaleString()} · 초인 위탁 ${ch.toLocaleString()} · 쿠팡 FC ${fcQty.toLocaleString()}</span></div><div class="val">${grand.toLocaleString()}개<span>원가 ${Math.round(costVal/10000).toLocaleString()}만원</span></div></div></div>`;
     }).join('');
     const fcTot = STOCK_SKUS.reduce((s,k)=>s+(fc[k]||0),0);
     const chTot = STOCK_SKUS.reduce((s,k)=>s+(choin[k]||0),0);
@@ -4399,7 +4396,7 @@ function renderStock(){
     const allTot = STOCK_SKUS.reduce((s,k)=>s+(currentStock[k]||0),0) + chTot;
     const costTot = STOCK_SKUS.reduce((s,k)=>s+((currentStock[k]||0)+(choin[k]||0))*(UNIT_COSTS[k]||0),0);
     { const _h=document.getElementById('axStockHero'); if(_h) _h.innerHTML=`<div class="ax-card ax-hero"><div class="ax-h" style="color:#00D2E0"><span>전체 재고</span><em>원가가치 ${Math.round(costTot/10000).toLocaleString()}만원</em></div><div class="ax-num">${allTot.toLocaleString()}<i style="font-style:normal;font-size:17px;font-weight:500;color:rgba(235,235,245,.6);margin-left:5px">개</i></div><div class="ax-note">이천 ${icTot.toLocaleString()}<span class="ax-mid">·</span>초인 위탁 ${chTot.toLocaleString()}<span class="ax-mid">·</span>쿠팡 FC ${fcTot.toLocaleString()}</div></div>`; }
-    locEl.innerHTML = `<div class="ax-card ax-list">${dhTot!==0?`<div class="ax-note" style="color:#FF4245;margin:0 0 6px">보관처 미배정 ${dhTot.toLocaleString()}개</div>`:''}${rows}</div>`;
+    locEl.innerHTML = `${dhTot!==0?`<p class="nx-foot" style="margin:-4px 4px 10px;color:#FF4245">보관처 미배정 ${dhTot.toLocaleString()}개</p>`:''}<div class="nx-list">${rows}</div>`;
   }
 
   // ── 3. 출고 현황 ──
@@ -4436,21 +4433,17 @@ function renderStock(){
   manualOuts.filter(r=>r.date && r.date.startsWith(_selM)).forEach(r=>{
     STOCK_SKUS.forEach(k=>{ _moMonth[k]+=(r[k]||0); });
   });
-  let outTbody='';
+  let outTbody=''; window.__nxOutTot=0;
   STOCK_SKUS.forEach(k=>{
     const c=_byCh.cafe[k]||0,n=_byCh.naver[k]||0,o=_byCh.coup[k]||0,mu=_byCh.musinsa[k]||0,m=_moMonth[k]||0,total=c+n+o+mu+m;
-    outTbody+=`<tr style="border-bottom:1px solid var(--border)">
-      <td style="padding:9px 10px;font-weight:600;color:var(--text);white-space:nowrap">${STOCK_SKU_NAMES[k]}</td>
-      <td style="padding:9px 10px;text-align:right;color:#6D7CFF;white-space:nowrap">${c||'—'}</td>
-      <td style="padding:9px 10px;text-align:right;color:#30D158;white-space:nowrap">${n||'—'}</td>
-      <td style="padding:9px 10px;text-align:right;color:#FF4245;white-space:nowrap">${o||'—'}</td>
-      <td style="padding:9px 10px;text-align:right;color:#00D2E0;white-space:nowrap">${mu||'—'}</td>
-      <td style="padding:9px 10px;text-align:right;color:var(--text3);white-space:nowrap">${m||'—'}</td>
-      <td style="padding:9px 10px;text-align:right;font-weight:700;color:var(--text2);white-space:nowrap">${total||'—'}</td>
-    </tr>`;
+    if(!total) return;
+    const parts=[['자사몰',c],['네이버',n],['쿠팡',o],['무신사',mu],['수기 출고',m]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1].toLocaleString()}`).join(' · ');
+    window.__nxOutTot=(window.__nxOutTot||0)+total;
+    outTbody+=`<div class="nx-srow"><div class="top"><div class="tx"><div>${STOCK_SKU_NAMES[k]}</div><span>${parts}</span></div><div class="val">${total.toLocaleString()}개</div></div></div>`;
   });
   const outEl=document.getElementById('stockOutTableBody');
-  if(outEl) outEl.innerHTML=outTbody;
+  if(outEl) outEl.innerHTML=outTbody||'<div class="nx-empty" style="padding:28px 20px">이번 달 출고가 없습니다.</div>';
+  { const _s=document.getElementById('nxOutSum'); if(_s) _s.textContent=window.__nxOutTot?window.__nxOutTot.toLocaleString()+'개':''; }
 
   // ── 4. 입고 내역 ──
   const inEl=document.getElementById('stockInList');
@@ -4477,7 +4470,7 @@ function renderExpiryRisk(batchState, avgSales){
   const combinedRates = calcTotalDailyRate();
 
   // SKU별, 배치별 행 생성
-  let allOk = true;
+  let allOk = true; window.__nxExpBad=0;
   const rowsHtml = skus.map(k=>{
     const batches = (batchState[k]?.batches||[]).filter(b=>b.remaining>0);
     if(!batches.length) return '';
@@ -4511,49 +4504,25 @@ function renderExpiryRisk(batchState, avgSales){
       const sellYM = daysToSell<9999 ? fmt(sellByDate).slice(0,5) : '∞';
       const expYM = fmt(b.expiry).slice(0,5);
 
-      // 상태 뱃지
-      const badge = !canSell
-        ? `<span style="font-size:11px;font-weight:700;color:#FF4245;background:#FF424512;padding:1px 6px;border-radius:3px">✗ 불가</span>`
-        : (remainAt180>0||hasShortExpiry)
-          ? `<span style="font-size:11px;font-weight:700;color:#30D158;background:#30D15812;padding:1px 6px;border-radius:3px">✓ 가능</span><span style="font-size:11px;font-weight:700;color:#FFD600;background:#FFD60012;padding:1px 6px;border-radius:3px;margin-left:3px">주의</span>`
-          : `<span style="font-size:11px;font-weight:700;color:#30D158;background:#30D15812;padding:1px 6px;border-radius:3px">✓ 가능</span>`;
-
-      // 서브텍스트
-      let sub = `소진완료 <span style="color:${c};font-weight:600">${sellYM}</span> · 유통 <span style="color:var(--text2)">${expYM}</span>`;
-      if(!canSell && needMultiple) sub += ` &nbsp;<span style="color:#FF4245">×${needMultiple} 필요</span>`;
-      else if(hasShortExpiry) sub += ` &nbsp;<span style="color:#FFD600">${b.remaining.toLocaleString()}개 전량 6개월 이내</span>`;
-      else if(remainAt180>0) sub += ` &nbsp;<span style="color:#FFD600">유통 6개월 전 ${remainAt180.toLocaleString()}개 잔존 예상</span>`;
-
-      return `
-      <div style="padding:7px 0;border-top:1px solid ${bi===0?'var(--border)':'#FFFFFF08'};display:flex;align-items:center;gap:8px">
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
-            ${bi===0
-              ? `<span style="font-size:13px;font-weight:600;color:var(--text)">${skuNames[k]}</span>${batches.length>1?`<span style="font-size:11px;color:var(--text3)">배치1</span>`:''}`
-              : `<span style="font-size:11px;color:var(--text3);padding-left:2px">└ 배치${bi+1}</span>`}
-            ${badge}
-          </div>
-          <div style="font-size:11px;color:var(--text3)">${sub}</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0">
-          <div style="font-size:12px;font-weight:700;color:var(--text)">${b.remaining.toLocaleString()}개</div>
-          <div style="font-size:11px;color:var(--text3)">${daily>0?(daily<1?daily.toFixed(2):daily.toFixed(1))+'개/일':'데이터없음'}</div>
-        </div>
-      </div>`;
+      window.__nxExpBad=(window.__nxExpBad||0)+(canSell?0:1);
+      const st = !canSell ? ['bad','소진 어려움'] : (remainAt180>0||hasShortExpiry) ? ['wait','주의'] : ['ok','소진 가능'];
+      let sub = `소진 예상 ${sellYM} · 유통기한 ${expYM}`;
+      let note = '';
+      if(!canSell && needMultiple) note = `지금보다 ${needMultiple}배 빨리 팔아야 기한 안에 소진됩니다.`;
+      else if(hasShortExpiry) note = `${b.remaining.toLocaleString()}개 전량이 유통기한 6개월 이내입니다.`;
+      else if(remainAt180>0) note = `유통기한 6개월 전 시점에 ${remainAt180.toLocaleString()}개가 남을 전망입니다.`;
+      return `<div class="nx-srow"><div class="top"><div class="tx"><div>${skuNames[k]}${batches.length>1?` <small>배치 ${bi+1}</small>`:''}</div><span>${sub}</span></div>
+        <div class="val">${b.remaining.toLocaleString()}개<span>${daily>0?'일 '+(daily<1?daily.toFixed(2):daily.toFixed(1))+'개':'판매 기록 없음'}</span></div></div>
+        <div class="act"><span class="nx-chip ${st[0]}" style="cursor:default">${st[1]}</span>${note?`<span class="nx-note2">${note}</span>`:''}</div></div>`;
     }).join('');
 
     return batchRows;
   }).join('');
 
-  el.innerHTML=`
-  <div style="background:var(--card);border:0;border-radius:20px;padding:16px;height:100%;box-sizing:border-box">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-      <div style="font-size:15px;font-weight:600;color:var(--text)">유통기한 내 소진 가능성</div>
-      <span style="font-size:11px;font-weight:700;color:${allOk?'#30D158':'#FF9230'};background:${allOk?'#30D15812':'#FF923012'};padding:2px 8px;border-radius:4px">${allOk?'전품목 안전':'주의 필요'}</span>
-    </div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:2px">이커머스 30일 + B2B·공구 90일 분리 평균</div>
-    ${rowsHtml}
-  </div>`;
+  el.innerHTML=`<div class="nx-card"><div class="nx-hd" style="color:${allOk?'#30D158':'#FF9230'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>소진 전망</div>
+    <p class="nx-say">${allOk?'모든 배치가 유통기한 안에 소진될 전망입니다.':`유통기한 안에 다 팔기 어려운 배치가 ${window.__nxExpBad}개 있습니다.`}</p>
+    <div class="nx-cap">이커머스 30일 평균과 B2B·공구 90일 평균을 합친 판매 속도 기준</div></div>
+  ${rowsHtml.trim()?`<div class="nx-list">${rowsHtml}</div>`:''}`;
 }
 
 // ── 모달 함수 ──────────────────────────────────────
