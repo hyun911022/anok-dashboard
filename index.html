@@ -1377,6 +1377,57 @@ body::before{content:"";position:absolute;top:0;left:0;right:0;height:460px;z-in
     radial-gradient(90% 60% at 100% 4%,rgba(4,72,58,.55),transparent 65%),
     linear-gradient(180deg,#0B5A43 0%,#094A38 24%,#07382B 48%,rgba(5,32,25,.6) 72%,rgba(0,0,0,0) 100%)}
 body.nx-modal::before{display:none}
+
+/* ===== 20: 남은 탭 재작성·인사이트 접기·월별 막대 ===== */
+.ins-card.ax-tip:not(.ins-ph){cursor:pointer;position:relative}
+.ins-card.ax-tip:not(.open) .ins-b,.ins-card.ax-tip:not(.open) .ins-a,.ins-card.ax-tip:not(.open) .ins-f,.ins-card.ax-tip:not(.open) .ax-x{display:none!important}
+.ins-card.ax-tip:not(.ins-ph):not(.open)::after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;margin-top:-5px;border-right:1.8px solid #636366;border-bottom:1.8px solid #636366;transform:rotate(-45deg)}
+.ins-card.ax-tip{margin-bottom:8px!important}
+.ins-ph~.ins-ph{display:none!important}
+.nx-mbars{display:flex;align-items:stretch;gap:6px;height:150px;margin-top:14px}
+.nx-mbars button{all:unset;flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer;opacity:.45;transition:opacity .2s}
+.nx-mbars button.on{opacity:1}
+.nx-mbars i{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0;font-style:normal}
+.nx-mbars em{font-style:normal;font-size:11px;line-height:14px;color:#EBEBF5;margin-bottom:4px;white-space:nowrap}
+.nx-mbars b{display:flex;flex-direction:column;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;overflow:hidden;min-height:3px}
+.nx-mbars span{display:block;text-align:center;font-size:11px;line-height:14px;color:var(--nx-l2);margin-top:6px}
+.nx-mbars button.on span{color:#fff;font-weight:600}
+.nx-quiet{all:unset;box-sizing:border-box;display:block;width:max-content;margin:18px auto 0;padding:8px 16px;border-radius:17px;background:rgba(118,118,128,.2);color:rgba(235,235,245,.6);font-size:13px;line-height:18px;cursor:pointer;font-family:inherit}
+.nx-quiet:active{opacity:.6}
+.nx-prod{display:block}
+#skuListSingle .nx-row,#skuListSet .nx-row{min-height:54px!important;padding:0 14px!important;display:flex!important;width:100%!important}
+.nx-ph.bare{margin-top:0}
+#tabProducts #skuDetailPanel{display:none}
+#nxPushBody #skuDetailPanel{display:block}
+#nxPushBody #skuDetailPanel>div{border-radius:18px!important}
+#nxPushBody #skuDetailPanel input,#nxPushBody #skuDetailPanel select{max-width:100%;box-sizing:border-box}
+#nxPushBody #skuDetailPanel #prod_name{width:100%!important;font-size:17px!important}
+.nx-plus{all:unset;flex:none;width:28px;height:28px;border-radius:14px;background:rgba(118,118,128,.24);color:rgba(235,235,245,.6);font-size:18px;line-height:28px;text-align:center;cursor:pointer;margin-left:4px}
+.nx-srow .top{align-items:center}
+.nx-ph{display:flex;align-items:center;gap:4px;margin-top:8px;padding:8px 10px;border-radius:10px;background:#2C2C2E}
+.nx-ph .tx{flex:1;min-width:0}
+.nx-ph .tx>div{font-size:13px!important;line-height:18px!important;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nx-ph .tx>span{display:block;font-size:11px!important;line-height:14px!important;color:var(--nx-l2);margin-top:2px}
+.nx-ph.past .tx>div{color:var(--nx-l2)}
+.nx-ph .nx-chip{min-height:18px!important;padding:0 6px!important;font-size:11px!important;line-height:14px!important;font-style:normal;cursor:default}
+.nx-ph .nx-chip:not(.ok):not(.go){background:rgba(118,118,128,.24);color:var(--nx-l2)}
+.nx-ph button{all:unset;font-size:13px;line-height:18px;color:rgba(235,235,245,.6);padding:4px 6px;cursor:pointer}
+.nx-ph.bare{background:transparent;padding:0;margin-top:4px;justify-content:flex-end}
+/* 전환 버튼 모양 통일(채널 하위 탭 포함) */
+#chSubTabs{display:flex!important;gap:0!important;flex:1;background:rgba(118,118,128,.24);border-radius:9px;padding:2px;flex-wrap:nowrap!important}
+.chsub{border-radius:7px!important;padding:5px 0!important;font-size:13px!important;line-height:18px!important;font-weight:500!important;text-align:center}
+.chsub.active{font-weight:600!important}
+/* 입력 버튼은 조용한 회색으로 */
+.ch-btn,[data-pane="stock-b"] .ch-btn{background:rgba(118,118,128,.2)!important;color:rgba(235,235,245,.7)!important;font-size:13px!important;font-weight:400!important;padding:6px 12px!important;min-height:0!important;border-radius:15px!important}
+/* 시뮬레이션: 상품마다 카드 하나 */
+@media(max-width:900px){
+.sim-wrap{background:transparent!important;border-radius:0!important}
+.sim-tbl tbody tr{background:#1C1C1E;border-radius:18px;margin-bottom:10px;padding:14px!important;border:0!important}
+.sim-tbl td:nth-child(3) input{width:120px!important;font-size:17px!important;font-weight:600!important;border-radius:9px!important;padding:7px 10px!important}
+.sim-tbl td:nth-child(1)>div:first-child{font-size:15px!important;font-weight:600!important}
+.sim-tbl td[data-cell="profit"]>div:first-child{font-size:17px!important;font-weight:600!important}
+}
+@supports (overflow-x:clip){#tabChannel,#tabPricing,#tabSimulator{overflow-x:clip;margin:0 -16px;padding:0 16px}}
 </style>
 
 <script type="module">
@@ -1782,23 +1833,16 @@ body.nx-modal::before{display:none}
   <!-- 상품관리 탭 -->
   <div id="tabProducts" style="display:none">
 
-    <!-- 헤더 -->
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:20px;flex-wrap:nowrap">
-      <div style="min-width:0">
-        
-      </div>
-      <button onclick="openAddSkuModal()" style="background:#0091FF;border:none;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap;flex-shrink:0">+ SKU 추가</button>
-    </div>
-
     <!-- SKU 목록 + 상세 편집 영역 -->
-    <div style="display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start">
+    <div class="nx-prod">
 
       <!-- 왼쪽: SKU 목록 -->
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:8px">단품</div>
-        <div id="skuListSingle" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"></div>
-        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:8px">세트</div>
-        <div id="skuListSet" style="display:flex;flex-direction:column;gap:4px"></div>
+        <h2 class="nx-h2 sm">단품</h2>
+        <div id="skuListSingle" class="nx-list"></div>
+        <h2 class="nx-h2 sm">세트</h2>
+        <div id="skuListSet" class="nx-list"></div>
+        <button class="nx-quiet" onclick="openAddSkuModal()">SKU 직접 추가</button>
       </div>
 
       <!-- 오른쪽: SKU 상세 편집 -->
@@ -1807,7 +1851,7 @@ body.nx-modal::before{display:none}
         <div id="skuDetailPanel">
           <div style="background:var(--card);border:0;border-radius:20px;padding:40px;text-align:center;color:var(--text3)">
             <div style="font-size:28px;margin-bottom:12px"></div>
-            <div style="font-size:13px">왼쪽에서 SKU를 선택하세요</div>
+            <div style="font-size:13px"></div>
           </div>
         </div>
       </div>
@@ -1827,14 +1871,9 @@ body.nx-modal::before{display:none}
   <!-- 비용관리 탭 -->
   <div id="tabExpenses" style="display:none">
     <div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
-        <div style="display:flex;align-items:center;gap:8px">
-          
-        </div>
-        <button onclick="openExpenseModal()" style="background:#0091FF;border:none;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer">+ 비용 추가</button>
-      </div>
       <div id="expenseSummary" style="display:flex;gap:12px;margin-bottom:16px"></div>
       <div id="expenseList"></div>
+      <button class="nx-quiet" onclick="openExpenseModal()">비용 직접 입력</button>
     </div>
   </div>
 
@@ -2916,7 +2955,7 @@ function renderAchieve(mRecs){
     <div><span><i></i>목표</span><b>₩${TARGET_TOTAL.toLocaleString()}</b></div>
   </div>
   <div class="ax-track"><div class="ax-fill2" style="width:${Math.min(100,_projPct)}%"></div><div class="ax-fill" style="width:${_nowPct}%"></div></div>
-  <div class="ax-goal-f"><span>현재 ₩${Math.round(totC+totN+totO+totM).toLocaleString()}</span><span>달성 ${_nowPct}%</span></div>`;
+  <div class="ax-goal-f"><span>현재 ₩${Math.round(totC+totN+totO+totM).toLocaleString()} · 달성 ${_nowPct}%</span><span>${_elapsedCh}일 경과 기준 진도 ${TARGET_TOTAL>0?Math.round((totC+totN+totO+totM)/(TARGET_TOTAL*_elapsedCh/daysInMonth)*100):0}%</span></div>`;
 
   // 경과일 기준 인디케이터 위치
   const [sy2,sm2] = selectedMonth.split('-').map(Number);
@@ -2930,7 +2969,9 @@ function renderAchieve(mRecs){
   wrap.innerHTML=projHtml+'<details class="ax-d ax-in"><summary>채널별 목표</summary><div class="ax-d-body">'+channels.map(ch=>{
     const rawPct = ch.target>0 ? ch.actual/ch.target*100 : 0;
     const fillPct = Math.min(Math.round(rawPct),100);
-    const pctLabel = Math.round(rawPct);
+    const dueAmt = ch.target*_elapsedCh/daysInMonth;
+    const pacePct = dueAmt>0 ? ch.actual/dueAmt*100 : 0;
+    const pctLabel = Math.round(pacePct);
     // 상태별 색상 + 라벨
     let statusColor, statusLabel, statusBg;
     if(rawPct >= 110)      { statusColor='#30D158'; statusLabel='▲ 초과'; statusBg='rgba(48,209,88,0.12)'; }
@@ -2940,9 +2981,9 @@ function renderAchieve(mRecs){
     // 현재=예상 동일이면 통합 표시, 다르면 별도
     const showProj = ch.actual !== ch.proj;
     return `<div class="ax-ach">
-      <div class="ax-ach-h"><span><i class="ax-dot" style="background:${ch.color}"></i>${ch.label.replace(/\s+\(cafe24\)|\s+스마트스토어/,'')}</span><b style="color:${rawPct>=90?'#30D158':(rawPct>=50?'#FFFFFF':'#FF9230')}">${pctLabel}%</b></div>
-      <div class="ax-track"><div class="ax-fill" style="width:${fillPct}%;background:${ch.color}"></div><div class="ax-tick" style="left:${elapsedPct}%" title="오늘 (${elapsedPct}% 경과)"></div></div>
-      <div class="ax-goal-f"><span>₩${Math.round(ch.actual).toLocaleString()}${showProj?` · 예상 ₩${ch.proj.toLocaleString()}`:''}</span><span>목표 ₩${Math.round(ch.target).toLocaleString()}</span></div>
+      <div class="ax-ach-h"><span><i class="ax-dot" style="background:${ch.color}"></i>${ch.label.replace(/\s+\(cafe24\)|\s+스마트스토어/,'')}</span><b style="color:${ch.target<=0?'#8E8E93':(pacePct>=100?'#30D158':(pacePct>=70?'#FFFFFF':'#FF9230'))}">${ch.target>0?'진도 '+pctLabel+'%':'-'}</b></div>
+      <div class="ax-track"><div class="ax-fill" style="width:${fillPct}%;background:${ch.color}"></div><div class="ax-tick" style="left:${Math.min(100,Math.round(_elapsedCh/daysInMonth*100))}%"></div></div>
+      <div class="ax-goal-f"><span>₩${Math.round(ch.actual).toLocaleString()} / 오늘까지 ₩${Math.round(dueAmt).toLocaleString()}</span><span>월 목표 ₩${Math.round(ch.target).toLocaleString()}</span></div>
     </div>`;
   }).join('')+'</div></details>';
 }
@@ -3536,7 +3577,8 @@ function renderInsight(){
   const agencyFee=calcAgencyFee(mRecs);
   const netProfit=totPrf-metaAd-naverAdTotal-agencyFee-_ecExpI; // 이커머스 부대비용 차감 (위에서 정의된 _ecExpI 사용)
   // 이커머스+B2B 합산 기준 일평균/예상월매출
-  const avgDaily=Math.round(grandTotRev/days);
+  const _elD=(()=>{const t=getTodayKST(),cm=t.slice(0,7);return selectedMonth<cm?daysInMonth:(selectedMonth===cm?parseInt(t.split('-')[2]):Math.max(days,1));})();
+  const avgDaily=Math.round(grandTotRev/_elD);
   const projTotal=Math.round(avgDaily*daysInMonth);
   const cShare=totRev>0?Math.round(totC/totRev*100):0;
   const nShare=totRev>0?Math.round(totN/totRev*100):0;
@@ -3573,7 +3615,7 @@ function renderInsight(){
 
   const projAchRate = effectiveProjAchRate;
   // 이커머스 전용 지표
-  const ecAvgDaily = Math.round(totRev/days);
+  const ecAvgDaily = Math.round(totRev/_elD);
   const ecDailyAchRate = targetDailyAvg>0 ? Math.round(ecAvgDaily/targetDailyAvg*100) : 0;
   // ecProjTotal: 누적 매출 + 남은 일수 × 최근 14일 일평균 (월말로 갈수록 누적에 수렴)
   const _today14 = getTodayKST();
@@ -5267,70 +5309,25 @@ function renderExpenses(){
   const ecSum = monthly.filter(e=>e.category==='ecommerce').reduce((s,e)=>s+(e.amount||0),0);
   const total = b2bSum + ecSum;
 
-  // 카테고리별 합계 카드
+  const _n=k=>monthly.filter(e=>e.category===k).length;
   const summaryEl = document.getElementById('expenseSummary');
   if(summaryEl){
-    summaryEl.innerHTML = `
-      <div style="flex:1;background:#1C1C1E;border:0;border-radius:20px;padding:14px 16px">
-        <div style="font-size:11px;color:var(--text3);font-weight:600;margin-bottom:6px">전체</div>
-        <div style="font-size:17px;font-weight:700;color:var(--text)">₩${total.toLocaleString()}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">${monthly.length}건</div>
-      </div>
-      <div style="flex:1;background:#1C1C1E;border:0;border-radius:20px;padding:14px 16px">
-        <div style="font-size:11px;color:#0091FF;font-weight:600;margin-bottom:6px">B2B</div>
-        <div style="font-size:17px;font-weight:700;color:var(--text)">₩${b2bSum.toLocaleString()}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">${monthly.filter(e=>e.category==='b2b').length}건</div>
-      </div>
-      <div style="flex:1;background:#1C1C1E;border:0;border-radius:20px;padding:14px 16px">
-        <div style="font-size:11px;color:#6D7CFF;font-weight:600;margin-bottom:6px">이커머스</div>
-        <div style="font-size:17px;font-weight:700;color:var(--text)">₩${ecSum.toLocaleString()}</div>
-        <div style="font-size:11px;color:var(--text3);margin-top:2px">${monthly.filter(e=>e.category==='ecommerce').length}건</div>
-      </div>
-    `;
+    summaryEl.style.display='block';
+    summaryEl.innerHTML = `<div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12.5" rx="2.5"/><path d="M3.5 10.5h17"/></svg>이번 달 비용</div><div class="nx-big">₩${total.toLocaleString()}</div><div class="nx-cap">${monthly.length}건</div></div>
+      <div class="nx-two"><div class="nx-card" style="cursor:default"><div class="nx-hd" style="color:#0091FF">B2B</div><div class="nx-big m">₩${b2bSum.toLocaleString()}</div><div class="nx-cap">${_n('b2b')}건</div></div>
+      <div class="nx-card" style="cursor:default"><div class="nx-hd" style="color:#6D7CFF">이커머스</div><div class="nx-big m">₩${ecSum.toLocaleString()}</div><div class="nx-cap">${_n('ecommerce')}건</div></div></div>`;
   }
-
-  // 비용 리스트
   const listEl = document.getElementById('expenseList');
   if(!listEl) return;
   if(monthly.length === 0){
-    listEl.innerHTML = `<div style="text-align:center;color:var(--text3);padding:40px;font-size:13px;background:#1C1C1E;border:0;border-radius:20px">이번 달 입력된 비용이 없습니다.</div>`;
+    listEl.innerHTML = `<div class="nx-list"><div class="nx-empty">이번 달 입력된 비용이 없습니다.</div></div>`;
     return;
   }
-  listEl.innerHTML = `
-    <div style="background:#1C1C1E;border:0;border-radius:20px;overflow:hidden">
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
-        <thead>
-          <tr style="background:#2C2C2E;border-bottom:1px solid var(--border)">
-            <th style="text-align:left;padding:10px 14px;color:var(--text3);font-size:11px;font-weight:600">날짜</th>
-            <th style="text-align:left;padding:10px 14px;color:var(--text3);font-size:11px;font-weight:600">카테고리</th>
-            <th style="text-align:right;padding:10px 14px;color:var(--text3);font-size:11px;font-weight:600">금액</th>
-            <th style="text-align:left;padding:10px 14px;color:var(--text3);font-size:11px;font-weight:600">적요</th>
-            <th style="width:80px"></th>
-          </tr>
-        </thead>
-        <tbody>
-          ${monthly.map(e=>{
-            const realIdx = expenses.indexOf(e);
-            const catLabel = e.category==='b2b' ? 'B2B' : '이커머스';
-            const catColor = e.category==='b2b' ? '#0091FF' : '#6D7CFF';
-            const catBg = e.category==='b2b' ? '#38383A' : '#3A3A3C';
-            return `
-              <tr style="border-bottom:1px solid var(--border)">
-                <td style="padding:10px 14px;color:var(--text2)">${e.date}</td>
-                <td style="padding:10px 14px"><span style="background:${catBg};color:${catColor};padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">${catLabel}</span></td>
-                <td style="padding:10px 14px;text-align:right;font-weight:700;color:var(--text)">₩${(e.amount||0).toLocaleString()}</td>
-                <td style="padding:10px 14px;color:var(--text2)">${e.note||'-'}</td>
-                <td style="padding:10px 14px;text-align:right">
-                  <button onclick="openExpenseModal(${realIdx})" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 6px;font-size:12px">수정</button>
-                  <button onclick="deleteExpense(${realIdx})" style="background:none;border:none;color:#FF4245;cursor:pointer;padding:2px 6px;font-size:15px">×</button>
-                </td>
-              </tr>
-            `;
-          }).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  listEl.innerHTML = `<h2 class="nx-h2">내역<span>${monthly.length}건</span></h2><div class="nx-list">`+monthly.map(e=>{
+    const realIdx = expenses.indexOf(e), b=e.category==='b2b';
+    return `<div class="nx-srow"><div class="top"><div class="tx"><div>${e.note||(b?'B2B 비용':'이커머스 비용')}</div><span>${e.date} · <em style="font-style:normal;color:${b?'#0091FF':'#6D7CFF'}">${b?'B2B':'이커머스'}</em></span></div><div class="val">₩${(e.amount||0).toLocaleString()}</div></div>
+      <div class="nx-ph bare"><div class="tx"></div><button onclick="openExpenseModal(${realIdx})">수정</button><button onclick="deleteExpense(${realIdx})">삭제</button></div></div>`;
+  }).join('')+`</div>`;
 }
 
 async function loadGroupBuys(){
@@ -5975,18 +5972,11 @@ function renderProducts(){
   const singles = products.filter(p=>p.type==='single');
   const sets    = products.filter(p=>p.type==='set');
 
+  const _pc={shampoo:'#F2E6C4',treatment:'#F2E6C4',bodywash:'#30D158',bodylotion:'#30D158',wego120:'#FF4245',roomspray:'#30D158'};
   const makeBtn = p => {
-    const isSelected = p.id === selectedSkuId;
-    return `<button onclick="selectSku('${p.id}')" style="
-      width:100%;text-align:left;padding:10px 14px;border-radius:14px;cursor:pointer;
-      background:${isSelected?'#0091FF20':'var(--card)'};
-      border:1px solid ${isSelected?'#0091FF':'var(--border)'};
-      color:${isSelected?'#6D7CFF':'var(--text2)'};
-      font-size:13px;font-weight:${isSelected?'700':'500'};
-      transition:all 0.15s">
-      <div style="font-weight:600;color:${isSelected?'#6D7CFF':'var(--text)'}">${p.name}</div>
-      ${p.type==='set'?`<div style="font-size:11px;color:var(--text3);margin-top:2px">${Object.keys(p.components||{}).map(k=>products.find(x=>x.id===k)?.name||k).join(' + ')}</div>`:''}
-    </button>`;
+    const sub = p.type==='set' ? Object.keys(p.components||{}).map(k=>products.find(x=>x.id===k)?.name||k).join(' + ') : (p.cost?`원가 ₩${Number(p.cost).toLocaleString()}`:'단품');
+    const c=_pc[p.id]||'#6D7CFF', dark=c==='#F2E6C4';
+    return `<button class="nx-row" onclick="selectSku('${p.id}')"><span class="nx-ic" style="background:${c}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="${dark?'#1C1C1E':'#fff'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p.type==='set'?'<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8v12M4 13h16M9 8c-2-3 2-5 3 0 1-5 5-3 3 0"/>':'<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>'}</svg></span><span class="tx"><div>${p.name}</div><span>${sub}</span></span><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></button>`;
   };
 
   document.getElementById('skuListSingle').innerHTML = singles.map(makeBtn).join('');
@@ -5998,6 +5988,8 @@ function renderProducts(){
 function selectSku(id){
   selectedSkuId = id;
   renderProducts();
+  const p = products.find(x=>x.id===id);
+  if(p && window.nxPushId && !document.querySelector('#nxPushBody #skuDetailPanel')) nxPushId('skuDetailPanel', p.name);
 }
 
 function renderSkuDetail(id){
@@ -7894,63 +7886,27 @@ function renderPriceManager(){
     if(!p || !p.channels[pricingCh]) return;
     const c = p.channels[pricingCh];
     if(!c.price) return;
-
     const history = c.priceHistory || [];
     const today = getTodayKST();
-
-    // 현재 활성 가격
     const activeEntry = history.find(h => today >= h.from && today <= h.to);
     const currentPrice = activeEntry ? activeEntry.price : c.price;
     const isOnSale = !!activeEntry;
-
     let rowsHtml = '';
     history.sort((a,b)=>b.from.localeCompare(a.from)).forEach((h, i) => {
-      const isPast = h.to < today;
-      const isActive = today >= h.from && today <= h.to;
-      const isFuture = h.from > today;
-      const statusColor = isActive ? '#30D158' : isPast ? 'var(--text3)' : '#FFD600';
-      const statusLabel = isActive ? '진행 중' : isPast ? '종료' : '예정';
-      // 행사 단위 수익 계산 (priceHistory entry의 가격/GWP override 반영)
+      const isPast = h.to < today, isActive = today >= h.from && today <= h.to;
       const _tmpCh = Object.assign({}, c, { price: h.price, gwp: h.gwpCost||0 });
       const _tmpP = Object.assign({}, p, { channels: Object.assign({}, p.channels, { [pricingCh]: _tmpCh }) });
       const _entryProfit = calcProfit(_tmpP, pricingCh) || 0;
       const _entryMargin = h.price > 0 ? Math.round(_entryProfit/h.price*100) : 0;
-      const _profitColor = _entryProfit >= 0 ? '#FF4245' : '#0091FF';
-      rowsHtml += `
-        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
-          <div style="flex:1">
-            <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;flex-wrap:wrap">
-              <span style="font-size:11px;font-weight:700;color:${chInfo.color}">₩${h.price.toLocaleString()}</span>
-              <span style="font-size:11px;font-weight:700;color:${statusColor};background:${statusColor}18;padding:1px 6px;border-radius:3px">${statusLabel}</span>
-              <span style="font-size:11px;color:var(--text2);font-weight:600">${h.label||''}</span>
-              ${h.gwpName ? `<span style="font-size:11px;color:var(--text3);background:rgba(255,255,255,0.05);padding:1px 5px;border-radius:3px">${h.gwpName} ₩${(h.gwpCost||0).toLocaleString()}</span>` : ''}
-              <span style="font-size:11px;color:${_profitColor};background:rgba(255,255,255,0.04);padding:1px 5px;border-radius:3px;font-weight:700">수익 ₩${_entryProfit.toLocaleString()} (${_entryMargin}%)</span>
-            </div>
-            <div style="font-size:11px;color:var(--text3)">${h.from} ~ ${h.to}</div>
-          </div>
-          <button onclick="openAddPriceHistory('${id}','${pricingCh}',${i})"
-            style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:2px 6px" title="수정">✏</button>
-          <button onclick="deletePriceHistory('${id}','${pricingCh}',${i})"
-            style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:15px;padding:2px 6px" title="삭제">×</button>
-        </div>`;
+      rowsHtml += `<div class="nx-ph${isPast?' past':''}"><div class="tx"><div>₩${h.price.toLocaleString()} <i class="nx-chip ${isActive?'ok':(isPast?'':'go')}">${isActive?'진행 중':(isPast?'종료':'예정')}</i> ${h.label||''}</div>
+        <span>${h.from} ~ ${h.to} · 수익 <em style="font-style:normal;color:${_entryProfit>=0?'#30D158':'#FF4245'}">₩${_entryProfit.toLocaleString()} (${_entryMargin}%)</em>${h.gwpName?` · ${h.gwpName} ₩${(h.gwpCost||0).toLocaleString()}`:''}</span></div>
+        <button onclick="openAddPriceHistory('${id}','${pricingCh}',${i})">수정</button><button onclick="deletePriceHistory('${id}','${pricingCh}',${i})">삭제</button></div>`;
     });
-
-    bodyHtml += `
-      <div style="background:var(--card);border:0;border-radius:20px;padding:16px;margin-bottom:12px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-          <div>
-            <span style="font-size:15px;font-weight:700;color:var(--text)">${skuName[id]||id}</span>
-            <span style="font-size:11px;color:var(--text3);margin-left:8px">기본 판매가 ₩${c.price.toLocaleString()}</span>
-            ${isOnSale ? `<span style="font-size:11px;font-weight:700;color:#30D158;background:#30D15818;padding:1px 8px;border-radius:4px;margin-left:6px">행사 중 ₩${currentPrice.toLocaleString()}</span>` : ''}
-          </div>
-          <button onclick="openAddPriceHistory('${id}','${pricingCh}')"
-            style="font-size:11px;font-weight:600;padding:5px 12px;border-radius:999px;border:0;color:#0091FF;background:rgba(0,145,255,.18);cursor:pointer">
-            + 행사 추가
-          </button>
-        </div>
-        ${rowsHtml || `<div style="font-size:11px;color:var(--text3);text-align:center;padding:10px">등록된 행사가 없어요</div>`}
-      </div>`;
+    bodyHtml += `<div class="nx-srow"><div class="top"><div class="tx"><div>${skuName[id]||id}</div><span>${isOnSale?`행사 중 · 기본가 ₩${c.price.toLocaleString()}`:(history.length?`행사 ${history.length}건 · 현재 기본가`:'행사 없음')}</span></div>
+      <div class="val" style="color:${isOnSale?'#30D158':'#fff'}">₩${currentPrice.toLocaleString()}</div>
+      <button class="nx-plus" aria-label="행사 추가" onclick="openAddPriceHistory('${id}','${pricingCh}')">+</button></div>${rowsHtml}</div>`;
   });
+  bodyHtml = bodyHtml ? `<div class="nx-list">${bodyHtml}</div><div class="nx-foot">+ 를 누르면 해당 상품에 행사가를 추가합니다. VAT 포함 판매가 기준.</div>` : `<div class="nx-list"><div class="nx-empty">이 채널에 등록된 판매가가 없습니다.</div></div>`;
 
   document.getElementById('priceManagerBody').innerHTML = tabHtml + bodyHtml;
 }
@@ -8834,11 +8790,11 @@ function renderAnnual(){
       : /거래처|B2B|납품|발주|집중|팝업|유통/.test(_t) ? {c:'#0091FF', g:_g('<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16"/><path d="M14 10h5a1 1 0 0 1 1 1v10"/><path d="M2 21h20"/><path d="M8 8h2M8 12h2M8 16h2"/>')}
       : /손익|이익|현금|정산|마진|경제성|원가|가격|단가/.test(_t) ? {c:'#30D158', g:_g('<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>')}
       : {c:'#6D7CFF', g:_g('<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.300 1 2.200h5.200c0-.9.4-1.700 1-2.200A6 6 0 0 0 12 3z"/>')};
-    return `<div class="ins-card ax-tip${archived?' arch':''}" data-id="${id||''}" data-title="${lbl}">
+    return `<div class="ins-card ax-tip${archived?' arch':''}${(window.__insOpen||{})[id||lbl]?' open':''}" data-id="${id||''}" data-title="${lbl}">
       ${id&&!archived?`<button class="ins-ar-open ax-x" title="보관: Claude가 새 카드로 채움" aria-label="보관"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>`:''}
       <div class="ax-tip-ic" style="background:${ic.c}">${ic.g}</div>
       <div class="ax-tip-m">
-        <div class="ins-h"><div class="ax-tip-l">${lbl}</div><div class="ax-tip-t">${big}</div></div>
+        <div class="ins-h"><div class="ax-tip-l">${lbl}${cms.length?` · 의견 ${cms.length}`:''}</div><div class="ax-tip-t">${big}</div></div>
         <div class="ins-b">${rest.map(p=>`<p data-k="${p.k||''}">${p.k?`<b>${p.k}</b>`:''}${p.v}</p>`).join('')}</div>
         <div class="ins-a">${act?`<p class="ax-tip-act" data-k="대응"><b>대응</b>${act.v}</p>`:''}
           <div class="ins-cm-box" style="display:none"><textarea class="ins-cm-text ax-field" rows="3" placeholder="이 카드에 대한 의견"></textarea>
@@ -8936,9 +8892,9 @@ function renderAnnual(){
     <h2 class="nx-h2">월별 추이</h2>
     <div class="annual-grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div class="nx-card"><div class="nx-hd" style="color:#0091FF">매출<span class="r a-legend"><span class="nx-leg" style="margin:0"><span><i style="background:${C.ec}"></i>이커머스</span><span><i style="background:${C.b2b}"></i>B2B·공구</span><span><i style="background:${C.pop}"></i>팝업</span></span></span></div>
-        <div class="a-chart" style="height:220px;position:relative"><canvas id="annualRevChart"></canvas></div></div>
-      <div class="nx-card"><div class="nx-hd" style="color:#30D158">순이익<span class="r" style="font-size:13px">점선 이익률</span></div>
-        <div class="a-chart" style="height:220px;position:relative"><canvas id="annualPrfChart"></canvas></div></div>
+        <div id="nxARev"></div></div>
+      <div class="nx-card"><div class="nx-hd" style="color:#30D158">순이익</div>
+        <div id="nxAPrf"></div></div>
     </div>
 
     <div class="annual-grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start">
@@ -9015,48 +8971,19 @@ function renderAnnual(){
 
   // ── 차트 ──
   Object.values(_annualCharts).forEach(c=>{ try{ c.destroy(); }catch(e){} }); _annualCharts = {};
-  const labels = rows.map(r=>r.m+'월');
-  const fmt = v=>Math.round(v).toLocaleString();
-  const niceMax = v => { const x=v*1.15; const p=Math.pow(10, Math.floor(Math.log10(x))); for(const k of [1,1.2,1.5,2,2.5,3,3.5,4,4.5,5,6,8,10]){ if(k*p>=x) return k*p; } return 10*p; };
-  // 매출·순이익 차트 월 막대 세로 정렬: 좌·우 축 폭을 두 차트 동일하게 고정
-  const AX_L = window.innerWidth < 760 ? 44 : 48, AX_R = window.innerWidth < 760 ? 40 : 44;
-  const base = (maxV, minV=0) => ({responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:18, right:AX_R}},
-    plugins:{legend:{display:false}, tooltip:{mode:'index', intersect:false, callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}}},
-    scales:{x:{grid:{display:false},ticks:{font:{size:12,weight:'600'},color:C.sub},stacked:true, border:{display:false}},
-            y:{grid:{color:C.line},ticks:{font:{size:10.5},color:C.mute,callback:fmt,maxTicksLimit:5},border:{display:false},stacked:true,max:niceMax(maxV),suggestedMin:minV,afterFit:s=>{s.width=AX_L;}}}});
-  const isMobile = window.innerWidth < 760;
-  const labelPlugin = (getText, getMeta, color, dy=-7) => ({id:'lbl'+Math.random(), afterDatasetsDraw(chart){
-    const {ctx}=chart; const meta=chart.getDatasetMeta(getMeta); ctx.save(); ctx.font=isMobile?'700 10px sans-serif':'700 11.5px sans-serif'; ctx.textAlign='center';
-    rows.forEach((r,i)=>{ const pt=meta.data[i]; if(!pt) return; const t=getText(r,i); if(t==null) return; ctx.fillStyle=typeof color==='function'?color(r):color; ctx.fillText(t, pt.x, pt.y+dy); }); ctx.restore(); }});
-
-  // 1) 매출: 채널 누적 막대, 맨 위에 합계 + 전월비
-  const revMax = Math.max(...rows.map(r=>r.rev/10000));
-  const _axMono = ctx=>ctx.dataIndex===rows.length-1?'#0091FF':'rgba(0,145,255,0.38)';
-  _annualCharts.rev = new Chart(document.getElementById('annualRevChart'), {type:'bar',
-    data:{labels, datasets:[
-      {label:'이커머스', data:rows.map(r=>r.eRev/10000), backgroundColor:C.ec, stack:'rev', barPercentage:0.62},
-      {label:'B2B·공구', data:rows.map(r=>r.bRev/10000), backgroundColor:C.b2b, stack:'rev', barPercentage:0.62},
-      {label:'팝업', data:rows.map(r=>r.pRev/10000), backgroundColor:C.pop, stack:'rev', barPercentage:0.62, borderRadius:{topLeft:6,topRight:6}}
-    ]},
-    options:base(revMax),
-    plugins:[labelPlugin((r,i)=>{ const p=i>0?rows[i-1]:null; const mom=p&&p.rev>0?Math.round((r.rev/p.rev-1)*100):null; return fmt(r.rev/10000)+((mom===null||isMobile)?'':`  ${mom>=0?'▲':'▼'}${Math.abs(mom)}%`); }, 2, r=>r===best?C.gold:C.txt)]
-  });
-  // 2) 순이익: 흑자 골드 / 적자 레드, 이익률 점선(보조축)
-  const prfVals = rows.map(r=>r.prf/10000); const prfMax = Math.max(...prfVals, 1), prfMin = Math.min(...prfVals, 0);
-  const o2 = base(prfMax, prfMin*1.3); o2.layout.padding.right = 0; // 적자 폭에 맞춰 하한을 100만원 단위로만 내림(-48 → -100) — 월 라벨과 0선 사이 빈 공간 축소
-  if(prfMin<0){ o2.scales.y.min = -Math.ceil(-prfMin*1.15/100)*100;
-    // 하한(-100)·0 눈금을 모두 표시
-    o2.scales.y.afterBuildTicks = ax=>{ const mn=o2.scales.y.min; ax.ticks = ax.ticks.filter(t=>t.value>0); ax.ticks.unshift({value:mn},{value:0}); }; }
-  const rates = rows.map(r=>r.rev>0?r.prf/r.rev*100:0), rMin = Math.min(...rates, 0);
-  o2.scales.y2 = {position:'right', grid:{display:false}, ticks:{font:{size:10.5},color:C.mute,callback:v=>v+'%',maxTicksLimit:5}, border:{display:false}, min: rMin<0 ? Math.floor(rMin*1.1/10)*10 : 0, suggestedMax:60, afterFit:s=>{s.width=AX_R;}};
-  _annualCharts.prf = new Chart(document.getElementById('annualPrfChart'), {
-    data:{labels, datasets:[
-      {type:'line', label:'이익률', yAxisID:'y2', data:rows.map(r=>r.rev>0?+(r.prf/r.rev*100).toFixed(1):0), borderColor:C.sub, borderDash:[4,4], borderWidth:1.5, pointRadius:3, pointBackgroundColor:C.sub, tension:0.3},
-      {type:'bar', label:'순이익', data:prfVals, backgroundColor:rows.map(r=>r.prf>=0?C.gold:C.red), borderRadius:6, barPercentage:0.62}
-    ]},
-    options:o2,
-    plugins:[labelPlugin(r=>fmt(r.prf/10000), 1, r=>r.prf>=0?C.gold:C.red, -7)]
-  });
+  const _m=v=>Math.round(v/10000).toLocaleString();
+  const _mb=(id,kind)=>{ const el=document.getElementById(id); if(!el) return;
+    const mx=Math.max(...rows.map(r=>kind==='rev'?r.rev:Math.abs(r.prf)),1); let sel=rows.length-1;
+    const draw=()=>{ const r=rows[sel]; if(!r){ el.innerHTML=''; return; }
+      const head = kind==='rev'
+        ? `<div class="nx-big">${_m(r.rev)}<small>만원</small></div><div class="nx-cap">${r.m}월 매출 · 이커머스 ${_m(r.eRev)} · B2B·공구 ${_m(r.bRev)} · 팝업 ${_m(r.pRev)}</div>`
+        : `<div class="nx-big" style="color:${r.prf>=0?'#30D158':'#FF4245'}">${_m(r.prf)}<small>만원</small></div><div class="nx-cap">${r.m}월 순이익 · 이익률 ${r.rev>0?(r.prf/r.rev*100).toFixed(1):'0.0'}%</div>`;
+      el.innerHTML = head+'<div class="nx-mbars">'+rows.map((x,i)=>{ const v=kind==='rev'?x.rev:Math.abs(x.prf); const h=Math.max(2,v/mx*100);
+        const inner = kind==='rev' ? [[x.pRev,C.pop],[x.bRev,C.b2b],[x.eRev,C.ec]].filter(a=>a[0]>0).map(a=>`<u style="flex:${a[0]} 0 0;background:${a[1]}"></u>`).join('') : `<u style="flex:1;background:${x.prf>=0?'#30D158':'#FF4245'}"></u>`;
+        return `<button data-i="${i}" class="${i===sel?'on':''}"><i><em>${_m(kind==='rev'?x.rev:x.prf)}</em><b style="height:calc((100% - 18px)*${(h/100).toFixed(3)})">${inner}</b></i><span>${x.m}월</span></button>`; }).join('')+'</div>';
+      el.querySelectorAll('.nx-mbars button').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; draw(); }); };
+    draw(); };
+  _mb('nxARev','rev'); _mb('nxAPrf','prf');
 }
 
 function showToast(msg){
@@ -9168,7 +9095,7 @@ function renderSimulator(){
         </td>
         <td style="padding:10px 12px;text-align:right;color:var(--text3);font-size:12px">₩${normalPriceFmt}</td>
         <td style="padding:10px 12px;text-align:right">
-          <input type="number" value="${price}" oninput="simChangePrice('${p.id}', this.value)" data-cell="input" style="width:100px;padding:6px 10px;border:0;border-radius:6px;font-size:13px;color:var(--text);background:#2C2C2E;text-align:right;font-weight:700">
+          <input type="text" inputmode="numeric" value="${Number(price).toLocaleString()}" oninput="var v=this.value.replace(/[^0-9]/g,'');simChangePrice('${p.id}', v);this.value=v?Number(v).toLocaleString():''" data-cell="input" style="width:100px;padding:6px 10px;border:0;border-radius:6px;font-size:13px;color:var(--text);background:#2C2C2E;text-align:right;font-weight:700">
           <div data-cell="discount" style="font-size:11px;color:${discountColor};margin-top:3px;font-weight:600;min-height:14px">${discount!==0 ? `${discount>0?'-':'+'}${Math.abs(discount)}%` : ''}</div>
         </td>
         <td data-cell="vat" data-label="VAT" style="padding:10px 12px;text-align:right;color:var(--text3);font-size:11px">−₩${Math.round(result.breakdown.vat).toLocaleString()}</td>
@@ -9406,7 +9333,7 @@ setTimeout(async function(){
 
 <script>
 (function(){
-  var CAP={dashboard:['요약','채널 실적 · VAT 별도'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용관리','월 고정비 · 변동비'],products:['상품관리','SKU · 원가 · 채널가'],pricing:['판매가 관리','채널별 판매가 · 행사가'],simulator:['수익 시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · VAT 별도']};
+  var CAP={dashboard:['요약','채널 실적 · VAT 별도'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용','월 고정비 · 변동비'],products:['상품','SKU · 원가 · 채널가'],pricing:['판매가','채널별 판매가 · 행사가'],simulator:['시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · VAT 별도']};
   var MORE=['channel','expenses','products','pricing','simulator'];
   var DOW=['일','월','화','수','목','금','토'];
   function chrome(tab){
@@ -9484,6 +9411,8 @@ document.addEventListener('click',function(e){
     P.scrollTop=0;P.classList.add('in');document.body.classList.add('nx-pushed');try{if(!(history.state&&history.state.nx))history.pushState({nx:1},'');}catch(e){}};
   window.nxPop=function(fromHist){if(!P.classList.contains('in'))return;P.classList.remove('in');document.body.classList.remove('nx-pushed');timer=setTimeout(flush,430);try{if(fromHist!==true&&history.state&&history.state.nx)history.back();}catch(e){}};
   window.addEventListener('popstate',function(){nxPop(true);});
+  document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.ins-card.ax-tip');if(!c||c.classList.contains('ins-ph'))return;
+    if(e.target.closest('button,a,textarea,input,.ins-cm-box,.ins-ar-box'))return;var on=c.classList.toggle('open');(window.__insOpen=window.__insOpen||{})[c.dataset.id||c.dataset.title]=on;});
   /* 손가락으로 밀기 */
   function hs(t){for(var e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){var o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true;}}return false;}
   var g=null;
@@ -9496,12 +9425,20 @@ document.addEventListener('click',function(e){
     if(q.d>P.clientWidth*.3||q.d/(Date.now()-q.t)>.45)nxPop();}
   P.addEventListener('touchend',endPush);P.addEventListener('touchcancel',endPush);
   /* 정산: 화면 어디서든 좌우로 밀어 받을 돈·줄 돈 전환 */
-  var sg=null,SEGT={settlement:'stl',stock:'stock'};
-  document.addEventListener('touchstart',function(e){sg=null;if(e.touches.length!==1||!SEGT[window.__activeTab])return;
+  var sg=null,SEGT={settlement:'stl',stock:'stock'},K4=['cafe','naver','coupang','musinsa'];
+  function step(list,cur,d){var i=list.indexOf(cur)+d;return (i<0||i>=list.length)?null:list[i];}
+  function slide(sel,d){var el=document.querySelector(sel);if(el){el.classList.remove('nx-in-l','nx-in-r');void el.offsetWidth;el.classList.add(d>0?'nx-in-r':'nx-in-l');}}
+  var CYC={
+    channel:function(d){var k=step(['popup','groupbuy','b2b','inout'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
+    pricing:function(d){var k=step(K4,pricingCh,d);if(k){pricingCh=k;renderPriceManager();slide('#priceManagerBody .nx-list',d);}},
+    simulator:function(d){var k=step(K4,simCh,d);if(k){simSelectChannel(k);slide('#simulatorTableWrap',d);}}
+  };
+  document.addEventListener('touchstart',function(e){sg=null;if(e.touches.length!==1||(!SEGT[window.__activeTab]&&!CYC[window.__activeTab]))return;
     if(document.body.classList.contains('nx-pushed')||document.body.classList.contains('nx-modal'))return;
     if(e.target.closest('.ax-tabbar,input,select,textarea,.modal-bg')||hs(e.target))return;var t=e.touches[0];sg={x:t.clientX,y:t.clientY,t:Date.now()};},{passive:true});
   document.addEventListener('touchend',function(e){if(!sg)return;var q=sg;sg=null;var t=e.changedTouches[0],dx=t.clientX-q.x,dy=t.clientY-q.y;
     if(Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-q.t>700)return;
+    var cy=CYC[window.__activeTab];if(cy){try{cy(dx<0?1:-1);}catch(err){}return;}
     var sn=SEGT[window.__activeTab];if(!sn)return;var want=dx<0?'b':'a',btn=document.querySelector('.ax-seg[data-seg="'+sn+'"] button[data-p="'+want+'"]');if(!btn||btn.classList.contains('on'))return;
     btn.click();var pane=document.querySelector('[data-pane="'+sn+'-'+want+'"]');if(pane){pane.classList.remove('nx-in-l','nx-in-r');void pane.offsetWidth;pane.classList.add(dx<0?'nx-in-r':'nx-in-l');}},{passive:true});
   window.nxPushId=function(id,title){var n=$(id);if(n)nxPush(title,n);};
