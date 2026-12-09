@@ -9493,9 +9493,10 @@ document.addEventListener('click',function(e){
     m.addEventListener('click',function(e){if(e.target===m&&m.classList.contains('open')){var x=m.querySelector('.modal-close');if(x)x.click();}});});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){var m=document.querySelector('.modal-bg.open .modal-close');if(m)m.click();}});
   /* 막대 */
+  function elapsed(n){var v=(($('monthSelect')||{}).value||''),now=new Date(Date.now()+9*3600e3),ym=now.toISOString().slice(0,7);if(!v||v===ym)return Math.min(n,now.getUTCDate());return v<ym?n:0;}
   function monthLabel(){var v=(($('monthSelect')||{}).value||'').split('-');return v[1]?(+v[1])+'월':'';}
   function bars(host,numEl,capEl,d,color,totalCap,label,stack){
-    var n=d.length,mx=Math.max.apply(null,d.concat([1])),lastI=-1;d.forEach(function(v,i){if(v>0)lastI=i;});
+    var n=d.length,mx=Math.max.apply(null,d.concat([1])),lastI=-1;d.forEach(function(v,i){if(v>0)lastI=i;});lastI=Math.max(lastI,elapsed(n)-1);
     var h='';for(var i=0;i<n;i++){h+=(i<=lastI)?'<b data-i="'+i+'" class="'+(stack?'st':'')+'" style="height:'+Math.max(3,d[i]/mx*100)+'%">'+(stack?stack.map(function(x){return x.d[i]>0?'<u style="flex:'+x.d[i]+' 0 0;background:'+x.c+'"></u>':'';}).join(''):'')+'</b>':'<b class="f" style="height:3px"></b>';}
     var q=Math.round(n/4);
     host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>'+(stack?'<div class="nx-leg">'+stack.map(function(x){return '<span><i style="background:'+x.c+'"></i>'+x.n+'</span>';}).join('')+'</div>':'');
@@ -9523,7 +9524,7 @@ document.addEventListener('click',function(e){
   ['trendCumTotal','kpiTotal','trendCumDays'].forEach(function(id){var e=$(id);if(e)new MutationObserver(later).observe(e,{childList:true,characterData:true,subtree:true});});
   setTimeout(sync,800);setTimeout(sync,2500);
   /* 채널 상세 */
-  window.nxChannel=function(k){var ds=sets()||[],d=ds[k]||[],key=KEYS[k],rev=num(($('kpi'+key)||{}).textContent),days=d.filter(function(v){return v>0}).length;
+  window.nxChannel=function(k){var ds=sets()||[],d=ds[k]||[],key=KEYS[k],rev=num(($('kpi'+key)||{}).textContent),days=Math.max(elapsed(d.length),d.reduce(function(a,v,i){return v>0?i+1:a},0));
     var all=['Cafe','Naver','Coupang','Musinsa','B2B'].reduce(function(a,x){return a+num(($('kpi'+x)||{}).textContent)},0);
     var rate=(($('profit'+key+'Rate')||{}).textContent||'').trim();
     var rows=[['매출',($('kpi'+key)||{}).textContent],['수익',($('profit'+key+'Val')||{}).textContent],['이익률',rate||'-'],['일평균 매출',days?won(d.reduce(function(a,b){return a+b},0)/days):'-'],['매출 비중',all>0?Math.round(rev/all*100)+'%':'-']];
