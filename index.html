@@ -1355,6 +1355,11 @@ details.ax-d>summary{font-size:15px!important;padding:13px 0!important}
 #axT2,.nx-seg button,.ax-seg button,.nx-leg,.ax-vs span,.ax-tip-l,#annualReport .a-head,.ax-fillbtn,.ax-tint,.ax-cmst,.nx-chip,.nx-srow .nx-chip{font-size:13px!important;line-height:18px!important}
 #axT2{font-weight:400!important}
 .ax-num i,.ax-num2 i{font-size:13px!important;font-weight:400!important}
+
+/* 16: 전환 애니메이션이 화면 폭을 넓히지 않게 */
+@keyframes nxInR{from{opacity:0}to{opacity:1}}
+@supports (overflow-x:clip){html{overflow-x:clip}#tabSettlement{overflow-x:clip;margin:0 -16px;padding:0 16px}
+@keyframes nxInR{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 
 <script type="module">
