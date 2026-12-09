@@ -1243,6 +1243,81 @@ body.nx-modal .ax-tabbar{transform:translate(-50%,130px)!important;opacity:0;poi
 .ax-tip{border-radius:22px!important}
 #annualReport .annual-grid2>div:not(.nx-card){background:transparent!important;padding:0!important;border-radius:0!important}
 #annualReport .annual-grid2>.nx-card{padding:16px!important;border-radius:22px!important}
+
+/* ===== 13단계: 글자 밀도·구역 구분 ===== */
+body{font-size:15px;line-height:20px}
+#axT1,#nxPushT{font-size:24px!important;line-height:30px!important;letter-spacing:.2px!important}
+#axT2{font-size:12px!important;line-height:16px!important}
+#nxMid,.nx-nav .mid{font-size:15px!important}
+.nx-back{font-size:15px}
+.ax-pill select{font-size:13px!important}.ax-pill,.ax-circ{height:32px!important;border-radius:16px!important}.ax-circ{width:32px!important}.ax-pill select{height:32px!important}
+.nx-h2,.ax-sec{font-size:17px!important;line-height:22px!important;letter-spacing:0!important;margin:22px 4px 8px!important}
+.nx-h2 span,.ax-sec span{font-size:13px!important}
+.nx-h2.sm{font-size:15px!important;line-height:20px!important;margin:16px 4px 6px!important}.nx-h2.sm span{font-size:13px!important}
+.nx-card,.ax-card{border-radius:18px!important;padding:14px;margin-bottom:10px}
+.nx-list{border-radius:18px!important;margin-bottom:10px}
+.nx-two{gap:10px}
+.nx-hd,.ax-h{font-size:13px!important;line-height:18px!important;margin-bottom:6px}
+.nx-hd svg{width:15px;height:15px}
+.nx-big{font-size:24px!important;line-height:30px!important;letter-spacing:.2px!important}
+.nx-big.m,.nx-two .nx-big.m{font-size:19px!important;line-height:24px!important;letter-spacing:0!important}
+.nx-big small{font-size:12px;line-height:16px}
+.ax-num{font-size:24px!important;line-height:30px!important}.ax-num2{font-size:19px!important;line-height:24px!important}
+.nx-cap,.nx-foot,.ax-note,#tabDashboard .kpi-pop-line{font-size:12px!important;line-height:16px!important}
+.nx-cap #kpiTotalProfit,.nx-cap #kpiTotalProfitRate{font-size:12px!important}
+.nx-say,.ax-say{font-size:15px!important;line-height:20px!important}
+.ax-vs b{font-size:19px!important;line-height:24px!important}.ax-vs span{font-size:12px!important}
+.nx-row{min-height:50px;padding:0 14px;gap:10px}
+.nx-row+.nx-row::before{left:52px}
+.nx-row .tx>div,.nx-srow .tx>div{font-size:15px!important;line-height:20px!important;font-weight:600}
+.nx-row .val,.nx-srow .val{font-size:15px!important;line-height:20px!important;font-weight:600}
+.nx-row.plain .tx>div,.nx-row.plain .val{font-weight:400}
+.nx-row .tx>span,.nx-srow .tx>span,.nx-srow .val span,.nx-row .ax-badge{font-size:12px!important;line-height:16px!important;font-weight:400}
+.nx-ic{width:28px;height:28px;border-radius:7px}.nx-ic svg{width:17px;height:17px}
+.nx-srow{padding:11px 14px}
+.nx-srow+.nx-srow::before{left:14px}
+.nx-srow .act{margin-top:8px}
+.nx-chip,.nx-tint,.nx-srow .nx-chip{font-size:12px!important;line-height:16px!important;min-height:26px!important;padding:0 10px!important;border-radius:13px!important}
+.nx-date,input.nx-date{font-size:12px!important;line-height:16px!important;min-height:26px!important;padding:4px 8px!important}
+span.nx-date{color:rgba(235,235,245,.6)!important;padding-left:0!important}
+.nx-note2{font-size:12px!important;line-height:16px!important}
+.nx-seg button,.ax-seg button{font-size:12px!important;line-height:16px!important}
+.nx-leg{font-size:12px!important}.nx-axis{font-size:11px}
+.nx-empty{font-size:13px}
+.nx-bars{height:110px}
+.modal-header h2{font-size:17px!important;line-height:22px!important;letter-spacing:0!important}
+.ax-tb span{font-size:10px!important}
+.tab.ax-more-row{font-size:15px!important;min-height:44px}
+/* 목록 안 묶음 머리 */
+.nx-grp{display:flex;justify-content:space-between;align-items:baseline;padding:8px 14px 6px;background:#2C2C2E;font-size:12px;line-height:16px;font-weight:600;color:rgba(235,235,245,.6)}
+.nx-grp span{font-weight:400}
+.nx-grp+.nx-srow::before{display:none}
+/* 정산 행: 금액과 상태를 또렷하게 */
+.nx-srow .tx>div{color:#fff}
+.nx-srow .tx>span{color:rgba(235,235,245,.55)!important}
+/* 인사이트 카드: 머리(아이콘+제목)와 본문 구역 분리 */
+.ax-tip{grid-template-columns:36px minmax(0,1fr)!important;column-gap:10px!important;row-gap:0;padding:14px!important;border-radius:18px!important;align-items:center}
+.ax-tip-m{display:contents}
+.ax-tip-ic{width:36px!important;height:36px!important;border-radius:9px!important}
+.ax-tip-ic svg{width:20px;height:20px}
+.ax-tip .ins-h{grid-column:2;min-width:0}
+.ax-tip .ins-b,.ax-tip .ins-a,.ax-tip .ins-f{grid-column:1/-1}
+.ax-tip-l{font-size:12px!important;line-height:16px!important;padding-right:30px!important}
+.ax-tip-t{font-size:15px!important;line-height:20px!important;font-weight:600!important;margin-top:1px!important;padding-right:30px!important}
+.ax-x{top:12px!important;right:12px!important;width:24px!important;height:24px!important}
+.ax-tip .ins-b{margin-top:12px!important;border-top:.5px solid var(--nx-sep)}
+.ax-tip p{font-size:13px!important;line-height:19px!important;color:rgba(235,235,245,.86)!important;margin:0!important;padding:10px 0!important;border-bottom:.5px solid var(--nx-sep)}
+.ax-tip p b{display:block;font-size:11px!important;line-height:14px!important;font-weight:700!important;margin:0 0 3px!important;color:#8E8E93!important}
+.ax-tip p[data-k="사실"] b{color:#0091FF!important}
+.ax-tip p[data-k="의미"] b{color:#FF9230!important}
+.ax-tip p[data-k="사례"] b{color:#00D2E0!important}
+.ax-tip .ins-b p:last-child{border-bottom:0}
+.ax-tip p.ax-tip-act{border:0!important;margin:2px 0 0!important;padding:10px 12px!important;border-radius:12px;background:rgba(48,209,88,.12);color:#fff!important}
+.ax-tip p.ax-tip-act b{color:#30D158!important}
+.ax-tip .ins-f{margin-top:10px!important;gap:6px!important}
+.ax-fillbtn,.ax-tint,.ax-cmst{font-size:12px!important;line-height:16px!important;min-height:28px!important;padding:0 12px!important}
+.ax-field{font-size:13px!important}
+#annualReport .a-head{font-size:12px!important}
 </style>
 
 <script type="module">
@@ -7408,11 +7483,12 @@ function renderPayables(){
       </div></section>`;
   }
 
-  const table = list => `<div class="nx-list">${list.map(p=>`<div class="nx-srow">
+  const _pm = p => (p.paid?(p.paidDate||p.dueDate||''):(p.dueDate||'')).slice(0,7);
+  const table = list => `<div class="nx-list">${list.map((p,i)=>{ const mk=_pm(p), pk=i>0?_pm(list[i-1]):null; return ((mk&&mk!==pk)?`<div class="nx-grp">${mk.slice(0,4)}년 ${+mk.slice(5)}월<span>₩${list.filter(x=>_pm(x)===mk).reduce((a,x)=>a+(x.amount||0),0).toLocaleString()}</span></div>`:'')+`<div class="nx-srow">
       <div class="top"><div class="tx"><div>${p.vendor||'-'}</div><span>${p.item||'-'}${p.issueDate?` · 발행 ${p.issueDate.slice(5).replace('-','/')}`:''}</span></div>
         <div class="val">₩${(p.amount||0).toLocaleString()}<span>세액 ₩${(p.tax||0).toLocaleString()}</span></div></div>
       <div class="act"><span class="nx-date" style="color:${!p.paid&&p.dueDate&&p.dueDate<today?'#FF4245':'#fff'}">${p.paid ? (p.paidDate? '지급 '+p.paidDate.slice(5).replace('-','/') : '지급 완료') : (p.dueDate ? '기한 '+p.dueDate.slice(5).replace('-','/') : '기한 미정')}</span><i></i><button class="nx-chip ${p.paid?'ok':'go'}" onclick="togglePayablePaid(${payables.indexOf(p)})">${p.paid?'지급 완료':'지급 확인'}</button></div>
-    </div>`).join('')}</div>`;
+    </div>`; }).join('')}</div>`;
 
   const section = (title, arr, color, desc, muted) => {
     if(!arr.length) return '';
@@ -8712,8 +8788,8 @@ function renderAnnual(){
       <div class="ax-tip-ic" style="background:${ic.c}">${ic.g}</div>
       <div class="ax-tip-m">
         <div class="ins-h"><div class="ax-tip-l">${lbl}</div><div class="ax-tip-t">${big}</div></div>
-        <div class="ins-b">${rest.map(p=>`<p>${p.k?`<b>${p.k}</b>`:''}${p.v}</p>`).join('')}</div>
-        <div class="ins-a">${act?`<p class="ax-tip-act"><b>대응</b>${act.v}</p>`:''}
+        <div class="ins-b">${rest.map(p=>`<p data-k="${p.k||''}">${p.k?`<b>${p.k}</b>`:''}${p.v}</p>`).join('')}</div>
+        <div class="ins-a">${act?`<p class="ax-tip-act" data-k="대응"><b>대응</b>${act.v}</p>`:''}
           <div class="ins-cm-box" style="display:none"><textarea class="ins-cm-text ax-field" rows="3" placeholder="이 카드에 대한 의견"></textarea>
             <div class="ax-btnrow"><button class="ins-cm-cancel ax-tint">취소</button><button class="ins-cm-save ax-fillbtn">저장</button></div></div>
           <div class="ins-ar-box" style="display:none"><input class="ins-ar-text ax-field" type="text" placeholder="보관 사유 (예: 해소됨, 중요도 낮음)"><div class="ins-ar-msg" style="font-size:13px;color:${C.red};margin-top:6px"></div>
