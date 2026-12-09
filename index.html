@@ -8834,10 +8834,12 @@ function renderAnnual(){
   const labels = rows.map(r=>r.m+'월');
   const fmt = v=>Math.round(v).toLocaleString();
   const niceMax = v => { const x=v*1.15; const p=Math.pow(10, Math.floor(Math.log10(x))); for(const k of [1,1.2,1.5,2,2.5,3,3.5,4,4.5,5,6,8,10]){ if(k*p>=x) return k*p; } return 10*p; };
-  const base = (maxV, minV=0) => ({responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:18}},
+  // 매출·순이익 차트 월 막대 세로 정렬: 좌·우 축 폭을 두 차트 동일하게 고정
+  const AX_L = window.innerWidth < 760 ? 44 : 48, AX_R = window.innerWidth < 760 ? 40 : 44;
+  const base = (maxV, minV=0) => ({responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:18, right:AX_R}},
     plugins:{legend:{display:false}, tooltip:{mode:'index', intersect:false, callbacks:{label:c=>` ${c.dataset.label}: ${fmt(c.raw)}`}}},
     scales:{x:{grid:{display:false},ticks:{font:{size:12,weight:'600'},color:C.sub},stacked:true, border:{display:false}},
-            y:{grid:{color:C.line},ticks:{font:{size:10.5},color:C.mute,callback:fmt,maxTicksLimit:5},border:{display:false},stacked:true,max:niceMax(maxV),suggestedMin:minV}}});
+            y:{grid:{color:C.line},ticks:{font:{size:10.5},color:C.mute,callback:fmt,maxTicksLimit:5},border:{display:false},stacked:true,max:niceMax(maxV),suggestedMin:minV,afterFit:s=>{s.width=AX_L;}}}});
   const isMobile = window.innerWidth < 760;
   const labelPlugin = (getText, getMeta, color, dy=-7) => ({id:'lbl'+Math.random(), afterDatasetsDraw(chart){
     const {ctx}=chart; const meta=chart.getDatasetMeta(getMeta); ctx.save(); ctx.font=isMobile?'700 10px sans-serif':'700 11.5px sans-serif'; ctx.textAlign='center';
@@ -8856,7 +8858,7 @@ function renderAnnual(){
   });
   // 2) 순이익: 흑자 골드 / 적자 레드, 이익률 점선(보조축)
   const prfVals = rows.map(r=>r.prf/10000); const prfMax = Math.max(...prfVals, 1), prfMin = Math.min(...prfVals, 0);
-  const o2 = base(prfMax, prfMin*1.3); o2.scales.y2 = {position:'right', grid:{display:false}, ticks:{font:{size:10.5},color:C.mute,callback:v=>v+'%',maxTicksLimit:5}, border:{display:false}, suggestedMin:0, suggestedMax:60};
+  const o2 = base(prfMax, prfMin*1.3); o2.layout.padding.right = 0; o2.scales.y2 = {position:'right', grid:{display:false}, ticks:{font:{size:10.5},color:C.mute,callback:v=>v+'%',maxTicksLimit:5}, border:{display:false}, suggestedMin:0, suggestedMax:60, afterFit:s=>{s.width=AX_R;}};
   _annualCharts.prf = new Chart(document.getElementById('annualPrfChart'), {
     data:{labels, datasets:[
       {type:'line', label:'이익률', yAxisID:'y2', data:rows.map(r=>r.rev>0?+(r.prf/r.rev*100).toFixed(1):0), borderColor:C.sub, borderDash:[4,4], borderWidth:1.5, pointRadius:3, pointBackgroundColor:C.sub, tension:0.3},
