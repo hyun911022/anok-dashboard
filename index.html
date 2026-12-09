@@ -1428,6 +1428,12 @@ body.nx-modal::before{display:none}
 .sim-tbl td[data-cell="profit"]>div:first-child{font-size:17px!important;font-weight:600!important}
 }
 @supports (overflow-x:clip){#tabChannel,#tabPricing,#tabSimulator{overflow-x:clip;margin:0 -16px;padding:0 16px}}
+
+/* 22: 월별 막대 기본은 전체, 선택 시에만 나머지 흐리게 */
+.nx-mbars button{opacity:1}
+.nx-mbars.sel button{opacity:.4}
+.nx-mbars.sel button.on{opacity:1}
+.nx-mbars:not(.sel) button.on span{color:var(--nx-l2);font-weight:400}
 </style>
 
 <script type="module">
@@ -8978,15 +8984,16 @@ function renderAnnual(){
   Object.values(_annualCharts).forEach(c=>{ try{ c.destroy(); }catch(e){} }); _annualCharts = {};
   const _m=v=>Math.round(v/10000).toLocaleString();
   const _mb=(id,kind)=>{ const el=document.getElementById(id); if(!el) return;
-    const mx=Math.max(...rows.map(r=>kind==='rev'?r.rev:Math.abs(r.prf)),1); let sel=rows.length-1;
-    const draw=()=>{ const r=rows[sel]; if(!r){ el.innerHTML=''; return; }
+    const mx=Math.max(...rows.map(r=>kind==='rev'?r.rev:Math.abs(r.prf)),1); let sel=null; const T=rows.reduce((a,x)=>({rev:a.rev+x.rev,eRev:a.eRev+x.eRev,bRev:a.bRev+x.bRev,pRev:a.pRev+x.pRev,prf:a.prf+x.prf}),{rev:0,eRev:0,bRev:0,pRev:0,prf:0}); const span=rows.length?(rows.length>1?`${rows[0].m}~${rows[rows.length-1].m}월 누계`:`${rows[0].m}월`):'';
+    const draw=()=>{ if(!rows.length){ el.innerHTML=''; return; } const one=sel!==null; const r=one?rows[sel]:T; const cap=one?`${rows[sel].m}월`:span;
       const head = kind==='rev'
-        ? `<div class="nx-big">${_m(r.rev)}<small>만원</small></div><div class="nx-cap">${r.m}월 매출 · 이커머스 ${_m(r.eRev)} · B2B·공구 ${_m(r.bRev)} · 팝업 ${_m(r.pRev)}</div>`
-        : `<div class="nx-big" style="color:${r.prf>=0?'#30D158':'#FF4245'}">${_m(r.prf)}<small>만원</small></div><div class="nx-cap">${r.m}월 순이익 · 이익률 ${r.rev>0?(r.prf/r.rev*100).toFixed(1):'0.0'}%</div>`;
-      el.innerHTML = head+'<div class="nx-mbars">'+rows.map((x,i)=>{ const v=kind==='rev'?x.rev:Math.abs(x.prf); const h=Math.max(2,v/mx*100);
+        ? `<div class="nx-big">${_m(r.rev)}<small>만원</small></div><div class="nx-cap">${cap} 매출 · 이커머스 ${_m(r.eRev)} · B2B·공구 ${_m(r.bRev)} · 팝업 ${_m(r.pRev)}</div>`
+        : `<div class="nx-big" style="color:${r.prf>=0?'#30D158':'#FF4245'}">${_m(r.prf)}<small>만원</small></div><div class="nx-cap">${cap} 순이익 · 이익률 ${r.rev>0?(r.prf/r.rev*100).toFixed(1):'0.0'}%</div>`;
+      el.innerHTML = head+'<div class="nx-mbars'+(one?' sel':'')+'">'+rows.map((x,i)=>{ const v=kind==='rev'?x.rev:Math.abs(x.prf); const h=Math.max(2,v/mx*100);
         const inner = kind==='rev' ? [[x.pRev,C.pop],[x.bRev,C.b2b],[x.eRev,C.ec]].filter(a=>a[0]>0).map(a=>`<u style="flex:${a[0]} 0 0;background:${a[1]}"></u>`).join('') : `<u style="flex:1;background:${x.prf>=0?'#30D158':'#FF4245'}"></u>`;
         return `<button data-i="${i}" class="${i===sel?'on':''}"><i><em>${_m(kind==='rev'?x.rev:x.prf)}</em><b style="height:calc((100% - 18px)*${(h/100).toFixed(3)})">${inner}</b></i><span>${x.m}월</span></button>`; }).join('')+'</div>';
-      el.querySelectorAll('.nx-mbars button').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; draw(); }); };
+      el.querySelectorAll('.nx-mbars button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.i; sel=(sel===i)?null:i; draw(); }); };
+    el.onclick=()=>{ if(sel!==null){ sel=null; draw(); } };
     draw(); };
   _mb('nxARev','rev'); _mb('nxAPrf','prf');
 }
