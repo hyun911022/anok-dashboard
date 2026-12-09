@@ -1368,6 +1368,15 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 .modal,.modal *{min-width:0}
 .modal{overflow-x:hidden}
 @supports (overflow-x:clip){#tabStock{overflow-x:clip;margin:0 -16px;padding:0 16px}}
+
+/* 19: 상단 딥그린 그러데이션(건강 앱 방식: 맨 위에서 진하고 첫 카드 부근에서 검정으로) */
+body{position:relative;background:transparent!important}
+body::before{content:"";position:absolute;top:0;left:0;right:0;height:460px;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(120% 70% at 10% 0%,rgba(16,112,82,.5),transparent 62%),
+    radial-gradient(90% 60% at 100% 4%,rgba(4,72,58,.55),transparent 65%),
+    linear-gradient(180deg,#0B5A43 0%,#094A38 24%,#07382B 48%,rgba(5,32,25,.6) 72%,rgba(0,0,0,0) 100%)}
+body.nx-modal::before{display:none}
 </style>
 
 <script type="module">
