@@ -8862,7 +8862,12 @@ function renderAnnual(){
   });
   // 2) 순이익: 흑자 골드 / 적자 레드, 이익률 점선(보조축)
   const prfVals = rows.map(r=>r.prf/10000); const prfMax = Math.max(...prfVals, 1), prfMin = Math.min(...prfVals, 0);
-  const o2 = base(prfMax, prfMin*1.3); o2.layout.padding.right = 0; o2.scales.y2 = {position:'right', grid:{display:false}, ticks:{font:{size:10.5},color:C.mute,callback:v=>v+'%',maxTicksLimit:5}, border:{display:false}, suggestedMin:0, suggestedMax:60, afterFit:s=>{s.width=AX_R;}};
+  const o2 = base(prfMax, prfMin*1.3); o2.layout.padding.right = 0; // 적자 폭에 맞춰 하한을 100만원 단위로만 내림(-48 → -100) — 월 라벨과 0선 사이 빈 공간 축소
+  if(prfMin<0){ o2.scales.y.min = -Math.ceil(-prfMin*1.15/100)*100;
+    // 하한 눈금(-100)은 0과 겹치므로 빼고 0 눈금을 보장
+    o2.scales.y.afterBuildTicks = ax=>{ ax.ticks = ax.ticks.filter(t=>t.value>0); ax.ticks.unshift({value:0}); }; }
+  const rates = rows.map(r=>r.rev>0?r.prf/r.rev*100:0), rMin = Math.min(...rates, 0);
+  o2.scales.y2 = {position:'right', grid:{display:false}, ticks:{font:{size:10.5},color:C.mute,callback:v=>v+'%',maxTicksLimit:5}, border:{display:false}, min: rMin<0 ? Math.floor(rMin*1.1/10)*10 : 0, suggestedMax:60, afterFit:s=>{s.width=AX_R;}};
   _annualCharts.prf = new Chart(document.getElementById('annualPrfChart'), {
     data:{labels, datasets:[
       {type:'line', label:'이익률', yAxisID:'y2', data:rows.map(r=>r.rev>0?+(r.prf/r.rev*100).toFixed(1):0), borderColor:C.sub, borderDash:[4,4], borderWidth:1.5, pointRadius:3, pointBackgroundColor:C.sub, tension:0.3},
