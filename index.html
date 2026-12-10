@@ -6244,17 +6244,26 @@ function renderSkuDetail(id){
   });
 }
 
+// 상품관리 화면은 오늘 적용 중인 값(기본값 + costFrom)을 보여주고, 바뀌기 전 값은 회색 한 줄로 남긴다
+function effChannel(p, ch){
+  const c = p && p.channels && p.channels[ch]; if(!c) return c;
+  return Object.assign({}, c, costOverride(p, ch, getTodayKST())||{});
+}
 function costFromNote(c){
-  const h = c && Array.isArray(c.costFrom) ? c.costFrom : [];
+  const h = c && Array.isArray(c.costFrom) ? c.costFrom.filter(x=>x.from<=getTodayKST()) : [];
   if(!h.length) return '';
   const L = {delivery:'택배비', packaging:'포장비', materials:'부자재', gwp:'GWP', fee:'수수료', opp:'후가공', toLogistics:'창고→쿠팡'};
-  return '<div style="font-size:11px;color:var(--text3);margin:-2px 0 12px">'+h.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{
-    const parts = Object.keys(x).filter(k=>k!=='from').map(k=>(L[k]||k)+' '+(k==='fee'?Math.round(x[k]*100)+'%':Number(x[k]).toLocaleString()+'원'));
-    return x.from.slice(2).replace(/-/g,'/')+'부터 '+parts.join(' · ');
-  }).join('<br>')+' (이전 판매분은 아래 기본값)</div>';
+  const first = h.slice().sort((a,b)=>a.from.localeCompare(b.from))[0];
+  const d = new Date(first.from); d.setDate(d.getDate()-1); const until = (d.getMonth()+1)+'/'+d.getDate();
+  const keys = [...new Set(h.flatMap(x=>Object.keys(x).filter(k=>k!=='from')))];
+  const parts = keys.map(k=>(L[k]||k)+' '+(k==='fee'?Math.round((c[k]||0)*100)+'%':Number(c[k]||0).toLocaleString()+'원'));
+  return '<div style="font-size:11px;color:var(--text3);margin:-2px 0 12px">'+until+' 판매분까지: '+parts.join(' · ')+'</div>';
 }
-function renderChDetail(p, ch){
-  const c = p.channels[ch];
+const COST_KEYS = ['delivery','packaging','materials','gwp','fee','opp','toLogistics'];
+function renderChDetail(p0, ch){
+  const c0 = p0.channels[ch];
+  const c = c0 ? effChannel(p0, ch) : c0;
+  const p = c0 ? Object.assign({}, p0, {channels: Object.assign({}, p0.channels, {[ch]: c})}) : p0;
   const CH_COLORS = {cafe:'#6D7CFF', naver:'#30D158', coupang:'#FF4245', musinsa:'#00D2E0', kakao:'#FF375F'};
   const color = CH_COLORS[ch];
 
@@ -6273,7 +6282,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('판매 수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '쿠팡 9.6%')}
           ${inputRow('대화 → 쿠팡', `cp_toLogistics`, c.toLogistics, '₩', color)}
@@ -6290,7 +6299,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color, '선물하기 행사가')}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0)*100), '%', color)}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '배송·물류')}
@@ -6309,7 +6318,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0.3)*100), '%', color, '30%')}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
@@ -6327,7 +6336,7 @@ function renderChDetail(p, ch){
   return `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
+        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
         ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
         ${inputRow('수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '5%')}
         ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
@@ -6442,10 +6451,10 @@ function selectChTab(skuId, ch){
 
 function readInputsToChannel(p, ch){
   // 입력 필드에서 읽어 임시 객체 반환 (in-memory 수정 안 함)
-  const c = p.channels[ch];
+  const c = effChannel(p, ch);
   if(!c) return null;
   const price = parseInt(document.getElementById('cp_price')?.value)||0;
-  const tmp = Object.assign({}, c); // 복사본
+  const tmp = Object.assign({}, c); // 복사본 (오늘 적용 중인 값 기준)
   if(ch==='coupang'){
     tmp.price = price;
     tmp.fee   = (parseInt(document.getElementById('cp_fee_pct')?.value)||0)/100;
@@ -6503,7 +6512,13 @@ function saveSku(id){
   const ch = currentDetailCh;
   if(p.channels[ch]){
     const tmp = readInputsToChannel(p, ch);
-    if(tmp) Object.assign(p.channels[ch], tmp);
+    const base = p.channels[ch];
+    const act = Array.isArray(base.costFrom) ? base.costFrom.filter(x=>x.from<=getTodayKST()).sort((a,b)=>a.from.localeCompare(b.from)) : [];
+    if(tmp && act.length){
+      const last = act[act.length-1]; const eff = effChannel(p, ch);
+      COST_KEYS.forEach(k=>{ if(tmp[k]!==undefined && tmp[k]!==eff[k]) last[k]=tmp[k]; delete tmp[k]; });
+      delete tmp.costFrom; Object.assign(base, tmp);
+    } else if(tmp) Object.assign(base, tmp);
   }
   syncProfitConstants();
   saveProducts();
