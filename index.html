@@ -6081,13 +6081,15 @@ function costAdj(p, ch, date, price){
   const mk = c => Object.assign({}, p, {channels: Object.assign({}, p.channels, {[ch]: c})});
   return (calcProfit(mk(Object.assign({}, base, o)), ch)||0) - (calcProfit(mk(base), ch)||0);
 }
-// 그 달 대시보드가 상품 단가로 이미 뺀 택배비 합 (자사몰·네이버·무신사·카카오 — 쿠팡은 FC 출고라 제외)
+// 그 달 대시보드가 상품 단가로 이미 뺀 택배비+포장비(포장 임가공) 합 (자사몰·네이버·무신사·카카오 — 쿠팡은 FC 출고라 제외)
+// 이천 택배 출고 2,800원/건에 운임과 출고·포장 작업이 함께 들어 있어 두 항목을 같이 맞춘다. 박스·기프트박스·에어캡은 부자재(별도)
 function calcParcelDeducted(month){
   let sum = 0, orders = 0;
   (records||[]).filter(r=>r.date && r.date.startsWith(month)).forEach(r=>{
     ['cafe','naver','musinsa','kakao'].forEach(ch=>{ const c = r[ch]||{};
       Object.keys(c).forEach(k=>{ const q = +c[k]||0; if(!q) return; const p = products.find(x=>x.id===k); const cc = p && p.channels && p.channels[ch]; if(!cc) return;
-        const o = costOverride(p, ch, r.date)||{}; sum += q*((o.delivery!==undefined ? o.delivery : cc.delivery)||0); orders += q; });
+        const o = costOverride(p, ch, r.date)||{}; const v = k2 => (o[k2]!==undefined ? o[k2] : cc[k2])||0;
+        sum += q*(v('delivery')+v('packaging')); orders += q; });
     });
   });
   return {sum:Math.round(sum), units:orders};
@@ -8784,7 +8786,8 @@ const anokApi = (()=>{
   // ═════ 이천 월 물류비 (2026-12월분부터) ═════
   // addLogisticsMonth({month:'2026-12', storage:259200, inbound:13600, oliveyoung:7600, parcel:184800, box:1250, labor:54500, b2bParcel:0, other:0})
   // · 보관료 → b2b / 입고·올리브영·B2B 택배 → b2b
-  // · 택배+박스 − 대시보드가 상품 단가로 이미 뺀 택배비 → ecommerce 차액
+  // · 택배 출고 − 대시보드가 상품 단가로 이미 뺀 택배비+포장비 → ecommerce 차액
+  // · 이천 박스 사용 → ecommerce 부자재 (상품관리 부자재는 자체 조달분)
   // · 임가공(라벨·OPP) − 그 달 쿠팡 판매수량 × 상품관리 후가공(115) → ecommerce 차액
   // · 차액이 음수면(작업은 FC 입고 때, 차감은 판매 때라 시점이 어긋남) 음수 그대로 기록해 누적 합계를 맞춘다
   const LOGI_FROM = '2026-12';
@@ -8797,12 +8800,13 @@ const anokApi = (()=>{
     let oppDed = 0, coupUnits = 0;
     (records||[]).filter(r=>r.date && r.date.startsWith(m)).forEach(r=>{ const c=r.coupang||{}; Object.keys(c).forEach(k=>{ const p=products.find(x=>x.id===k); const cc=p&&p.channels&&p.channels.coupang; if(!cc) return; const q=+c[k]||0; if(!q) return; const o=costOverride(p,'coupang',r.date)||{}; oppDed += q*((o.opp!==undefined?o.opp:cc.opp)||0); coupUnits += q; }); });
     oppDed = Math.round(oppDed);
-    const parcelEc = n('parcel') - n('b2bParcel') + n('box');
+    const parcelEc = n('parcel') - n('b2bParcel');
     const diff = parcelEc - ded.sum;
     const rows = [
       {id:'exp_icheon_storage_'+yymm, category:'b2b', amount:n('storage'), note:'이천 보관료 '+m},
       {id:'exp_icheon_inout_'+yymm, category:'b2b', amount:n('inbound')+n('oliveyoung')+n('b2bParcel')+n('other'), note:'이천 입고·올리브영·B2B 출고 '+m},
-      {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 차액 '+m+' (정산 '+parcelEc.toLocaleString()+' − 상품단가 반영 '+ded.sum.toLocaleString()+')'},
+      {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 출고 차액 '+m+' (정산 '+parcelEc.toLocaleString()+' − 상품관리 택배비·포장비 반영 '+ded.sum.toLocaleString()+')'},
+      {id:'exp_icheon_box_'+yymm, category:'ecommerce', amount:n('box'), note:'이천 박스(부자재) '+m},
       {id:'exp_icheon_labor_'+yymm, category:'ecommerce', amount:n('labor')-oppDed, note:'이천 임가공 차액 '+m+' (정산 '+n('labor').toLocaleString()+' − 쿠팡 '+coupUnits.toLocaleString()+'개×후가공 반영 '+oppDed.toLocaleString()+')'},
     ];
     const book = rows.filter(r=>r.amount!==0).map(r=>Object.assign({date}, r));
