@@ -1535,6 +1535,10 @@ body.nx-modal::before{display:none}
     inset 0 1px .5px rgba(255,255,255,.5),inset 0 -1px .5px rgba(255,255,255,.2),
     inset 0 8px 12px -9px rgba(255,255,255,.14),inset 0 -10px 14px -10px rgba(255,255,255,.1)!important}
 .ax-tabbar::before{background:linear-gradient(125deg,rgba(255,255,255,.6),rgba(255,255,255,.1) 24%,rgba(255,255,255,.03) 55%,rgba(255,255,255,.14) 80%,rgba(255,255,255,.45))!important}
+
+/* theme29: 일 매출 막대 선택 시 채널별 금액 */
+.nx-leg em{font-style:normal;color:#fff}
+.nx-leg.val span.z{opacity:.4}
 </style>
 
 <script type="module">
@@ -9820,10 +9824,11 @@ document.addEventListener('click',function(e){
     var n=d.length,mx=Math.max.apply(null,d.concat([1])),lastI=-1;d.forEach(function(v,i){if(v>0)lastI=i;});lastI=Math.max(lastI,elapsed(n)-1);
     var h='';for(var i=0;i<n;i++){h+=(i<=lastI)?'<b data-i="'+i+'" class="'+(stack?'st':'')+'" style="height:'+Math.max(3,d[i]/mx*100)+'%">'+(stack?stack.map(function(x){return x.d[i]>0?'<u style="flex:'+x.d[i]+' 0 0;background:'+x.c+'"></u>':'';}).join(''):'')+'</b>':'<b class="f" style="height:3px"></b>';}
     var q=Math.round(n/4);
-    host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>'+(stack?'<div class="nx-leg">'+stack.map(function(x){return '<span><i style="background:'+x.c+'"></i>'+x.n+'</span>';}).join('')+'</div>':'');
+    host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>'+(stack?'<div class="nx-leg">'+stack.map(function(x){return '<span><i style="background:'+x.c+'"></i>'+x.n+'<em></em></span>';}).join('')+'</div>':'');
     var el=host.firstChild,total=d.reduce(function(a,b){return a+b},0);
     function pick(i){el.classList.toggle('sel',i!=null);[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
-      if(i==null){numEl.textContent=won(total);capEl.textContent=totalCap;}else{numEl.textContent=won(d[i]);capEl.textContent=monthLabel()+' '+(i+1)+'일 '+label;}}
+      if(i==null){numEl.textContent=won(total);capEl.textContent=totalCap;}else{numEl.textContent=won(d[i]);capEl.textContent=monthLabel()+' '+(i+1)+'일 '+label;}
+      if(stack){var lg=host.querySelector('.nx-leg');if(lg){lg.classList.toggle('val',i!=null);[].forEach.call(lg.children,function(sp,k){var v=i==null?0:(stack[k].d[i]||0),em=sp.querySelector('em');sp.classList.toggle('z',i!=null&&!v);if(em)em.textContent=i==null?'':' '+(v/10000).toFixed(1)+'만원';});}}}
     function at(e){var r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*n);return (i>=0&&i<=lastI)?i:null;}
     var down=false;
     el.addEventListener('pointerdown',function(e){down=true;pick(at(e));});
