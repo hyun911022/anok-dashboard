@@ -8743,8 +8743,10 @@ const anokApi = (()=>{
 
   // ═════ 이천 월 물류비 (2026-12월분부터) ═════
   // addLogisticsMonth({month:'2026-12', storage:259200, inbound:13600, oliveyoung:7600, parcel:184800, box:1250, labor:54500, b2bParcel:0, other:0})
-  // · 보관료 → b2b / 입고·올리브영·B2B 택배 → b2b / 택배+박스 − 대시보드가 상품 단가로 이미 뺀 택배비 → ecommerce 차액 / 임가공 → ecommerce
-  // · 2026-12월분부터 상품관리 쿠팡 후가공은 0원(costFrom)이라 임가공은 정산서 금액 그대로
+  // · 보관료 → b2b / 입고·올리브영·B2B 택배 → b2b
+  // · 택배+박스 − 대시보드가 상품 단가로 이미 뺀 택배비 → ecommerce 차액
+  // · 임가공(라벨·OPP) − 그 달 쿠팡 판매수량 × 상품관리 후가공(115) → ecommerce 차액
+  // · 차액이 음수면(작업은 FC 입고 때, 차감은 판매 때라 시점이 어긋남) 음수 그대로 기록해 누적 합계를 맞춘다
   const LOGI_FROM = '2026-12';
   async function addLogisticsMonth(inv, opts={}){
     const m = inv.month||''; if(!/^\d{4}-\d{2}$/.test(m)) throw new Error('month 형식 YYYY-MM');
@@ -8752,18 +8754,21 @@ const anokApi = (()=>{
     const n = k => numOr0(inv[k]); const yymm = m.slice(2).replace('-','');
     const last = new Date(Number(m.slice(0,4)), Number(m.slice(5)), 0).getDate(); const date = m+'-'+String(last).padStart(2,'0');
     const ded = calcParcelDeducted(m);
+    let oppDed = 0, coupUnits = 0;
+    (records||[]).filter(r=>r.date && r.date.startsWith(m)).forEach(r=>{ const c=r.coupang||{}; Object.keys(c).forEach(k=>{ const p=products.find(x=>x.id===k); const cc=p&&p.channels&&p.channels.coupang; if(!cc) return; const q=+c[k]||0; if(!q) return; const o=costOverride(p,'coupang',r.date)||{}; oppDed += q*((o.opp!==undefined?o.opp:cc.opp)||0); coupUnits += q; }); });
+    oppDed = Math.round(oppDed);
     const parcelEc = n('parcel') - n('b2bParcel') + n('box');
     const diff = parcelEc - ded.sum;
     const rows = [
       {id:'exp_icheon_storage_'+yymm, category:'b2b', amount:n('storage'), note:'이천 보관료 '+m},
       {id:'exp_icheon_inout_'+yymm, category:'b2b', amount:n('inbound')+n('oliveyoung')+n('b2bParcel')+n('other'), note:'이천 입고·올리브영·B2B 출고 '+m},
       {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 차액 '+m+' (정산 '+parcelEc.toLocaleString()+' − 상품단가 반영 '+ded.sum.toLocaleString()+')'},
-      {id:'exp_icheon_labor_'+yymm, category:'ecommerce', amount:n('labor'), note:'이천 임가공(라벨·OPP) '+m},
+      {id:'exp_icheon_labor_'+yymm, category:'ecommerce', amount:n('labor')-oppDed, note:'이천 임가공 차액 '+m+' (정산 '+n('labor').toLocaleString()+' − 쿠팡 '+coupUnits.toLocaleString()+'개×후가공 반영 '+oppDed.toLocaleString()+')'},
     ];
-    const book = rows.filter(r=>r.amount>0).map(r=>Object.assign({date}, r));
+    const book = rows.filter(r=>r.amount!==0).map(r=>Object.assign({date}, r));
     const res = await mutate('expenses','items', arr=>{ arr=arr||[]; book.forEach(o=>{ if(arr.some(x=>x.id===o.id) && !opts.overwrite) throw new Error('이미 있음: '+o.id+' — {overwrite:true}'); }); arr = arr.filter(x=>!book.some(o=>o.id===x.id)); return arr.concat(book); }, opts);
     const invTotal = ['storage','inbound','oliveyoung','parcel','box','labor','other'].reduce((s,k)=>s+n(k),0);
-    return {ok:!res.dry, dry:!!res.dry, month:m, invoiceTotal:invTotal, alreadyInProducts:ded.sum, unitsShipped:ded.units, booked:book.map(o=>({id:o.id, category:o.category, amount:o.amount})), skippedNegative:rows.filter(r=>r.amount<0).map(r=>({id:r.id, amount:r.amount}))};
+    return {ok:!res.dry, dry:!!res.dry, month:m, invoiceTotal:invTotal, alreadyInProducts:{parcel:ded.sum, opp:oppDed}, unitsShipped:ded.units, coupangUnits:coupUnits, booked:book.map(o=>({id:o.id, category:o.category, amount:o.amount}))};
   }
 
   // ═════ 입금/지급 완료 · 임의 필드 수정 ═════
@@ -8911,7 +8916,7 @@ const anokApi = (()=>{
       'addFCInbound(f) / addExpense(e) / setCoupangCosts(date, c)',
       'setKakaoChannel(sku, {price,fee,delivery,packaging,materials,gwp}) / addKakaoDay(date, {sku:qty})  카카오 선물하기 상품 설정 / 일 판매',
       'setChannelCost(skus, ch, from, {opp,delivery,…})  날짜 이후 판매분만 채널 비용 변경 (과거 월 불변)',
-      'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, b2bParcel, other})  이천 월 물류비 (2026-12월분부터, 택배는 차액만)',
+      'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, b2bParcel, other})  이천 월 물류비 (2026-12월분부터, 택배·임가공은 상품관리 반영분 뺀 차액만)',
       'markPaid(ids, date) / markPayablePaid(ids, date) 입금·지급 완료',
       'patchItem(doc, field, id, patch) / removeItem(doc, field, id)',
       'setInsights(year,[cards]) / addInsight(year,card,{at}) / updateInsight(year,id,patch) / archiveInsight(year,id,사유) / restoreInsight(year,id) / removeInsight(year,id)  전략보고 인사이트 카드 (id 고정, 의견 달린 카드는 삭제 대신 보관)',
