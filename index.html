@@ -1467,6 +1467,35 @@ body.nx-modal::before{display:none}
 
 /* theme24: 렌즈 위치는 스크립트가 한 방향으로만 이동 */
 .nx-lens{transform:none!important;transition:scale .25s var(--nx-ease),opacity .2s!important}
+
+/* theme25: 입출고 화면 */
+.io3 .nx-two{margin-bottom:0}
+.io3 .nx-hd{font-size:13px;line-height:18px;font-weight:600;margin-bottom:4px}
+.io3-dot{flex:none;width:10px;height:10px;border-radius:50%;margin:0 9px}
+.io3-sku .val{display:flex;gap:10px;align-items:baseline}
+.io3-sku .val em{font-style:normal}
+.io3-sku.on .tx>div{color:#0091FF!important}
+.io3-sku+.io3-sku::before{left:52px!important}
+.io3-chk{flex:none;margin-left:-2px}
+.io3-ic{border-radius:50%!important}
+.io3-row{cursor:pointer;transition:background .15s}
+.io3-row:active{background:#2C2C2E}
+.io3-row+.io3-row::before{left:52px!important}
+.io3-row .top{gap:10px!important}
+.io3-row .tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.io3-row.on .tx>span{white-space:normal}
+.io3-more:empty{display:none}
+.io3-more-in{margin:10px 0 2px 38px;padding:10px 12px;border-radius:12px;background:#2C2C2E;font-size:13px;line-height:18px;color:rgba(235,235,245,.6)}
+.io3-more-in div{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+.io3-more-in div b{font-weight:400;color:#fff}
+.io3-more-in p{margin:8px 0 0;padding-top:8px;border-top:.5px solid #48484A}
+.io3-all{color:#0091FF;margin-left:8px;cursor:pointer}
+.io3-morebtn .tx>div{color:#0091FF!important;text-align:center}
+.io3-act{display:flex;justify-content:center;gap:8px;margin:18px 0 4px}
+.io3-act .nx-quiet{margin:0}
+.io3-note{margin:-4px 4px 8px!important}
+#stockOutTableBody .io3-dot{margin:0 3px 0 9px}
+.io3-sku .tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 
 <script type="module">
@@ -1849,19 +1878,13 @@ body.nx-modal::before{display:none}
 
     </div><div data-pane="stock-b" style="display:none"><!-- SKU별 출고 현황 -->
     <h2 class="nx-h2" style="margin-top:8px!important">이번 달 출고<span id="nxOutSum"></span></h2>
+    <div class="nx-cap io3-note">온라인 판매와 수기 출고를 합친 수량</div>
     <div class="nx-list" id="stockOutTableBody"></div>
 
     <!-- 입출고 -->
-    <div class="card" style="margin-bottom:16px">
-      <div class="io2-head">
-        <span class="io2-title">입출고</span>
-        <span style="display:flex;gap:6px">
-          <button class="ch-btn" onclick="openStockInitModal()">+ 입고 등록</button>
-          <button class="ch-btn" onclick="openManualOutModal()">+ 수기 출고</button>
-        </span>
-      </div>
-      <div id="stockInList"></div>
-    </div>
+    <h2 class="nx-h2">입고·수기 출고</h2>
+    <div id="stockInList"></div>
+    <div class="io3-act"><button class="nx-quiet" onclick="openStockInitModal()">입고 등록</button><button class="nx-quiet" onclick="openManualOutModal()">수기 출고</button></div>
     </div>
 
     
@@ -4699,7 +4722,7 @@ function renderStock(){
     if(!total) return;
     const parts=[['자사몰',c],['네이버',n],['쿠팡',o],['무신사',mu],['수기 출고',m]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1].toLocaleString()}`).join(' · ');
     window.__nxOutTot=(window.__nxOutTot||0)+total;
-    outTbody+=`<div class="nx-srow"><div class="top"><div class="tx"><div>${STOCK_SKU_NAMES[k]}</div><span>${parts}</span></div><div class="val">${total.toLocaleString()}개</div></div></div>`;
+    outTbody+=`<div class="nx-srow"><div class="top"><span class="io3-dot" style="background:${STOCK_COLORS[k]||'#8E8E93'}"></span><div class="tx"><div>${STOCK_SKU_NAMES[k]}</div><span>${parts}</span></div><div class="val">${total.toLocaleString()}개</div></div></div>`;
   });
   const outEl=document.getElementById('stockOutTableBody');
   if(outEl) outEl.innerHTML=outTbody||'<div class="nx-empty" style="padding:28px 20px">이번 달 출고가 없습니다.</div>';
@@ -7786,65 +7809,81 @@ window.__ioStore__ = window.__ioStore__ || {};
 
 function buildIOView(ins, outs, key, filterSku, stls){
   const settle = stls || [];
-  const st = window.__ioStore__[key] = {ins, outs, settle, filter: filterSku||null};
+  const prev = (window.__ioStore__||{})[key] || {};
+  const st = window.__ioStore__[key] = {ins, outs, settle, filter: filterSku||null, more: !!prev.more && prev.filter===(filterSku||null)};
   const sum = (evs,k)=>evs.reduce((s,e)=>s+(e.items.find(i=>i.sku===k)?.qty||0),0);
   const rows = STOCK_SKUS.filter(k=>sum(ins,k)>0 || sum(outs,k)>0 || sum(settle,k)>0);
   const tI = rows.reduce((s,k)=>s+sum(ins,k),0);
   const tO = rows.reduce((s,k)=>s+sum(outs,k),0);
-  const netC = n => n>0?'#30D158':(n<0?'#FF4245':'var(--text3)');
-  const f = st.filter;
+  const f = (st.filter && st.filter!=='__all__') ? st.filter : null;
+  const col = k => (typeof STOCK_COLORS!=='undefined' && STOCK_COLORS[k]) || '#8E8E93';
+  const IC = {
+    in:'<span class="nx-ic io3-ic" style="background:rgba(48,209,88,.18);color:#30D158"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>',
+    out:'<span class="nx-ic io3-ic" style="background:rgba(255,66,69,.18);color:#FF4245"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>',
+    stl:'<span class="nx-ic io3-ic" style="background:rgba(118,118,128,.24);color:rgba(235,235,245,.6)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4 10.5h16"/></svg></span>'
+  };
+  const CHK = '<svg class="io3-chk" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0091FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-  const summary = rows.length===0 ? '<div class="io2-empty">이번 달 입출고 내역이 없습니다.</div>' : `
-    <table class="io2-sum">
-      <thead><tr><th>SKU</th><th>입고</th><th>출고</th><th>순증감</th>${settle.length?'<th>정산</th>':''}</tr></thead>
-      <tbody>
-        ${rows.map(k=>{const i=sum(ins,k), o=sum(outs,k), n=i-o;
-          return `<tr class="io2-srow${f===k?' on':''}" onclick="filterIO('${key}','${k}')" title="클릭하면 이 SKU 내역만">
-            <td class="io2-sku">${STOCK_SKU_NAMES[k]||k}</td>
-            <td>${i?i.toLocaleString():'–'}</td>
-            <td>${o?o.toLocaleString():'–'}</td>
-            <td class="io2-net" style="color:${netC(n)}">${n>0?'+':''}${n.toLocaleString()}</td>
-            ${settle.length?`<td class="io2-stl">${sum(settle,k)?sum(settle,k).toLocaleString():'–'}</td>`:''}
-          </tr>`;}).join('')}
-        <tr class="io2-tot${f===null?'':' io2-dim'}"${f?` onclick="filterIO('${key}',null)"`:''}>
-          <td>${f?'닫기':'합계'}</td><td>${tI.toLocaleString()}</td><td>${tO.toLocaleString()}</td>
-          <td class="io2-net" style="color:${netC(tI-tO)}">${tI-tO>0?'+':''}${(tI-tO).toLocaleString()}</td>
-          ${settle.length?`<td class="io2-stl">${rows.reduce((s,k)=>s+sum(settle,k),0).toLocaleString()}</td>`:''}
-        </tr>
-      </tbody>
-    </table>`;
+  if(!rows.length){
+    st.all = [];
+    return `<div class="io3" id="iowrap_${key}"><div class="nx-list"><div class="nx-empty" style="padding:28px 20px">이번 달 입고·수기 출고가 없습니다.</div></div></div>`;
+  }
+
+  const top = `<div class="nx-two">
+      <div class="nx-card" style="cursor:default"><div class="nx-hd" style="color:#30D158">입고</div><div class="nx-big m">${tI.toLocaleString()}<small>개</small></div><div class="nx-cap">${ins.length}건</div></div>
+      <div class="nx-card" style="cursor:default"><div class="nx-hd" style="color:#FF4245">수기 출고</div><div class="nx-big m">${tO.toLocaleString()}<small>개</small></div><div class="nx-cap">${outs.length}건</div></div>
+    </div>`;
+
+  const skuList = `<h2 class="nx-h2 sm">상품별<span>누르면 그 상품 내역만</span></h2>
+    <div class="nx-list">${rows.map(k=>{const i=sum(ins,k), o=sum(outs,k), z=sum(settle,k);
+      const sub=[i?`입고 ${i.toLocaleString()}`:'', o?`수기 출고 ${o.toLocaleString()}`:'', z?`정산만 ${z.toLocaleString()}`:''].filter(Boolean).join(' · ');
+      return `<button class="nx-row io3-sku${f===k?' on':''}" onclick="filterIO('${key}','${k}')">
+        <span class="io3-dot" style="background:${col(k)}"></span>
+        <div class="tx"><div>${STOCK_SKU_NAMES[k]||k}</div><span>${sub}</span></div>
+        <div class="val">${i?`<em style="color:#30D158">+${i.toLocaleString()}</em>`:''}${o?`<em style="color:#FF4245">−${o.toLocaleString()}</em>`:''}</div>
+        ${f===k?CHK:''}
+      </button>`;}).join('')}</div>`;
 
   let all = [...ins.map(e=>({...e,type:'in'})), ...outs.map(e=>({...e,type:'out'})),
              ...settle.map(e=>({...e,type:'stl'}))]
     .sort((a,b)=>b.date.localeCompare(a.date));
-  if(f && f!=='__all__') all = all.filter(e=>e.items.some(i=>i.sku===f));
+  if(f) all = all.filter(e=>e.items.some(i=>i.sku===f));
   st.all = all;
 
+  const WD=['일','월','화','수','목','금','토'];
+  const dlabel = d => { const t=new Date(d+'T00:00:00'); return `${+d.slice(5,7)}월 ${+d.slice(8,10)}일 ${WD[t.getDay()]}요일`; };
+  const LIMIT = 8;
+  const shownAll = (st.more || all.length<=LIMIT) ? all : all.slice(0,LIMIT);
+  let last='';
   const line = (e,i)=>{
-    const shown = (f && f!=='__all__') ? e.items.filter(x=>x.sku===f) : e.items;
+    const shown = f ? e.items.filter(x=>x.sku===f) : e.items;
     const tot = shown.reduce((s,x)=>s+x.qty,0);
-    const items = shown.map(x=>`${STOCK_SKU_NAMES[x.sku]||x.sku} <b>${x.qty.toLocaleString()}</b>`).join('<i>·</i>')
-      + ((f && f!=='__all__' && e.items.length>1) ? ` <span class="io2-etc">외 ${e.items.length-1}종</span>` : '');
-    return `<div class="io2-row" onclick="toggleIORow('${key}',${i},this)">
-      <div class="io2-d">${e.date.slice(5).replace('-','/')}</div>
-      <div class="io2-tag io2-${e.type}">${e.type==='in'?'입고':(e.type==='stl'?'정산':'출고')}</div>
-      <div class="io2-who">${e.label||'-'}</div>
-      <div class="io2-it">${items}</div>
-      <div class="io2-q" style="color:${e.type==='in'?'#30D158':(e.type==='stl'?'var(--text3)':'#FF4245')}">${e.type==='in'?'+':(e.type==='stl'?'':'−')}${tot.toLocaleString()}</div>
-    </div>
-    <div class="io2-more" id="iom_${key}_${i}"></div>`;
+    const items = shown.map(x=>`${STOCK_SKU_NAMES[x.sku]||x.sku} ${x.qty.toLocaleString()}`).join(' · ')
+      + ((f && e.items.length>1) ? ` 외 ${e.items.length-1}종` : '');
+    const grp = e.date!==last ? `<div class="nx-grp">${dlabel(e.date)}</div>` : '';
+    last = e.date;
+    const c = e.type==='in'?'#30D158':(e.type==='stl'?'rgba(235,235,245,.6)':'#FF4245');
+    return `${grp}<div class="nx-srow io3-row" onclick="toggleIORow('${key}',${i},this)">
+      <div class="top">${IC[e.type]}
+        <div class="tx"><div>${e.label||(e.type==='in'?'입고':'출고')}</div><span>${e.type==='in'?'입고':(e.type==='stl'?'정산만':'수기 출고')} · ${items}</span></div>
+        <div class="val" style="color:${c}">${e.type==='in'?'+':(e.type==='stl'?'':'−')}${tot.toLocaleString()}</div>
+      </div>
+      <div class="io3-more" id="iom_${key}_${i}"></div>
+    </div>`;
   };
+  const hist = `<h2 class="nx-h2 sm">내역<span>${f?`${STOCK_SKU_NAMES[f]||f} · `:''}${all.length}건${f?` <a class="io3-all" onclick="filterIO('${key}','${f}')">전체 보기</a>`:''}</span></h2>
+    <div class="nx-list">${all.length ? shownAll.map(line).join('') : '<div class="nx-empty" style="padding:28px 20px">이 상품의 내역이 없습니다.</div>'}
+    ${shownAll.length<all.length ? `<button class="nx-row plain io3-morebtn" onclick="ioMore('${key}')"><div class="tx"><div>${all.length-shownAll.length}건 더 보기</div></div></button>` : ''}</div>`;
 
-  return `<div class="io2" id="iowrap_${key}">
-    <div class="io2-lbl">SKU별 요약 <span class="io2-cnt">행을 누르면 해당 SKU 내역</span></div>
-    ${summary}
-    ${!all.length ? (rows.length?`<div class="io2-empty">해당 SKU 내역이 없습니다.</div>`:'')
-      : (!f
-        ? `<div class="io2-hint" onclick="filterIO('${key}','__all__')">건별 내역 ${all.length}건 보기</div>`
-        : `<div class="io2-lbl" style="margin-top:22px">건별 내역
-             <span class="io2-cnt">${f==='__all__'?'전체':STOCK_SKU_NAMES[f]} · ${all.length}건</span></div>
-           <div class="io2-list">${all.map(line).join('')}</div>`)}
-  </div>`;
+  return `<div class="io3" id="iowrap_${key}">${top}${skuList}${hist}</div>`;
+}
+
+function ioMore(key){
+  const st = (window.__ioStore__||{})[key];
+  if(!st) return;
+  st.more = true;
+  const wrap = document.getElementById('iowrap_'+key);
+  if(wrap) wrap.outerHTML = buildIOView(st.ins, st.outs, key, st.filter, st.settle);
 }
 
 function filterIO(key, sku){
@@ -7863,21 +7902,16 @@ function toggleIORow(key, idx, el){
   if(!e || !box) return;
   if(box.innerHTML){ box.innerHTML=''; el.classList.remove('on'); return; }
   el.classList.add('on');
-  const full = e.items.map(x=>`${STOCK_SKU_NAMES[x.sku]||x.sku} ${x.qty.toLocaleString()}`).join(' · ');
-  box.innerHTML = `<div class="io2-more-in">${full}${e.note?`<br>${e.note}`:''}</div>`;
+  const full = e.items.map(x=>`<div><span>${STOCK_SKU_NAMES[x.sku]||x.sku}</span><b>${x.qty.toLocaleString()}개</b></div>`).join('');
+  box.innerHTML = `<div class="io3-more-in">${full}${e.note?`<p>${e.note}</p>`:''}</div>`;
 }
 
 function renderIOSectionV2(month, key){
   const k = key || 'ch';
   const ins = collectInbounds(month), outs = collectManualOuts(month);
   const stls = collectManualOuts(month, {settlementOnly:true});
-  return `<div class="io2-head">
-      <span class="io2-title">입출고</span>
-      <span style="display:flex;gap:6px">
-        <button class="ch-btn" onclick="event.stopPropagation();openStockInitModal()">+ 입고 등록</button>
-        <button class="ch-btn" onclick="event.stopPropagation();openManualOutModal()">+ 수기 출고</button>
-      </span>
-    </div>` + buildIOView(ins, outs, k, null, stls);
+  return `<h2 class="nx-h2" style="margin-top:8px!important">입고·수기 출고</h2>` + buildIOView(ins, outs, k, null, stls)
+    + `<div class="io3-act"><button class="nx-quiet" onclick="event.stopPropagation();openStockInitModal()">입고 등록</button><button class="nx-quiet" onclick="event.stopPropagation();openManualOutModal()">수기 출고</button></div>`;
 }
 
 function renderChannelInout(){
