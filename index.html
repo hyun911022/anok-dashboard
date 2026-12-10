@@ -1496,6 +1496,10 @@ body.nx-modal::before{display:none}
 .io3-note{margin:-4px 4px 8px!important}
 #stockOutTableBody .io3-dot{margin:0 3px 0 9px}
 .io3-sku .tx>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* theme26: 입출고 내역 제목 한 줄 */
+.io3-row .tx>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.io3-more-in p+p{border-top:0;padding-top:0;margin-top:4px}
 </style>
 
 <script type="module">
@@ -7853,6 +7857,19 @@ function buildIOView(ins, outs, key, filterSku, stls){
   const WD=['일','월','화','수','목','금','토'];
   const dlabel = d => { const t=new Date(d+'T00:00:00'); return `${+d.slice(5,7)}월 ${+d.slice(8,10)}일 ${WD[t.getDay()]}요일`; };
   const LIMIT = 8;
+  const _skuRe = new RegExp(Object.values(STOCK_SKU_NAMES).concat(['위고','룸스프레이']).map(x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'));
+  const brief = e => {
+    const tn = e.type==='in'?'입고':(e.type==='stl'?'정산만':'수기 출고');
+    const raw = String(e.label||'').trim();
+    if(!raw) return {title:tn, kind:'', raw:''};
+    const ps = raw.split(/\s+[—–-]\s+/);
+    let head = ps[0].trim();
+    const segs = ps.slice(1).join(' · ').split(/\s+·\s+/).map(x=>x.replace(/\(?매출 아님\)?/g,'').trim()).filter(Boolean);
+    const who = segs.find(x=>x.length<=14 && !/\d/.test(x) && !_skuRe.test(x) && !/^(이천|본사|사무실)$/.test(x));
+    if(ps.length===1){ return head.length<=16 ? {title:head, kind:tn, raw:''} : {title:tn, kind:'', raw}; }
+    if(head.length>12) head = tn;
+    return who ? {title:who, kind:head, raw} : {title:head, kind:(head===tn?'':tn), raw};
+  };
   const shownAll = (st.more || all.length<=LIMIT) ? all : all.slice(0,LIMIT);
   let last='';
   const line = (e,i)=>{
@@ -7863,9 +7880,10 @@ function buildIOView(ins, outs, key, filterSku, stls){
     const grp = e.date!==last ? `<div class="nx-grp">${dlabel(e.date)}</div>` : '';
     last = e.date;
     const c = e.type==='in'?'#30D158':(e.type==='stl'?'rgba(235,235,245,.6)':'#FF4245');
+    const br = brief(e); e._raw = br.raw;
     return `${grp}<div class="nx-srow io3-row" onclick="toggleIORow('${key}',${i},this)">
       <div class="top">${IC[e.type]}
-        <div class="tx"><div>${e.label||(e.type==='in'?'입고':'출고')}</div><span>${e.type==='in'?'입고':(e.type==='stl'?'정산만':'수기 출고')} · ${items}</span></div>
+        <div class="tx"><div>${br.title}</div><span>${br.kind?br.kind+' · ':''}${items}</span></div>
         <div class="val" style="color:${c}">${e.type==='in'?'+':(e.type==='stl'?'':'−')}${tot.toLocaleString()}</div>
       </div>
       <div class="io3-more" id="iom_${key}_${i}"></div>
@@ -7903,7 +7921,8 @@ function toggleIORow(key, idx, el){
   if(box.innerHTML){ box.innerHTML=''; el.classList.remove('on'); return; }
   el.classList.add('on');
   const full = e.items.map(x=>`<div><span>${STOCK_SKU_NAMES[x.sku]||x.sku}</span><b>${x.qty.toLocaleString()}개</b></div>`).join('');
-  box.innerHTML = `<div class="io3-more-in">${full}${e.note?`<p>${e.note}</p>`:''}</div>`;
+  const memo=[e._raw, (e.note && e._raw && e._raw.indexOf(e.note)>=0)?'':e.note].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+  box.innerHTML = `<div class="io3-more-in">${full}${memo}</div>`;
 }
 
 function renderIOSectionV2(month, key){
