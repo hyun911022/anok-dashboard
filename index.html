@@ -6244,20 +6244,10 @@ function renderSkuDetail(id){
   });
 }
 
-// 상품관리 화면은 오늘 적용 중인 값(기본값 + costFrom)을 보여주고, 바뀌기 전 값은 회색 한 줄로 남긴다
+// 상품관리 화면은 오늘 적용 중인 값(기본값 + costFrom)만 보여준다 (이전 값 표시 없음 — 대표 지시)
 function effChannel(p, ch){
   const c = p && p.channels && p.channels[ch]; if(!c) return c;
   return Object.assign({}, c, costOverride(p, ch, getTodayKST())||{});
-}
-function costFromNote(c){
-  const h = c && Array.isArray(c.costFrom) ? c.costFrom.filter(x=>x.from<=getTodayKST()) : [];
-  if(!h.length) return '';
-  const L = {delivery:'택배비', packaging:'포장비', materials:'부자재', gwp:'GWP', fee:'수수료', opp:'후가공', toLogistics:'창고→쿠팡'};
-  const first = h.slice().sort((a,b)=>a.from.localeCompare(b.from))[0];
-  const d = new Date(first.from); d.setDate(d.getDate()-1); const until = (d.getMonth()+1)+'/'+d.getDate();
-  const keys = [...new Set(h.flatMap(x=>Object.keys(x).filter(k=>k!=='from')))];
-  const parts = keys.map(k=>(L[k]||k)+' '+(k==='fee'?Math.round((c[k]||0)*100)+'%':Number(c[k]||0).toLocaleString()+'원'));
-  return '<div style="font-size:11px;color:var(--text3);margin:-2px 0 12px">'+until+' 판매분까지: '+parts.join(' · ')+'</div>';
 }
 const COST_KEYS = ['delivery','packaging','materials','gwp','fee','opp','toLogistics'];
 function renderChDetail(p0, ch){
@@ -6282,7 +6272,7 @@ function renderChDetail(p0, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('판매 수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '쿠팡 9.6%')}
           ${inputRow('대화 → 쿠팡', `cp_toLogistics`, c.toLogistics, '₩', color)}
@@ -6299,7 +6289,7 @@ function renderChDetail(p0, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
           ${inputRow('판매가', `cp_price`, c.price, '₩', color, '선물하기 행사가')}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0)*100), '%', color)}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '배송·물류')}
@@ -6318,7 +6308,7 @@ function renderChDetail(p0, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0.3)*100), '%', color, '30%')}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
@@ -6336,7 +6326,7 @@ function renderChDetail(p0, ch){
   return `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c0)}
+        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
         ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
         ${inputRow('수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '5%')}
         ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
