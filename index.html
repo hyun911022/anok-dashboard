@@ -8784,7 +8784,8 @@ const anokApi = (()=>{
   }
 
   // ═════ 이천 월 물류비 (2026-12월분부터) ═════
-  // addLogisticsMonth({month:'2026-12', storage:259200, inbound:13600, oliveyoung:7600, parcel:184800, box:1250, labor:54500, b2bParcel:0, other:0})
+  // addLogisticsMonth({month:'2026-12', storage:259200, inbound:13600, oliveyoung:7600, parcel:184800, box:1250, labor:54500, b2bParcel:0, other:0, shippingIncome:0})
+  // · shippingIncome: 그 달 고객이 낸 배송비 합(카페24·네이버 정산, VAT 별도) — 택배 차액에서 뺀다
   // · 보관료 → b2b / 입고·올리브영·B2B 택배 → b2b
   // · 택배 출고 − 대시보드가 상품 단가로 이미 뺀 택배비+포장비 → ecommerce 차액
   // · 이천 박스 사용 → ecommerce 부자재 (상품관리 부자재는 자체 조달분)
@@ -8800,12 +8801,12 @@ const anokApi = (()=>{
     let oppDed = 0, coupUnits = 0;
     (records||[]).filter(r=>r.date && r.date.startsWith(m)).forEach(r=>{ const c=r.coupang||{}; Object.keys(c).forEach(k=>{ const p=products.find(x=>x.id===k); const cc=p&&p.channels&&p.channels.coupang; if(!cc) return; const q=+c[k]||0; if(!q) return; const o=costOverride(p,'coupang',r.date)||{}; oppDed += q*((o.opp!==undefined?o.opp:cc.opp)||0); coupUnits += q; }); });
     oppDed = Math.round(oppDed);
-    const parcelEc = n('parcel') - n('b2bParcel');
+    const parcelEc = n('parcel') - n('b2bParcel') - n('shippingIncome');
     const diff = parcelEc - ded.sum;
     const rows = [
       {id:'exp_icheon_storage_'+yymm, category:'b2b', amount:n('storage'), note:'이천 보관료 '+m},
       {id:'exp_icheon_inout_'+yymm, category:'b2b', amount:n('inbound')+n('oliveyoung')+n('b2bParcel')+n('other'), note:'이천 입고·올리브영·B2B 출고 '+m},
-      {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 출고 차액 '+m+' (정산 '+parcelEc.toLocaleString()+' − 상품관리 택배비·포장비 반영 '+ded.sum.toLocaleString()+')'},
+      {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 출고 차액 '+m+' (정산 '+(n('parcel')-n('b2bParcel')).toLocaleString()+' − 고객 배송비 '+n('shippingIncome').toLocaleString()+' − 상품관리 택배비·포장비 반영 '+ded.sum.toLocaleString()+')'+(diff<0?' · 환급':'')},
       {id:'exp_icheon_box_'+yymm, category:'ecommerce', amount:n('box'), note:'이천 박스(부자재) '+m},
       {id:'exp_icheon_labor_'+yymm, category:'ecommerce', amount:n('labor')-oppDed, note:'이천 임가공 차액 '+m+' (정산 '+n('labor').toLocaleString()+' − 쿠팡 '+coupUnits.toLocaleString()+'개×후가공 반영 '+oppDed.toLocaleString()+')'},
     ];
@@ -8960,7 +8961,7 @@ const anokApi = (()=>{
       'addFCInbound(f) / addExpense(e) / setCoupangCosts(date, c)',
       'setKakaoChannel(sku, {price,fee,delivery,packaging,materials,gwp}) / addKakaoDay(date, {sku:qty})  카카오 선물하기 상품 설정 / 일 판매',
       'setChannelCost(skus, ch, from, {opp,delivery,…})  날짜 이후 판매분만 채널 비용 변경 (과거 월 불변)',
-      'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, b2bParcel, other})  이천 월 물류비 (2026-12월분부터, 택배·임가공은 상품관리 반영분 뺀 차액만)',
+      'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, b2bParcel, other, shippingIncome})  이천 월 물류비 (2026-12월분부터, 택배·임가공은 상품관리 반영분 뺀 차액만)',
       'markPaid(ids, date) / markPayablePaid(ids, date) 입금·지급 완료',
       'patchItem(doc, field, id, patch) / removeItem(doc, field, id)',
       'setInsights(year,[cards]) / addInsight(year,card,{at}) / updateInsight(year,id,patch) / archiveInsight(year,id,사유) / restoreInsight(year,id) / removeInsight(year,id)  전략보고 인사이트 카드 (id 고정, 의견 달린 카드는 삭제 대신 보관)',
