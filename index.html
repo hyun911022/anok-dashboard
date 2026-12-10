@@ -2724,6 +2724,10 @@ function calcDay(rec){
     kRev += q*price; kPrf += q*(profit||0);
   }
 
+  // 비용 변경 이력(costFrom) 반영 — 해당 날짜 이후 판매분만
+  const _adj = ch => { let a=0; const r=rec[ch]||{}; for(const k in r){ const q=+r[k]||0; if(!q) continue; const p=products.find(x=>x.id===k); if(!p || !p.channels || !p.channels[ch] || !p.channels[ch].costFrom) continue; const ph=getPriceOnDate(p,ch,date); a += q*costAdj(p,ch,date,ph); } return a; };
+  cPrf+=_adj('cafe'); nPrf+=_adj('naver'); oPrf+=_adj('coupang'); mPrf+=_adj('musinsa'); kPrf+=_adj('kakao');
+
   return {cRev,cPrf,nRev,nPrf,oRev,oPrf,mRev,mPrf,kRev,kPrf,total:cRev+nRev+oRev+mRev+kRev,profit:cPrf+nPrf+oPrf+mPrf+kPrf};
 }
 
@@ -4020,11 +4024,12 @@ function renderSkuProfit(mRecs){
   };
   const _getPrf = (skuKey, ch, date, defaultProfits) => {
     const p = products.find(x=>x.id===skuKey);
+    const adj = p ? costAdj(p, ch, date, getPriceOnDate(p, ch, date)) : 0;   // 비용 변경 이력
     if(p){
       const prf = getProfitOnDate(p, ch, date);
-      if(prf !== null) return prf;
+      if(prf !== null) return prf + adj;
     }
-    return defaultProfits[skuKey] || 0;
+    return (defaultProfits[skuKey] || 0) + adj;
   };
 
   mRecs.forEach(r=>{
@@ -4100,7 +4105,7 @@ function renderSkuProfit(mRecs){
       const ph = p ? getPriceOnDate(p, 'musinsa', dt) : null;
       const price = ph !== null ? ph : (p?.channels?.musinsa?.price || 0);
       const prf = p ? getProfitOnDate(p, 'musinsa', dt) : null;
-      const profit = prf !== null ? prf : (p ? (calcProfit(p, 'musinsa') || 0) : 0);
+      const profit = (prf !== null ? prf : (p ? (calcProfit(p, 'musinsa') || 0) : 0)) + (p ? costAdj(p,'musinsa',dt,ph) : 0);
       stats[s.key].rev += q * price;
       stats[s.key].prf += q * profit;
       stats[s.key].musi += q;
@@ -4111,7 +4116,7 @@ function renderSkuProfit(mRecs){
       const p=products.find(x=>x.id===id); if(!p || !p.channels || !p.channels.kakao) return;
       const ph=getPriceOnDate(p,'kakao',dt); const price= ph!==null ? ph : (p.channels.kakao.price||0);
       const prf= ph!==null ? (getProfitOnDate(p,'kakao',dt) ?? calcProfit(p,'kakao')) : calcProfit(p,'kakao');
-      stats[id].qty += q; stats[id].rev += q*price; stats[id].prf += q*(prf||0); stats[id].kakao=(stats[id].kakao||0)+q;
+      stats[id].qty += q; stats[id].rev += q*price; stats[id].prf += q*((prf||0)+costAdj(p,'kakao',dt,ph)); stats[id].kakao=(stats[id].kakao||0)+q;
     });
   }); // mRecs.forEach 끝
 
@@ -6033,6 +6038,36 @@ function calcProfit(p, chKey){
   }
 }
 
+// ── 채널 비용 변경 이력 (2026-12-10) ──
+// products[].channels[ch].costFrom = [{from:'2026-12-01', opp:0}, …] — from 날짜 이후 판매분에만 바뀐 비용으로 이익 계산.
+// 상품관리 기본값은 그대로 두므로 이전 월 이익은 바뀌지 않는다. (기본값을 직접 고치면 과거 월까지 다시 계산됨)
+function costOverride(p, ch, date){
+  const h = p && p.channels && p.channels[ch] && p.channels[ch].costFrom;
+  if(!Array.isArray(h) || !date) return null;
+  let o = null;
+  h.filter(x=>x && x.from && x.from<=date).sort((a,b)=>a.from.localeCompare(b.from)).forEach(x=>{ o = Object.assign(o||{}, x); });
+  if(o) delete o.from;
+  return o;
+}
+// 그 날짜에 적용되는 이익 − 기본값 이익 (개당). price를 주면 그 판매가 기준
+function costAdj(p, ch, date, price){
+  const o = costOverride(p, ch, date); if(!o) return 0;
+  const base = Object.assign({}, p.channels[ch], (price!==undefined && price!==null) ? {price} : {});
+  const mk = c => Object.assign({}, p, {channels: Object.assign({}, p.channels, {[ch]: c})});
+  return (calcProfit(mk(Object.assign({}, base, o)), ch)||0) - (calcProfit(mk(base), ch)||0);
+}
+// 그 달 대시보드가 상품 단가로 이미 뺀 택배비 합 (자사몰·네이버·무신사·카카오 — 쿠팡은 FC 출고라 제외)
+function calcParcelDeducted(month){
+  let sum = 0, orders = 0;
+  (records||[]).filter(r=>r.date && r.date.startsWith(month)).forEach(r=>{
+    ['cafe','naver','musinsa','kakao'].forEach(ch=>{ const c = r[ch]||{};
+      Object.keys(c).forEach(k=>{ const q = +c[k]||0; if(!q) return; const p = products.find(x=>x.id===k); const cc = p && p.channels && p.channels[ch]; if(!cc) return;
+        const o = costOverride(p, ch, r.date)||{}; sum += q*((o.delivery!==undefined ? o.delivery : cc.delivery)||0); orders += q; });
+    });
+  });
+  return {sum:Math.round(sum), units:orders};
+}
+
 // ── 전역 상수 동기화 (products → CAFE_PROFITS 등) ──
 function syncProfitConstants(){
   products.forEach(p=>{
@@ -6182,6 +6217,15 @@ function renderSkuDetail(id){
   });
 }
 
+function costFromNote(c){
+  const h = c && Array.isArray(c.costFrom) ? c.costFrom : [];
+  if(!h.length) return '';
+  const L = {delivery:'택배비', packaging:'포장비', materials:'부자재', gwp:'GWP', fee:'수수료', opp:'후가공', toLogistics:'창고→쿠팡'};
+  return '<div style="font-size:11px;color:var(--text3);margin:-2px 0 12px">'+h.slice().sort((a,b)=>a.from.localeCompare(b.from)).map(x=>{
+    const parts = Object.keys(x).filter(k=>k!=='from').map(k=>(L[k]||k)+' '+(k==='fee'?Math.round(x[k]*100)+'%':Number(x[k]).toLocaleString()+'원'));
+    return x.from.slice(2).replace(/-/g,'/')+'부터 '+parts.join(' · ');
+  }).join('<br>')+' (이전 판매분은 아래 기본값)</div>';
+}
 function renderChDetail(p, ch){
   const c = p.channels[ch];
   const CH_COLORS = {cafe:'#6D7CFF', naver:'#30D158', coupang:'#FF4245', musinsa:'#00D2E0', kakao:'#FF375F'};
@@ -6202,7 +6246,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('판매 수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '쿠팡 9.6%')}
           ${inputRow('대화 → 쿠팡', `cp_toLogistics`, c.toLogistics, '₩', color)}
@@ -6219,7 +6263,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color, '선물하기 행사가')}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0)*100), '%', color)}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '배송·물류')}
@@ -6238,7 +6282,7 @@ function renderChDetail(p, ch){
     return `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
         <div>
-          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
+          <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
           ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
           ${inputRow('수수료', `cp_fee_pct`, Math.round((c.fee||0.3)*100), '%', color, '30%')}
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
@@ -6256,7 +6300,7 @@ function renderChDetail(p, ch){
   return `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
       <div>
-        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>
+        <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">판매 설정</div>${costFromNote(c)}
         ${inputRow('판매가', `cp_price`, c.price, '₩', color)}
         ${inputRow('수수료', `cp_fee_pct`, Math.round(c.fee*100), '%', color, '5%')}
         ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
@@ -8685,6 +8729,43 @@ const anokApi = (()=>{
     return {ok:!res.dry, dry:!!res.dry, date, kakao:r.kakao, dayRev:Math.round(d.kRev), dayRevExVat:Math.round(d.kRev/1.1), dayProfit:Math.round(d.kPrf), stockOut:units, stockAfter:after};
   }
 
+  // ═════ 채널 비용 변경 (날짜 이후만) ═════
+  // setChannelCost(['shampoo','treatment','bodywash','bodylotion','wego120'], 'coupang', '2026-12-01', {opp:0})
+  async function setChannelCost(skus, ch, from, o, opts={}){
+    chkDate(from,'from'); const list=[].concat(skus); const KEYS=['delivery','packaging','materials','gwp','fee','opp','toLogistics'];
+    Object.keys(o||{}).forEach(k=>{ if(!KEYS.includes(k)) throw new Error('바꿀 수 없는 항목: '+k+' (허용: '+KEYS.join(',')+')'); });
+    const res = await mutate('products','products', arr=>{
+      list.forEach(id=>{ const p=(arr||[]).find(x=>x.id===id); if(!p) throw new Error('상품 없음: '+id); const c=p.channels&&p.channels[ch]; if(!c) throw new Error(id+'에 '+ch+' 채널 없음');
+        c.costFrom = (c.costFrom||[]).filter(x=>x.from!==from); c.costFrom.push(Object.assign({from}, o)); c.costFrom.sort((a,b)=>a.from.localeCompare(b.from)); });
+      return arr; }, opts);
+    return {ok:!res.dry, dry:!!res.dry, ch, from, change:o, items:list.map(id=>{ const p=res.next.find(x=>x.id===id); return {sku:id, before:calcProfit(p,ch), after:calcProfit(p,ch)+costAdj(p,ch,from)}; })};
+  }
+
+  // ═════ 이천 월 물류비 (2026-12월분부터) ═════
+  // addLogisticsMonth({month:'2026-12', storage:259200, inbound:13600, oliveyoung:7600, parcel:184800, box:1250, labor:54500, b2bParcel:0, other:0})
+  // · 보관료 → b2b / 입고·올리브영·B2B 택배 → b2b / 택배+박스 − 대시보드가 상품 단가로 이미 뺀 택배비 → ecommerce 차액 / 임가공 → ecommerce
+  // · 2026-12월분부터 상품관리 쿠팡 후가공은 0원(costFrom)이라 임가공은 정산서 금액 그대로
+  const LOGI_FROM = '2026-12';
+  async function addLogisticsMonth(inv, opts={}){
+    const m = inv.month||''; if(!/^\d{4}-\d{2}$/.test(m)) throw new Error('month 형식 YYYY-MM');
+    if(m < LOGI_FROM) throw new Error(LOGI_FROM+' 이전 월은 기존 방식 유지 (보관료만 등록) — 건드리지 않음');
+    const n = k => numOr0(inv[k]); const yymm = m.slice(2).replace('-','');
+    const last = new Date(Number(m.slice(0,4)), Number(m.slice(5)), 0).getDate(); const date = m+'-'+String(last).padStart(2,'0');
+    const ded = calcParcelDeducted(m);
+    const parcelEc = n('parcel') - n('b2bParcel') + n('box');
+    const diff = parcelEc - ded.sum;
+    const rows = [
+      {id:'exp_icheon_storage_'+yymm, category:'b2b', amount:n('storage'), note:'이천 보관료 '+m},
+      {id:'exp_icheon_inout_'+yymm, category:'b2b', amount:n('inbound')+n('oliveyoung')+n('b2bParcel')+n('other'), note:'이천 입고·올리브영·B2B 출고 '+m},
+      {id:'exp_icheon_parcel_'+yymm, category:'ecommerce', amount:diff, note:'이천 택배 차액 '+m+' (정산 '+parcelEc.toLocaleString()+' − 상품단가 반영 '+ded.sum.toLocaleString()+')'},
+      {id:'exp_icheon_labor_'+yymm, category:'ecommerce', amount:n('labor'), note:'이천 임가공(라벨·OPP) '+m},
+    ];
+    const book = rows.filter(r=>r.amount>0).map(r=>Object.assign({date}, r));
+    const res = await mutate('expenses','items', arr=>{ arr=arr||[]; book.forEach(o=>{ if(arr.some(x=>x.id===o.id) && !opts.overwrite) throw new Error('이미 있음: '+o.id+' — {overwrite:true}'); }); arr = arr.filter(x=>!book.some(o=>o.id===x.id)); return arr.concat(book); }, opts);
+    const invTotal = ['storage','inbound','oliveyoung','parcel','box','labor','other'].reduce((s,k)=>s+n(k),0);
+    return {ok:!res.dry, dry:!!res.dry, month:m, invoiceTotal:invTotal, alreadyInProducts:ded.sum, unitsShipped:ded.units, booked:book.map(o=>({id:o.id, category:o.category, amount:o.amount})), skippedNegative:rows.filter(r=>r.amount<0).map(r=>({id:r.id, amount:r.amount}))};
+  }
+
   // ═════ 입금/지급 완료 · 임의 필드 수정 ═════
   // markPaid(['out_musinsa_0827_a','out_musinsa_0916'], '2026-10-23')  — 미수금(manualOuts)
   async function markPaid(ids, paidDate, opts={}){
@@ -8829,6 +8910,8 @@ const anokApi = (()=>{
       'addPayable(p) / addKolmarPO(po)                  매입채무 / 콜마 발주 원스톱(매입채무+이천 배치)',
       'addFCInbound(f) / addExpense(e) / setCoupangCosts(date, c)',
       'setKakaoChannel(sku, {price,fee,delivery,packaging,materials,gwp}) / addKakaoDay(date, {sku:qty})  카카오 선물하기 상품 설정 / 일 판매',
+      'setChannelCost(skus, ch, from, {opp,delivery,…})  날짜 이후 판매분만 채널 비용 변경 (과거 월 불변)',
+      'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, b2bParcel, other})  이천 월 물류비 (2026-12월분부터, 택배는 차액만)',
       'markPaid(ids, date) / markPayablePaid(ids, date) 입금·지급 완료',
       'patchItem(doc, field, id, patch) / removeItem(doc, field, id)',
       'setInsights(year,[cards]) / addInsight(year,card,{at}) / updateInsight(year,id,patch) / archiveInsight(year,id,사유) / restoreInsight(year,id) / removeInsight(year,id)  전략보고 인사이트 카드 (id 고정, 의견 달린 카드는 삭제 대신 보관)',
@@ -8839,7 +8922,7 @@ const anokApi = (()=>{
     ].join('\n');
   }
 
-  return {setKakaoChannel, addKakaoDay, addPopupDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
+  return {setKakaoChannel, addKakaoDay, setChannelCost, addLogisticsMonth, addPopupDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
           markPaid, markPayablePaid, patchItem, removeItem, setInsights, addInsight, updateInsight, archiveInsight, restoreInsight, removeInsight, pending, setAnnualNote, addComment, comments, replyComment, removeComment, find, get:getDoc, undo, stock:stockNow, help, _enc:enc, _dec:dec, _mutate:mutate};
 })();
 window.anokApi = anokApi;
