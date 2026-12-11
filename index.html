@@ -1549,10 +1549,14 @@ body.nx-modal::before{display:none}
 .nx-lgrid td:first-child{text-align:left;padding-left:0;width:100%}
 .nx-lgrid td:last-child,.nx-lgrid th:last-child{padding-right:0}
 @media(min-width:640px){.nx-lgrid th:not(:first-child){min-width:72px}}
+@media(max-width:430px){.lg-scroll .nx-lgrid th i{display:none}.lg-scroll .nx-lgrid th,.lg-scroll .nx-lgrid td{padding-left:6px;padding-right:4px}.lg-scroll .nx-lgrid th:first-child,.lg-scroll .nx-lgrid td:first-child{padding-left:0}.lg-scroll .nx-lgrid td:last-child,.lg-scroll .nx-lgrid th:last-child{padding-left:10px;padding-right:0}}
 .nx-lgrid td.z{color:#636366}
 .nx-lgrid th.s{color:#fff;cursor:default}
 .nx-lgrid tr.tot td{font-weight:600;border-top:.5px solid #48484A}
 .nx-lgrid .on{background:rgba(0,145,255,.14)}
+.lg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.lg-scroll::-webkit-scrollbar{display:none}
+.lg-scroll .nx-lgrid td:first-child,.lg-scroll .nx-lgrid th:first-child{position:sticky;left:0;background:#1C1C1E;z-index:1}
+.lg-scroll .nx-lgrid td:last-child,.lg-scroll .nx-lgrid th:last-child{position:sticky;right:0;background:#1C1C1E;z-index:1;padding-left:12px;box-shadow:-10px 0 10px -6px #1C1C1E}
 .nx-lgrid th.on{border-radius:8px 8px 0 0}
 </style>
 
@@ -1937,7 +1941,7 @@ body.nx-modal::before{display:none}
     </div><div data-pane="stock-b" style="display:none"><!-- SKU별 출고 현황 -->
     <h2 class="nx-h2" style="margin-top:8px!important">이번 달 출고<span id="nxOutSum"></span></h2>
     <div class="nx-cap io3-note">온라인 판매와 수기 출고를 합친 수량</div>
-    <div class="nx-list" id="stockOutTableBody"></div>
+    <div id="stockOutTableBody"></div>
 
     <!-- 입출고 -->
     <h2 class="nx-h2">입고·수기 출고</h2>
@@ -4833,17 +4837,21 @@ function renderStock(){
   manualOuts.filter(r=>r.date && r.date.startsWith(_selM)).forEach(r=>{
     STOCK_SKUS.forEach(k=>{ _moMonth[k]+=(r[k]||0); });
   });
-  let outTbody=''; window.__nxOutTot=0;
-  STOCK_SKUS.forEach(k=>{
-    const c=_byCh.cafe[k]||0,n=_byCh.naver[k]||0,o=_byCh.coup[k]||0,mu=_byCh.musinsa[k]||0,ka=_byCh.kakao[k]||0,m=_moMonth[k]||0,total=c+n+o+mu+ka+m;
-    if(!total) return;
-    const parts=[['자사몰',c],['네이버',n],['쿠팡',o],['무신사',mu],['카카오',ka],['수기 출고',m]].filter(x=>x[1]>0).map(x=>`${x[0]} ${x[1].toLocaleString()}`).join(' · ');
-    window.__nxOutTot=(window.__nxOutTot||0)+total;
-    outTbody+=`<div class="nx-srow"><div class="top"><span class="io3-dot" style="background:${STOCK_COLORS[k]||'#8E8E93'}"></span><div class="tx"><div>${STOCK_SKU_NAMES[k]}</div><span>${parts}</span></div><div class="val">${total.toLocaleString()}개</div></div></div>`;
-  });
+  window.__nxOutTot=0;
+  const _OC=[['cafe','자사몰','#6D7CFF'],['naver','네이버','#30D158'],['coup','쿠팡','#FF4245'],['musinsa','무신사','#00D2E0'],['kakao','카카오','#FF375F'],['manual','수기','#8E8E93']];
+  const _oq=(ch,k)=>ch==='manual'?(_moMonth[k]||0):(_byCh[ch][k]||0);
+  const _oSkus=STOCK_SKUS.filter(k=>_OC.some(c=>_oq(c[0],k)>0));
+  const _oCols=_OC.filter(c=>_oSkus.some(k=>_oq(c[0],k)>0));
+  const _ocol=(window.__outCol===undefined)?-1:window.__outCol;
+  const _oon=c=>c===_ocol?' on':'';
+  const _oTot=_oCols.map(c=>_oSkus.reduce((a,k)=>a+_oq(c[0],k),0));
+  window.__nxOutTot=_oTot.reduce((a,b)=>a+b,0);
   const outEl=document.getElementById('stockOutTableBody');
-  if(outEl) outEl.innerHTML=outTbody||'<div class="nx-empty" style="padding:28px 20px">이번 달 출고가 없습니다.</div>';
-  { const _s=document.getElementById('nxOutSum'); if(_s) _s.textContent=window.__nxOutTot?window.__nxOutTot.toLocaleString()+'개':''; }
+  if(outEl) outEl.innerHTML=!_oSkus.length?'<div class="nx-list"><div class="nx-empty" style="padding:28px 20px">이번 달 출고가 없습니다.</div></div>'
+    :`<div class="nx-card lg-card"><div class="lg-scroll"><table class="nx-lgrid"><thead><tr><th>품목</th>${_oCols.map((c,x)=>`<th class="${_oon(x)}" style="color:${c[2]}" onclick="window.__outCol=(window.__outCol===${x}?-1:${x});renderStock()"><i style="background:${c[2]}"></i>${c[1]}</th>`).join('')}<th class="s">합계</th></tr></thead><tbody>`
+     +_oSkus.map(k=>{const v=_oCols.map(c=>_oq(c[0],k));return `<tr><td>${STOCK_SKU_NAMES[k]}</td>${v.map((q,x)=>`<td class="${q?'':'z'}${_oon(x)}">${q?q.toLocaleString():'–'}</td>`).join('')}<td class="s">${v.reduce((a,b)=>a+b,0).toLocaleString()}</td></tr>`;}).join('')
+     +`<tr class="tot"><td>합계</td>${_oTot.map((q,x)=>`<td class="${_oon(x)}">${q.toLocaleString()}</td>`).join('')}<td class="s">${window.__nxOutTot.toLocaleString()}</td></tr></tbody></table></div></div>`;
+  { const _s=document.getElementById('nxOutSum'); if(_s) _s.textContent=''; }
 
   // ── 4. 입고 내역 ──
   const inEl=document.getElementById('stockInList');
