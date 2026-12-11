@@ -9895,6 +9895,7 @@ document.addEventListener('click',function(e){
     var d,c,l,cap;
     if(segK===0){d=ds[0].map(function(_,i){return ds.reduce(function(a,x){return a+(x[i]||0)},0)});c='#0A84FF';l='이커머스 매출';cap=monthLabel()+' 이커머스 누적';}
     else{d=ds[segK-1];c=COLS[segK-1];l=NAMES[segK-1]+' 매출';cap=monthLabel()+' '+NAMES[segK-1]+' 누적';}
+    var sd=0,st=0;for(var j=0;j<n;j++){if(ds.reduce(function(a,x){return a+(x[j]||0)},0)>0)sd++;st+=d[j]||0;}if(sd)cap+=' · 일평균 '+won(st/sd);
     bars($('nxBars'),$('nxDayNum'),$('nxDayCap'),d,c,cap,l,segK===0?ds.map(function(x,i){return {d:x,c:COLS[i],n:NAMES[i]};}):null);}
   var seg=$('nxSeg');
   if(seg){var th=seg.querySelector('i'),bs=[].slice.call(seg.querySelectorAll('button'));th.style.width='calc((100% - 4px)/'+bs.length+')';
