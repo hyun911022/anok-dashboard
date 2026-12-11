@@ -1539,6 +1539,21 @@ body.nx-modal::before{display:none}
 /* theme29: 일 매출 막대 선택 시 채널별 금액 */
 .nx-leg em{font-style:normal;color:#fff}
 .nx-leg.val span.z{opacity:.4}
+/* 보관처별 재고 격자 */
+.lg-card{padding:14px 14px 4px!important}
+.nx-lgrid{width:100%;border-collapse:collapse;font-size:15px;line-height:20px;color:#fff}
+.nx-lgrid th{font-size:13px;line-height:18px;font-weight:600;text-align:right;padding:0 6px 8px 8px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nx-lgrid th:first-child{text-align:left;color:rgba(235,235,245,.6);font-weight:400;padding-left:0;cursor:default}
+.nx-lgrid th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.nx-lgrid td{text-align:right;padding:11px 6px 11px 8px;border-top:.5px solid #38383A;white-space:nowrap;font-weight:400}
+.nx-lgrid td:first-child{text-align:left;padding-left:0;width:100%}
+.nx-lgrid td:last-child,.nx-lgrid th:last-child{padding-right:0}
+@media(min-width:640px){.nx-lgrid th:not(:first-child){min-width:72px}}
+.nx-lgrid td.z{color:#636366}
+.nx-lgrid th.s{color:#fff;cursor:default}
+.nx-lgrid tr.tot td{font-weight:600;border-top:.5px solid #48484A}
+.nx-lgrid .on{background:rgba(0,145,255,.14)}
+.nx-lgrid th.on{border-radius:8px 8px 0 0}
 </style>
 
 <script type="module">
@@ -1915,7 +1930,7 @@ body.nx-modal::before{display:none}
 
     <div class="ax-sec">SKU별 재고<span>쿠팡 FC 제외</span></div>
     <div id="stockCards" class="ax-2col"></div>
-    <div class="ax-sec">보관처별 재고</div>
+    <div class="ax-sec">보관처별 재고<span id="stockLocCost"></span></div>
     <div id="stockLocationCard" style="margin-bottom:12px"></div>
 
 
@@ -4762,15 +4777,14 @@ function renderStock(){
     const fc = calcCoupangFCStock(today);
     const choin = (typeof calcChoinStock==='function') ? calcChoinStock() : {};
     const icheon = (typeof calcIcheonStock==='function') ? calcIcheonStock() : {};
+    const _L=[['이천','#0091FF'],['초인','#64D2FF'],['쿠팡 FC','#6D7CFF']];
+    const _col=(window.__locCol===undefined)?-1:window.__locCol;
+    const _on=c=>c===_col?' on':'';
+    const _td=(q,c)=>`<td class="${q?'':'z'}${_on(c)}">${q?q.toLocaleString():'–'}</td>`;
     const rows = STOCK_SKUS.filter(k=>_showSku(k, currentStock[k], fc[k], choin[k])).map(k=>{
-      const total = currentStock[k]||0;   // 총재고 (위탁출고분 제외)
-      const fcQty = fc[k]||0;             // 쿠팡 FC
-      const ic = icheon[k]||0;            // 이천창고 (명시 집계)
-      const dh = total - fcQty - ic;      // 대화창고 (잔차)
-      const ch = choin[k]||0;             // 초인 위탁 잔량
-      const grand = total + ch;           // 합계 = 대화 + 이천 + 초인 + FC
-      const costVal = grand * (UNIT_COSTS[k]||0);   // 원가가치
-      return `<div class="nx-srow"><div class="top"><div class="tx"><div>${CH_SKU_NAMES[k]}</div><span>이천 ${ic.toLocaleString()} · 초인 위탁 ${ch.toLocaleString()} · 쿠팡 FC ${fcQty.toLocaleString()}</span></div><div class="val">${grand.toLocaleString()}개<span>원가 ${Math.round(costVal/10000).toLocaleString()}만원</span></div></div></div>`;
+      const ic = icheon[k]||0, ch = choin[k]||0, fcQty = fc[k]||0;
+      const grand = (currentStock[k]||0) + ch;   // 합계 = 대화 + 이천 + 초인 + FC
+      return `<tr><td>${CH_SKU_NAMES[k]}</td>${_td(ic,0)}${_td(ch,1)}${_td(fcQty,2)}<td class="s">${grand.toLocaleString()}</td></tr>`;
     }).join('');
     const fcTot = STOCK_SKUS.reduce((s,k)=>s+(fc[k]||0),0);
     const chTot = STOCK_SKUS.reduce((s,k)=>s+(choin[k]||0),0);
@@ -4779,7 +4793,9 @@ function renderStock(){
     const allTot = STOCK_SKUS.reduce((s,k)=>s+(currentStock[k]||0),0) + chTot;
     const costTot = STOCK_SKUS.reduce((s,k)=>s+((currentStock[k]||0)+(choin[k]||0))*(UNIT_COSTS[k]||0),0);
     { const _h=document.getElementById('axStockHero'); if(_h) _h.innerHTML=`<div class="ax-card ax-hero"><div class="ax-h" style="color:#00D2E0"><span>전체 재고</span><em>원가가치 ${Math.round(costTot/10000).toLocaleString()}만원</em></div><div class="ax-num">${allTot.toLocaleString()}<i style="font-style:normal;font-size:17px;font-weight:500;color:rgba(235,235,245,.6);margin-left:5px">개</i></div><div class="ax-note">이천 ${icTot.toLocaleString()}<span class="ax-mid">·</span>초인 위탁 ${chTot.toLocaleString()}<span class="ax-mid">·</span>쿠팡 FC ${fcTot.toLocaleString()}</div></div>`; }
-    locEl.innerHTML = `${dhTot!==0?`<p class="nx-foot" style="margin:-4px 4px 10px;color:#FF4245">보관처 미배정 ${dhTot.toLocaleString()}개</p>`:''}<div class="nx-list">${rows}</div>`;
+    { const _c=document.getElementById('stockLocCost'); if(_c) _c.textContent=`원가 ${Math.round(costTot/10000).toLocaleString()}만원`; }
+    const _th=_L.map((l,c)=>`<th class="${_on(c)}" style="color:${l[1]}" onclick="window.__locCol=(window.__locCol===${c}?-1:${c});renderStock()"><i style="background:${l[1]}"></i>${l[0]}</th>`).join('');
+    locEl.innerHTML = `${dhTot!==0?`<p class="nx-foot" style="margin:-4px 4px 10px;color:#FF4245">보관처 미배정 ${dhTot.toLocaleString()}개</p>`:''}<div class="nx-card lg-card"><table class="nx-lgrid"><thead><tr><th>품목</th>${_th}<th class="s">합계</th></tr></thead><tbody>${rows}<tr class="tot"><td>합계</td>${[icTot,chTot,fcTot].map((q,c)=>`<td class="${_on(c)}">${q.toLocaleString()}</td>`).join('')}<td class="s">${allTot.toLocaleString()}</td></tr></tbody></table></div>`;
   }
 
   // ── 3. 출고 현황 ──
