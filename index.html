@@ -988,7 +988,7 @@ details.ax-d>summary{font-size:17px!important;padding:14px 0!important}
 .ax-bts .ax-bt:first-of-type{border-top:0}
 .ax-bt-h{display:flex;align-items:baseline;gap:8px}
 .ax-bt-h span{font-size:15px;font-weight:600;color:#fff}
-.ax-bt-h em{font-style:normal;font-size:13px;font-weight:600;flex:1}
+.ax-bt-h em{font-style:normal;font-size:15px;font-weight:600;flex:1}
 .ax-bt-h b{font-size:15px;font-weight:600;color:#fff}
 #settlementSummary>div,#payableSummary>div,.a-kpis>div,.a-q{border-radius:24px!important;padding:18px!important}
 
@@ -4760,7 +4760,7 @@ function renderStock(){
       if(dExp!==null && dExp<=180){ tag='판매위험'; tagColor='#FF4245'; }
       else if(isBlock)            { tag='B2B불가';  tagColor='#FF9230'; }
       else if(dHalf!==null&&dHalf<=60){ tag=`${dHalf}일후불가`; tagColor='#FFD600'; }
-      else                        { tag='납품가능';  tagColor='#30D158'; }
+      else                        { tag='납품가능';  tagColor='inherit'; }
 
       // 유통기한 진행 Bar
       let barHtml = '';
@@ -4771,15 +4771,15 @@ function renderStock(){
         const pct = Math.min(Math.max(Math.round(elapsedDays/totalDays*100),0),100);
         const halfPct = b.halfLifeDate ? Math.round((new Date(b.halfLifeDate)-new Date(b.mfgDate))/(864e5)/totalDays*100) : 50;
         const barColor = pct>=80?'#FF4245':pct>=halfPct?'#FF9230':'#30D158';
-        // 퍼센트 배지 (유통기한 옆에 표시)
-        pctBadge = `<span style="font-size:11px;font-weight:700;color:${barColor};margin-left:4px">${pct}%</span>`;
-        barHtml = `<div class="ax-track" style="margin:8px 0 5px"><div class="ax-fill" style="width:${pct}%;background:${barColor}"></div>${b.halfLifeDate?`<div class="ax-tick" style="left:${halfPct}%" title="B2B 납품 기한"></div>`:''}</div>
-          <div class="ax-goal-f"><span>제조 ${fmtDate(b.mfgDate)} · 경과 ${pct}%</span><span>${b.halfLifeDate?`B2B 기한 ${fmtDate(b.halfLifeDate)}`:''}</span></div>`;
+        // 경과율: 유통기한 옆 1행에 막대와 같은 색으로 크게 표시
+        pctBadge = `<em style="color:${barColor}">경과 ${pct}%</em>`;
+        barHtml = `<div class="ax-track" style="margin:8px 0 5px"><div class="ax-fill" style="width:${pct}%;background:${barColor}"></div>${b.halfLifeDate?`<div class="ax-tick" style="left:${halfPct}%" title="B2B 납품 기한"></div>`:''}</div>`;
       }
 
       return `<div class="ax-bt">
-        <div class="ax-bt-h"><span>유통기한 ${fmtDate(b.expiry)}</span><em style="color:${tagColor}">${tag}</em><b>${b.remaining.toLocaleString()}개</b></div>
+        <div class="ax-bt-h"><span>유통기한 ${fmtDate(b.expiry)}</span>${pctBadge}<b>${b.remaining.toLocaleString()}개</b></div>
         ${barHtml}
+        <div class="ax-goal-f"><span>${b.mfgDate?`제조 ${fmtDate(b.mfgDate)} · `:''}<i style="font-style:normal;color:${tagColor}">${tag}</i></span><span>${b.halfLifeDate?`B2B 기한 ${fmtDate(b.halfLifeDate)}`:''}</span></div>
       </div>`;
     }).join('');
 
