@@ -9430,8 +9430,8 @@ function simInitPrices(ch){
 }
 
 function simCalcRow(p, ch, price){
-  // calcProfit과 동일 공식, 사용자 입력 가격 적용
-  const chData = p.channels?.[ch];
+  // calcProfit과 동일 공식, 사용자 입력 가격 적용. 비용은 오늘 적용 중인 값(기본값 + costFrom)
+  const chData = effChannel(p, ch);
   if(!chData) return null;
   const vat = price / 11;
   const fee = price * (chData.fee || 0);
@@ -9494,7 +9494,7 @@ function renderSimulator(){
     const discountColor = discount>=40 ? '#FF4245' : (discount>=20 ? '#FF9230' : 'var(--text3)');
     const marginColor = result.margin>=20 ? '#30D158' : (result.margin>=10 ? '#FF9230' : '#FF4245');
     const typeLabel = p.type === 'set' ? '<span style="font-size:11px;background:#38383A;color:#0091FF;padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:middle">SET</span>' : '';
-    const gwpDisplay = result.breakdown.gwp > 0 ? `₩${result.breakdown.gwp.toLocaleString()}` : '-';
+    const gwpDisplay = result.breakdown.gwp > 0 ? `−₩${result.breakdown.gwp.toLocaleString()}` : '-';
     return `
       <tr data-sku="${p.id}" style="border-bottom:1px solid var(--border)">
         <td style="padding:10px 12px">
@@ -9611,7 +9611,7 @@ function simChangePrice(skuId, value){
     const etcEl = row.querySelector('[data-cell="etc"]');
     if(etcEl) etcEl.textContent = `−₩${result.breakdown.etc.toLocaleString()}`;
     const gwpEl = row.querySelector('[data-cell="gwp"]');
-    if(gwpEl) gwpEl.textContent = result.breakdown.gwp > 0 ? `₩${result.breakdown.gwp.toLocaleString()}` : '-';
+    if(gwpEl) gwpEl.textContent = result.breakdown.gwp > 0 ? `−₩${result.breakdown.gwp.toLocaleString()}` : '-';
     // 이익·마진
     const marginColor = result.margin>=20 ? '#30D158' : (result.margin>=10 ? '#FF9230' : '#FF4245');
     const prfEl = row.querySelector('[data-cell="profit"]');
