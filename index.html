@@ -6096,8 +6096,8 @@ const DEFAULT_PRODUCTS = [
   { id:'hairset',   name:'헤어세트',    type:'set', cost:10100, normalPrice:66000,
     components:{shampoo:1,treatment:1},
     channels:{
-      cafe:  {price:38700,fee:0.05,delivery:2100,packaging:900,materials:500,gwp:1300},
-      naver: {price:38700,fee:0.05,delivery:2100,packaging:900,materials:500,gwp:1300},
+      cafe:  {price:38700,fee:0.05,delivery:2100,packaging:900,materials:500,gwp:1450},
+      naver: {price:38700,fee:0.05,delivery:2100,packaging:900,materials:500,gwp:1450},
       coupang:null
     }},
   { id:'bodyset',   name:'바디세트',    type:'set', cost:8800,  normalPrice:62000,
@@ -6386,7 +6386,7 @@ function renderChDetail(p0, ch){
           ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
           ${inputRow('포장비', `cp_packaging`, c.packaging, '₩', color)}
           ${inputRow('부자재', `cp_materials`, c.materials, '₩', color)}
-          ${inputRow('GWP', `cp_gwp`, c.gwp, '₩', color, '세트 1,300 / 단품 0')}
+          ${inputRow('GWP', `cp_gwp`, c.gwp, '₩', color, '헤어세트 1,450 / 단품 0')}
         </div>
         <div>
           <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">매출이익 계산</div>
@@ -6404,7 +6404,7 @@ function renderChDetail(p0, ch){
         ${inputRow('택배비', `cp_delivery`, c.delivery, '₩', color, '단품 1,050 / 세트 2,100')}
         ${inputRow('포장비', `cp_packaging`, c.packaging, '₩', color)}
         ${inputRow('부자재', `cp_materials`, c.materials, '₩', color)}
-        ${inputRow('GWP', `cp_gwp`, c.gwp, '₩', color, '세트 1,300 / 단품 0')}
+        ${inputRow('GWP', `cp_gwp`, c.gwp, '₩', color, '헤어세트 1,450 / 단품 0')}
       </div>
       <div>
         <div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:0;text-transform:none;margin-bottom:12px">매출이익 계산</div>
