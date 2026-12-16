@@ -7052,7 +7052,8 @@ function calcPopupConsigned(p){
 //    소진     = 풀 내 모든 팝업의 판매 합
 //    잔량     = 위탁출고 − 소진 (풀 마지막 팝업 마감 시 finalStock으로 확정)
 const TAG_PAID_PRICE = 5000;   // 태그 유상 판매 시 초인 청구 공급가 (2026-10-02~)
-const BAG_UNIT_COST = 734, BAG_PAID_PRICE = 500;   // 선물 쇼핑백 원가 / 유상 판매 시 초인 청구가
+const BAG_UNIT_COST = 734, BAG_PAID_PRICE = 500;
+const BOX_DIAMOND_PRICE = 1000;   // 마름모 기프트박스: 원가 그대로 초인 청구 (2026-12-16 합의, 일별 boxDiamond 수량 × 1,000)   // 선물 쇼핑백 원가 / 유상 판매 시 초인 청구가
 function calcPoolStats(poolId){
   const ps = (popups||[]).filter(q=>q.poolId===poolId).sort((a,b)=>(a.fromDate||'').localeCompare(b.fromDate||''));
   if(!ps.length) return null;
@@ -7185,6 +7186,12 @@ function calcPopupStats(p){
     const uc = BAG_UNIT_COST||734, billed = Math.min(bagPaid,used) * (BAG_PAID_PRICE||500);
     gwpBilled += billed; gwpCogs += used*uc; gwpBurden += used*uc - billed; gwpDeferred += rest*uc;
     gwpDetail.push({key:'bag', out, sold:used, other:0, used, rest, unitCost:uc, unitRecv: used>0 ? Math.round(billed/used) : 0, unitNet: used>0 ? Math.round((used*uc-billed)/used) : uc, burden:used*uc-billed, paid:Math.min(bagPaid,used)});
+  }
+  const boxQty = open.reduce((s,d)=>s+(d.boxDiamond||0),0);
+  if(boxQty>0){ // 마름모박스: 초인에 원가 그대로 청구 → 정산매출·원가 같은 금액, 부담 0
+    const bp = BOX_DIAMOND_PRICE||1000;
+    gwpBilled += boxQty*bp; gwpCogs += boxQty*bp;
+    gwpDetail.push({key:'box', out:boxQty, sold:boxQty, other:0, used:boxQty, rest:0, unitCost:bp, unitRecv:bp, unitNet:0, burden:0});
   }
   if(giftWego>0){ // 위고 슬림핏 증정: GWP 소진으로 표시, 명세 청구 없음, 원가 100% 퍼드 부담 (재고는 본품에서 차감)
     const uc = UNIT_COSTS.wego120||0;
@@ -7545,7 +7552,7 @@ function renderPopupCard(p){
     ${(()=>{
       const det = s.gwpDetail||[];
       if(!det.length) return '';
-      const label = {ball:'샤워볼', tag:'프래그런스 샤쉐', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백'};
+      const label = {ball:'샤워볼', tag:'프래그런스 샤쉐', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백', box:'마름모박스'};
       return `<div class="pop-sec-lbl" style="margin-top:2px">GWP 소진 <span style="font-weight:400;color:var(--text3)">(재고 미등록 · 팝업 내 관리)</span></div>
       <table class="pop-tbl">
         <thead><tr><th style="text-align:left">품목</th>${s.pooled?'':'<th>출고</th>'}<th>판매</th><th>기타</th><th>소진</th>${s.pooled?'':'<th>잔량</th>'}<th>개당부담</th><th>비용</th></tr></thead>
@@ -7706,7 +7713,7 @@ function drillSettle(list){
       return `<tr><td class="lft">${CH_SKU_NAMES[k]}</td><td>${q}</td><td>₩${up.toLocaleString()}</td><td>₩${_chFmt(q*up)}</td></tr>`;
     }).join('');
     const gwpRows = (s.gwpDetail||[]).map(d=>{
-      const label = {ball:'샤워볼', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백'}[d.key] || '프래그런스 샤쉐';
+      const label = {ball:'샤워볼', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백', box:'마름모박스'}[d.key] || '프래그런스 샤쉐';
       const billedAmt = (d.key==='bag') ? (d.paid||0)*BAG_PAID_PRICE : (d.used*d.unitRecv + (d.paid||0)*(TAG_PAID_PRICE-d.unitRecv));
       return `<tr><td class="lft">${label}${(d.paid||0)>0?` <span style="color:var(--text3);font-size:11px">(유상 ${d.paid})</span>`:''}</td><td>${d.used}</td><td>₩${_chFmt(d.used>0?Math.round(billedAmt/d.used):0)}</td><td>₩${_chFmt(billedAmt)}</td></tr>`;
     }).join('');
@@ -7736,7 +7743,7 @@ function drillProfit(list){
       return `<tr><td class="lft">${CH_SKU_NAMES[k]}</td><td>${q}</td><td>₩${_chFmt(rev)}</td><td>₩${_chFmt(q*c)}</td><td>₩${_chFmt(prf)}</td><td>${rev>0?Math.round(prf/rev*100):0}%</td></tr>`;
     }).join('');
     const gwpRows = (s.gwpDetail||[]).map(d=>{
-      const label = {ball:'샤워볼', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백'}[d.key] || '프래그런스 샤쉐';
+      const label = {ball:'샤워볼', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백', box:'마름모박스'}[d.key] || '프래그런스 샤쉐';
       const billedAmt = (d.key==='bag') ? (d.paid||0)*BAG_PAID_PRICE : (d.used*d.unitRecv + (d.paid||0)*(TAG_PAID_PRICE-d.unitRecv));
       return `<tr><td class="lft">${label}${(d.paid||0)>0?` <span style="color:var(--text3);font-size:11px">(유상 ${d.paid})</span>`:''}</td><td>${d.used}</td><td>₩${_chFmt(billedAmt)}</td><td>₩${_chFmt(d.used*d.unitCost)}</td><td>−₩${_chFmt(d.burden)}</td><td>–</td></tr>`;
     }).join('');
@@ -8565,7 +8572,7 @@ const anokApi = (()=>{
   const LOCS = ['icheon','fc','choin'];   // 대화창고는 2026-11-03 이천으로 통합·폐쇄 (과거 기록의 loc:'daehwa'는 그대로 유지)
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   async function authHdr(){ try{ const t = await (window.__anokIdToken ? window.__anokIdToken() : null); return t ? {Authorization:'Bearer '+t} : {}; }catch(e){ return {}; } }
-  const POP_DAY_KEYS = ['date','shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS,'wegoGift','gwpBall','gwpTag','tagPaid','bagPaid','bagFree','rev','setRev','units','setHair','setBody'];
+  const POP_DAY_KEYS = ['date','shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS,'wegoGift','gwpBall','gwpTag','tagPaid','bagPaid','bagFree','boxDiamond','rev','setRev','units','setHair','setBody'];
 
   // ── Firestore JSON ↔ JS ──
   const enc = v => {
