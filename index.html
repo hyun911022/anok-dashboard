@@ -331,6 +331,28 @@
   .pop-pl tr.pop-pl-mid td{border-top:1px solid var(--border);font-weight:700;color:var(--text)}
   .pop-pl tr.pop-pl-total td{border-top:1px solid #3A3A3C;font-weight:700;color:var(--text);font-size:13px;padding-top:9px}
   .pop-pl-note{font-size:11px;color:var(--text3);font-weight:600;margin-left:5px}
+  .pl2-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+  .pl2-col{display:flex;flex-direction:column;gap:16px}
+  @media(max-width:900px){ .pl2-grid{grid-template-columns:1fr;gap:16px} }
+  .pl2-gh{font-size:12px;color:#8E8E93;font-weight:500;margin:0 0 6px 16px}
+  .pl2-gf{font-size:11px;color:#8E8E93;margin:6px 0 0 16px}
+  .pl2-list{background:#1C1C1E;border-radius:12px;padding-left:16px;overflow:hidden}
+  .pl2-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px 11px 0;border-top:.5px solid #38383A;font-size:14px;color:#fff}
+  .pl2-list>.pl2-row:first-child{border-top:0}
+  .pl2-nm{white-space:nowrap}
+  .pl2-r{display:flex;align-items:baseline;gap:12px;min-width:0}
+  .pl2-s{font-size:12px;color:#8E8E93;text-align:right;line-height:1.45}
+  .pl2-s i{font-style:normal;white-space:nowrap}
+  .pl2-q{font-size:17px;font-weight:600;min-width:28px;text-align:right}
+  .pl2-row.z,.pl2-row.z .pl2-s,.pl2-row.z .pl2-q{color:#48484A}
+  .pl2-sub{font-size:13px;color:#8E8E93}
+  .pl2-sub b{font-weight:400;color:#fff;white-space:nowrap}
+  .pl2-tot{font-weight:600}
+  .pl2-hero{display:flex;justify-content:space-between;align-items:flex-end;padding:16px 16px 14px 0}
+  .pl2-hl{font-size:13px;color:#8E8E93}
+  .pl2-hv{font-size:28px;font-weight:700;letter-spacing:-.4px;margin-top:2px}
+  .pl2-hm{text-align:right;font-size:13px;color:#8E8E93}
+  .pl2-hm b{display:block;font-size:20px;color:#fff;font-weight:600}
   .pop-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--border)}
   .pop-foot>div{display:flex;flex-direction:column;gap:2px}
   .pop-foot-lbl{font-size:11px;color:var(--text3);font-weight:600}
@@ -7484,15 +7506,15 @@ function renderPopupCard(p){
   const skuRows = STOCK_SKUS.filter(k=>_showSku(k, s.sold[k], s.consigned[k], s.remain[k])).map(k=>{
     const sold = s.sold[k]||0, con = s.consigned[k]||0, rem = s.remain[k]||0;
     const used = s.usedQty[k]||0, other = s.testerQty[k]||0;
-    return `<tr>
-      <td style="text-align:left;color:var(--text2);font-weight:600">${skuNames[k]}</td>
-      ${s.pooled ? '' : `<td>${con.toLocaleString()}</td>`}
-      <td style="color:var(--text)">${sold.toLocaleString()}</td>
-      <td style="color:var(--text3)">${s.hasFinal ? other.toLocaleString() : '–'}</td>
-      <td style="color:var(--text)">${used.toLocaleString()}</td>
-      <td style="font-weight:700;color:var(--text)">${used.toLocaleString()}</td>
-      ${s.pooled ? '' : `<td style="color:var(--text2);font-weight:600;${sigStyle(sigRemain(rem))}">${rem.toLocaleString()}${s.hasFinal?'':'<span style="color:var(--text3);font-size:11px">?</span>'}</td>`}
-    </tr>`;
+    const remSig = sigStyle(sigRemain(rem));
+    const sub = [
+      s.pooled ? '' : `위탁 ${con.toLocaleString()}`,
+      `판매 ${sold.toLocaleString()}`,
+      s.hasFinal && other ? `기타 ${other.toLocaleString()}` : '',
+      s.pooled ? '' : `<span style="${remSig}">잔량 ${rem.toLocaleString()}${s.hasFinal?'':'?'}</span>`
+    ].filter(Boolean).map(x=>`<i>${x}</i>`).join(' · ');
+    const zero = !used && !sold && (s.pooled || !con);
+    return `<div class="pl2-row${zero?' z':''}"><span class="pl2-nm">${skuNames[k]}</span><span class="pl2-r"><span class="pl2-s">${sub}</span><span class="pl2-q">${used.toLocaleString()}</span></span></div>`;
   }).join('');
 
   return `<div class="ch-card" style="padding:16px 18px">
@@ -7535,51 +7557,54 @@ function renderPopupCard(p){
       </div>
     </div>
 
-    <div class="pop-grid">
+    <div class="pl2-grid">
+    <div class="pl2-col">
+    ${p.carryInEstimated?`<div class="pop-note pop-note-warn" style="margin:0">이월 물량은 이전 팝업의 <b>추정 잔량</b>입니다. 초인 실물 확인 후 확정됩니다.</div>`:''}
     <div>
-    ${p.carryInEstimated?`<div class="pop-note pop-note-warn">이월 물량은 이전 팝업의 <b>추정 잔량</b>입니다. 초인 실물 확인 후 확정됩니다.</div>`:''}
-    <div class="pop-sec-lbl">SKU별 판매 · 정산수량 <span style="font-weight:400;color:var(--text3)">(세트 해체 기준)</span></div>
-    <table class="pop-tbl">
-      <thead><tr><th style="text-align:left">SKU</th>${s.pooled?'':'<th>위탁출고</th>'}<th>판매</th><th>기타</th><th>소진</th><th>정산수량</th>${s.pooled?'':'<th>잔량</th>'}</tr></thead>
-      <tbody>${skuRows}</tbody>
-    </table>
-    ${s.pooled
-      ? `<div class="pop-note">공동 재고 풀 (${s.pool.popups.map(q=>q.name).join(' + ')}) — 잔량은 상단 <b>초인 보유 잔량</b> 카드에서 풀 단위로 관리됩니다. 정산수량은 이 매장 판매수량 기준입니다.</div>`
-      : s.hasFinal
-      ? `<div class="pop-note">초인 실물 잔량 확정 (${p.finalStockDate||'-'}) · 정산수량 = 위탁출고 − 실물잔량</div>`
-      : `<div class="pop-note pop-note-warn">잔량은 <b>판매수량 기준 추정치</b>입니다. 테스터·파손분이 빠져 있어 실제보다 많습니다. 초인에서 실물 잔량을 받으면 정산수량이 확정됩니다.</div>`}
-
+      <div class="pl2-gh">SKU별 정산수량 · 세트 해체 기준</div>
+      <div class="pl2-list">${skuRows}</div>
+      ${s.pooled
+        ? `<div class="pl2-gf">공동 재고 풀 · ${s.pool.popups.length}개 매장</div>`
+        : s.hasFinal
+        ? `<div class="pl2-gf">초인 실물 잔량 확정 ${p.finalStockDate||''}</div>`
+        : `<div class="pop-note pop-note-warn" style="margin:8px 0 0">잔량은 <b>판매수량 기준 추정치</b>입니다. 초인 실물 잔량을 받으면 정산수량이 확정됩니다.</div>`}
+    </div>
     ${(()=>{
       const det = s.gwpDetail||[];
       if(!det.length) return '';
       const label = {ball:'샤워볼', tag:'프래그런스 샤쉐', wego:'위고 슬림핏 증정', bag:'선물 쇼핑백', box:'마름모박스'};
-      return `<div class="pop-sec-lbl" style="margin-top:2px">GWP 소진 <span style="font-weight:400;color:var(--text3)">(재고 미등록 · 팝업 내 관리)</span></div>
-      <table class="pop-tbl">
-        <thead><tr><th style="text-align:left">품목</th>${s.pooled?'':'<th>출고</th>'}<th>판매</th><th>기타</th><th>소진</th>${s.pooled?'':'<th>잔량</th>'}<th>개당부담</th><th>비용</th></tr></thead>
-        <tbody>${det.map(d=>`<tr>
-          <td style="text-align:left;color:var(--text2);font-weight:600">${label[d.key]||d.key}${(d.paid||0)>0?` <span style="color:var(--text3);font-size:11px;font-weight:400">(유상 ${d.paid})</span>`:''}</td>
-          ${s.pooled?'':`<td>${d.out.toLocaleString()}</td>`}
-          <td style="color:var(--text)">${d.sold.toLocaleString()}</td>
-          <td style="color:var(--text3)">${s.hasFinal||p.gwpFinalStock ? d.other.toLocaleString() : '–'}</td>
-          <td style="color:var(--text)">${d.used.toLocaleString()}</td>
-          ${s.pooled?'':`<td style="color:var(--text2);font-weight:600">${d.rest.toLocaleString()}</td>`}
-          <td style="color:var(--text3)">₩${_chFmt(d.unitNet)}</td>
-          <td style="color:var(--text2)">₩${_chFmt(d.burden)}</td>
-        </tr>`).join('')}</tbody>
-      </table>`;
+      const showOther = s.hasFinal||p.gwpFinalStock;
+      const total = det.reduce((a,d)=>a+(d.burden||0),0);
+      return `<div>
+      <div class="pl2-gh">GWP 소진</div>
+      <div class="pl2-list">${det.map(d=>{
+        const sub = [
+          s.pooled ? '' : `출고 ${d.out.toLocaleString()}`,
+          (d.paid||0)>0 ? `유상 ${d.paid}` : '',
+          showOther && d.other ? `기타 ${d.other.toLocaleString()}` : '',
+          s.pooled ? '' : `잔량 ${d.rest.toLocaleString()}`,
+          `개당 ₩${_chFmt(d.unitNet)}`
+        ].filter(Boolean).map(x=>`<i>${x}</i>`).join(' · ');
+        return `<div class="pl2-row${d.used?'':' z'}"><span class="pl2-nm">${label[d.key]||d.key}</span><span class="pl2-r"><span class="pl2-s">${sub}</span><span class="pl2-q">${d.used.toLocaleString()}</span></span></div>`;
+      }).join('')}
+        <div class="pl2-row pl2-sub"><span>비용</span><b>₩${_chFmt(total)}</b></div>
+      </div></div>`;
     })()}
-
-    <div class="pop-sec-lbl">정산 손익</div>
-    <table class="pop-pl">
-      <tbody>
-        <tr><td>본품 정산매출</td><td>₩${_chFmt(s.settleAmt)}</td></tr>
-        ${s.gwpBilled>0?`<tr><td>GWP 정산매출 <span class="pop-pl-note">소진분 · 명세가 ${Math.round(s.gwpShare*100)}%</span></td><td>₩${_chFmt(s.gwpBilled)}</td></tr>`:''}
-        <tr class="pop-pl-mid"><td>정산매출 합계</td><td>₩${_chFmt(s.totalSettle)}</td></tr>
-        <tr><td>본품 매출원가</td><td>−₩${_chFmt(s.cogs)}</td></tr>
-        ${s.gwpCogs>0?`<tr><td>GWP 매출원가</td><td>−₩${_chFmt(s.gwpCogs)}</td></tr>`:''}
-        <tr class="pop-pl-total"><td>팝업 순이익</td><td>₩${_chFmt(s.netPrf)}</td></tr>
-      </tbody>
-    </table>
+    </div>
+    <div>
+      <div class="pl2-gh">정산 손익</div>
+      <div class="pl2-list">
+        <div class="pl2-hero">
+          <div><div class="pl2-hl">팝업 순이익</div><div class="pl2-hv" style="color:${s.netPrf<0?'#FF453A':'#30D158'}">${s.netPrf<0?'−':''}₩${_chFmt(Math.abs(s.netPrf))}</div></div>
+          <div class="pl2-hm">이익률<b>${s.totalSettle>0?(s.netPrf/s.totalSettle*100).toFixed(1):0}%</b></div>
+        </div>
+        <div class="pl2-row pl2-sub"><span>본품 정산매출</span><b>₩${_chFmt(s.settleAmt)}</b></div>
+        ${s.gwpBilled>0?`<div class="pl2-row pl2-sub"><span>GWP 정산매출 · 명세가 ${Math.round(s.gwpShare*100)}%</span><b>₩${_chFmt(s.gwpBilled)}</b></div>`:''}
+        <div class="pl2-row pl2-tot"><span>정산매출 합계</span><span>₩${_chFmt(s.totalSettle)}</span></div>
+        <div class="pl2-row pl2-sub"><span>본품 매출원가</span><b>−₩${_chFmt(s.cogs)}</b></div>
+        ${s.gwpCogs>0?`<div class="pl2-row pl2-sub"><span>GWP 매출원가</span><b>−₩${_chFmt(s.gwpCogs)}</b></div>`:''}
+        <div class="pl2-row pl2-tot"><span>순이익</span><span style="color:${s.netPrf<0?'#FF453A':'#30D158'}">${s.netPrf<0?'−':''}₩${_chFmt(Math.abs(s.netPrf))}</span></div>
+      </div>
     </div>
     </div>
     <div class="pop-foot">
