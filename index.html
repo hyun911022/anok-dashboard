@@ -356,10 +356,22 @@
   .pl2-prow{padding:11px 16px 12px 0;border-top:.5px solid #38383A}
   .pl2-list>.pl2-prow:first-child{border-top:0}
   .pl2-ptop{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#fff}
-  .pl2-pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:8px 0 5px;background:#636366;min-width:4px}
+  .pl2-pbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:8px 0 5px;background:#3A3A3C;min-width:4px}
   .pl2-pbar i{display:block;height:100%;background:#0A84FF}
   .pl2-pt{font-size:11px;color:#8E8E93;line-height:1.45}
   .pl2-pt i{font-style:normal;white-space:nowrap}
+  .ps2-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px}
+  @media(max-width:900px){ .ps2-wrap{grid-template-columns:1fr;gap:12px} }
+  .ps2-gh{font-size:12px;color:#8E8E93;font-weight:500;margin:0 0 6px 4px}
+  .ps2-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ps2-item{background:#2C2C2E;border-radius:12px;padding:12px 14px;cursor:pointer;position:relative;min-width:0}
+  .ps2-item:hover{background:#3A3A3C}
+  .ps2-item::after{content:'›';position:absolute;top:10px;right:12px;font-size:13px;color:#8E8E93;opacity:.6}
+  .ps2-lbl{font-size:12px;color:#8E8E93;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:12px}
+  .ps2-val{font-size:17px;font-weight:600;color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ps2-month .ps2-val{color:#30D158}
+  .ps2-sub{font-size:11px;color:#8E8E93;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media(max-width:600px){ .ps2-item{padding:10px 9px} .ps2-item::after{right:8px} .ps2-val{font-size:14px;letter-spacing:-.3px;text-overflow:clip} .ps2-row{gap:6px} .ps2-sub{white-space:normal;line-height:1.4} }
   .pop-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding-top:12px;border-top:1px solid var(--border)}
   .pop-foot>div{display:flex;flex-direction:column;gap:2px}
   .pop-foot-lbl{font-size:11px;color:var(--text3);font-weight:600}
@@ -7350,17 +7362,29 @@ function renderChannelPopup(){
   const mLabel = `${parseInt(mKey.slice(5),10)}월`;
 
   el.innerHTML = `
-    <div class="ch-summary">
-      <div class="ch-sum-item ch-clickable ch-sum-month" onclick="openChDrill('monthSellout')"><div class="ch-sum-lbl">${mLabel} 셀아웃 매출</div><div class="ch-sum-val">₩${_chFmt(mPL.rev)}</div>
-        <div class="ch-sum-sub">팝업 ${mPL.byPopup.length}곳 · 판매 ${_chFmt(mPL.byPopup.reduce((a,b)=>a+b.units,0))}개</div></div>
-      <div class="ch-sum-item ch-clickable ch-sum-month" onclick="openChDrill('monthSettle')"><div class="ch-sum-lbl">${mLabel} 정산매출 <span style="font-weight:400">(GWP 포함)</span></div><div class="ch-sum-val">₩${_chFmt(mPL.settle)}</div>
-        <div class="ch-sum-sub">셀아웃 대비 ${mPL.rev>0?(mPL.settle/mPL.rev*100).toFixed(1):0}%</div></div>
-      <div class="ch-sum-item ch-clickable ch-sum-month" onclick="openChDrill('monthProfit')"><div class="ch-sum-lbl">${mLabel} 순이익</div><div class="ch-sum-val">₩${_chFmt(mPL.prf)}</div>
-        <div class="ch-sum-sub">셀아웃 ${mPL.rev>0?(mPL.prf/mPL.rev*100).toFixed(1):0}% · 납품가 ${mPL.settle>0?(mPL.prf/mPL.settle*100).toFixed(1):0}%</div></div>
-      <div class="ch-sum-item ch-clickable" onclick="openChDrill('sellout')"><div class="ch-sum-lbl">셀아웃 누계</div><div class="ch-sum-val">₩${_chFmt(sumRev)}</div></div>
-      <div class="ch-sum-item ch-clickable" onclick="openChDrill('settle')"><div class="ch-sum-lbl">정산 매출 <span style="font-weight:400">(GWP 포함)</span></div><div class="ch-sum-val">₩${_chFmt(sumSettle)}</div></div>
-      <div class="ch-sum-item ch-clickable" onclick="openChDrill('profit')"><div class="ch-sum-lbl">팝업 순이익</div><div class="ch-sum-val">₩${_chFmt(sumPrf)}</div>
-        <div class="ch-sum-sub">셀아웃 ${sumRev>0?(sumPrf/sumRev*100).toFixed(1):0}% · 납품가 ${sumSettle>0?(sumPrf/sumSettle*100).toFixed(1):0}%</div></div>
+    <div class="ps2-wrap">
+      <div class="ps2-grp">
+        <div class="ps2-gh">${mLabel}</div>
+        <div class="ps2-row">
+          <div class="ps2-item ps2-month" onclick="openChDrill('monthSellout')"><div class="ps2-lbl">셀아웃</div><div class="ps2-val">₩${_chFmt(mPL.rev)}</div>
+            <div class="ps2-sub">팝업 ${mPL.byPopup.length}곳 · ${_chFmt(mPL.byPopup.reduce((a,b)=>a+b.units,0))}개</div></div>
+          <div class="ps2-item ps2-month" onclick="openChDrill('monthSettle')"><div class="ps2-lbl">정산매출</div><div class="ps2-val">₩${_chFmt(mPL.settle)}</div>
+            <div class="ps2-sub">셀아웃 대비 ${mPL.rev>0?(mPL.settle/mPL.rev*100).toFixed(1):0}%</div></div>
+          <div class="ps2-item ps2-month" onclick="openChDrill('monthProfit')"><div class="ps2-lbl">순이익</div><div class="ps2-val">₩${_chFmt(mPL.prf)}</div>
+            <div class="ps2-sub">납품가 ${mPL.settle>0?(mPL.prf/mPL.settle*100).toFixed(1):0}% · 셀아웃 ${mPL.rev>0?(mPL.prf/mPL.rev*100).toFixed(1):0}%</div></div>
+        </div>
+      </div>
+      <div class="ps2-grp">
+        <div class="ps2-gh">누계</div>
+        <div class="ps2-row">
+          <div class="ps2-item" onclick="openChDrill('sellout')"><div class="ps2-lbl">셀아웃</div><div class="ps2-val">₩${_chFmt(sumRev)}</div>
+            <div class="ps2-sub">팝업 ${list.length}곳</div></div>
+          <div class="ps2-item" onclick="openChDrill('settle')"><div class="ps2-lbl">정산매출</div><div class="ps2-val">₩${_chFmt(sumSettle)}</div>
+            <div class="ps2-sub">셀아웃 대비 ${sumRev>0?(sumSettle/sumRev*100).toFixed(1):0}%</div></div>
+          <div class="ps2-item" onclick="openChDrill('profit')"><div class="ps2-lbl">순이익</div><div class="ps2-val">₩${_chFmt(sumPrf)}</div>
+            <div class="ps2-sub">납품가 ${sumSettle>0?(sumPrf/sumSettle*100).toFixed(1):0}% · 셀아웃 ${sumRev>0?(sumPrf/sumRev*100).toFixed(1):0}%</div></div>
+        </div>
+      </div>
     </div>
     ${renderPoolCards(list)}
     ${list.map(p=>{
@@ -7384,10 +7408,10 @@ function renderPoolCards(list){
     const totSold = STOCK_SKUS.reduce((a,k)=>a+(pool.sold[k]||0),0);
     const totRem = STOCK_SKUS.reduce((a,k)=>a+(pool.remain[k]||0),0);
     const short = nm => String(nm||'').split(' ').pop();
-    // 막대: 묶음(본품/GWP)마다 가장 많이 보낸 수량을 100%로 둔 공통 자. 전체 길이 = 위탁, 파랑 = 소진, 회색 = 잔량
+    // 막대: 묶음(본품/GWP)마다 가장 많이 보낸 수량을 100%로 둔 공통 자. 전체 길이 = 위탁, 파랑 = 잔량, 회색 = 소진
     const item = (name, con, used, rem, live, mx, sig) => {
       const w = mx>0 ? Math.max(0, con)/mx*100 : 0;
-      const fill = con>0 ? Math.min(100, Math.max(0, used)/con*100) : 0;
+      const fill = con>0 ? Math.min(100, Math.max(0, rem)/con*100) : 0;   // 파랑 = 남은 잔량 (소진될수록 줄어듦)
       const liveTxt = live.filter(x=>x.v>0).map(x=>`<i>${short(x.name)} ${x.v.toLocaleString()}</i>`).join(' · ');
       return `<div class="pl2-prow">
         <div class="pl2-ptop"><span>${name}</span><span class="pl2-q" style="${sig||''}">${rem.toLocaleString()}</span></div>
