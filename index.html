@@ -7428,10 +7428,17 @@ function renderPoolCards(list){
     const gwpRows = gwpKeys.map(k=>item(gwpLb[k], pool.gwpOut[k]||0, pool.gwpSold[k]||0, pool.gwpRemain[k]||0,
       shown.map(b=>({name:b.name, v:(b.gwp||{})[k]||0})), gwpMax, '')).join('');
     const usedPct = totCon>0 ? Math.round(totSold/totCon*100) : 0;
+    const open = !!(window.__poolExpand__ && window.__poolExpand__[id]);   // 기본 접힘: 아래 팝업별 실적이 바로 보이도록
     return `<div class="ch-card" style="padding:16px 18px;margin-bottom:12px">
-      <div style="font-size:15px;font-weight:700;color:var(--text)">초인 보유 잔량</div>
-      <div style="font-size:12px;color:var(--text3);margin:2px 0 14px">공동 재고 풀 · ${names.join(' + ')}</div>
-      <div class="pl2-grid" style="margin-bottom:0">
+      <div role="button" onclick="togglePoolCard('${id}')" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:${open?14:0}px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:15px;font-weight:700;color:var(--text)">초인 보유 잔량</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">공동 재고 풀 · ${names.join(' + ')}</div>
+        </div>
+        ${open?'':`<span style="font-size:15px;font-weight:700;color:var(--text);${sigStyle(sigRemain(totRem))}">${totRem.toLocaleString()}개</span>`}
+        <svg width="14" height="8" viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--text3);transition:transform .2s;transform:rotate(${open?180:0}deg)"><path d="M1 1l6 6 6-6"/></svg>
+      </div>
+      ${open?`<div class="pl2-grid" style="margin-bottom:0">
         <div>
           <div class="pl2-gh">본품 · 잔량</div>
           <div class="pl2-list">${rows}</div>
@@ -7452,9 +7459,15 @@ function renderPoolCards(list){
           </div>
           ${gwpRows?`<div><div class="pl2-gh">GWP · 잔량</div><div class="pl2-list">${gwpRows}</div></div>`:''}
         </div>
-      </div>
+      </div>`:''}
     </div>`;
   }).join('');
+}
+
+function togglePoolCard(id){
+  window.__poolExpand__ = window.__poolExpand__ || {};
+  window.__poolExpand__[id] = !window.__poolExpand__[id];
+  renderChannelPopup();
 }
 
 // ── 접힌 한 줄 요약 ──
