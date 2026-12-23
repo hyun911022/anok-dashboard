@@ -942,6 +942,8 @@ details.ax-in .ax-d-body{margin-top:8px}
 .ax-track{height:6px!important;border-radius:3px!important}
 .ax-fill,.ax-fill2{border-radius:3px!important}
 .ax-tick{height:12px!important}
+.ax-due{position:relative;height:18px;margin-top:10px}
+.ax-due span{position:absolute;white-space:nowrap;font-size:13px;line-height:18px;color:#EBEBF5}
 .sku-tbl{min-width:0!important}
 .sku-tbl th,.sku-tbl td{padding:8px 2px!important;white-space:nowrap}
 .sku-tbl th{font-size:11px!important}
@@ -3180,13 +3182,20 @@ function renderAchieve(mRecs){
 
   const _projPct=Math.round(projTotal/TARGET_TOTAL*100);
   const _nowPct=Math.min(100,Math.round((totC+totN+totO+totM+totK)/TARGET_TOTAL*100));
+  // 오늘까지 와 있어야 할 금액 = 월 목표 × 경과일 / 월 일수 (지난달은 월 목표 전액, 기준선 생략)
+  const _totNow=totC+totN+totO+totM+totK;
+  const _due=TARGET_TOTAL*_elapsedCh/daysInMonth;
+  const _duePct=_elapsedCh/daysInMonth*100;
+  const _gap=Math.round(_totNow)-Math.round(_due);
+  const _gapColor=_gap>=0?'#30D158':(_totNow/_due>=0.7?'#FFFFFF':'#FF9230');
   const projHtml=`<div class="ax-say">이번 달 예상 매출은 목표의 ${_projPct}%입니다.</div>
   <div class="ax-vs">
     <div><span style="color:#0091FF"><i style="background:#0091FF"></i>예상</span><b style="color:#0091FF">₩${projTotal.toLocaleString()}</b></div>
     <div><span><i></i>목표</span><b>₩${TARGET_TOTAL.toLocaleString()}</b></div>
   </div>
-  <div class="ax-track"><div class="ax-fill2" style="width:${Math.min(100,_projPct)}%"></div><div class="ax-fill" style="width:${_nowPct}%"></div></div>
-  <div class="ax-goal-f"><span>현재 ₩${Math.round(totC+totN+totO+totM+totK).toLocaleString()} · 달성 ${_nowPct}%</span><span>${_elapsedCh}일 경과 기준 진도 ${TARGET_TOTAL>0?Math.round((totC+totN+totO+totM+totK)/(TARGET_TOTAL*_elapsedCh/daysInMonth)*100):0}%</span></div>`;
+  ${_isCurMonthCh?`<div class="ax-due"><span style="left:${_duePct}%;transform:translateX(-${_duePct}%)">오늘까지 ₩${Math.round(_due).toLocaleString()}</span></div>`:''}
+  <div class="ax-track"><div class="ax-fill2" style="width:${Math.min(100,_projPct)}%"></div><div class="ax-fill" style="width:${_nowPct}%"></div>${_isCurMonthCh?`<div class="ax-tick" style="left:${_duePct}%"></div>`:''}</div>
+  <div class="ax-goal-f"><span>현재 ₩${Math.round(_totNow).toLocaleString()} · 달성 ${_nowPct}%</span><span style="color:${_gapColor}">₩${Math.abs(_gap).toLocaleString()} ${_gap>=0?'초과':'부족'}</span></div>`;
 
   // 경과일 기준 인디케이터 위치
   const [sy2,sm2] = selectedMonth.split('-').map(Number);
