@@ -2718,6 +2718,9 @@ function kakaoParts(id){
   const p = (typeof products!=='undefined' && products.find(x=>x.id===id)) || DEFAULT_PRODUCTS.find(x=>x.id===id);
   return (p && p.type==='set' && p.components) ? p.components : {[id]:1};
 }
+// 카카오 전용 묶음 상품(자사몰 등 다른 채널에 없는 세트) — 고정 SKU 목록에 없는 상품을 집계·목록에 함께 넣을 때 사용
+const BASE_SET_IDS = ['hairset','bodyset','washset'];
+function kakaoOnlySets(){ return products.filter(p=>p.type==='set' && !BASE_SET_IDS.includes(p.id) && p.channels && p.channels.kakao); }
 // 하루치 카카오 판매를 단품 수량으로 분해 → {shampoo:1, treatment:1, ...}
 function kakaoStockUnits(rec){
   const out = {}; const kk = (rec && rec.kakao) || {};
@@ -4024,6 +4027,11 @@ function renderInsight(){
       // 세트 매출: 채널별 정가 적용
       setRev += cafeQ*(CAFE_PRICES[k]||0) + naverQ*(NAVER_PRICES[k]||0) + musinsaQ*(MUSI_PRICES[k]||0) + kakaoQ*(KAKAO_PRICES[k]||0);
     });
+    kakaoOnlySets().forEach(p=>{
+      const q=(r.kakao||{})[p.id]||0; if(!q) return;
+      const ph=getPriceOnDate(p,'kakao',r.date);
+      setQty += q; setRev += q*(ph!==null ? ph : (p.channels.kakao.price||0));
+    });
     ['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS].forEach(k=>{
       singleQty += ((r.cafe||{})[k]||0)+((r.naver||{})[k]||0)+((r.coupang||{})[k]||0)+((r.musinsa||{})[k]||0)+((r.kakao||{})[k]||0);
     });
@@ -4131,6 +4139,7 @@ function renderSkuProfit(mRecs){
       parts:{ bodywash:1, bodylotion:1 } },
     { key:'washset',  name:'워시세트',   color:'#8E8E93',
       parts:{ shampoo:1, bodywash:1 } },
+    ...kakaoOnlySets().map(p=>({ key:p.id, name:p.name, color:'#8E8E93', parts:p.components||{} })),
   ];
 
   // 전체 SKU 목록 (단품 + 세트)
@@ -4276,7 +4285,7 @@ function renderSkuProfit(mRecs){
       s.musi  ? `<span style="font-size:11px;color:#E5E5EA;background:#E5E5EA18;padding:1px 5px;border-radius:3px">무신사 ${s.musi}개</span>` : '',
     ].filter(Boolean).join(' ');
 
-    const chTxt=[s.cafe?'자사몰 '+s.cafe:'',s.naver?'네이버 '+s.naver:'',s.coup?'쿠팡 '+s.coup:'',s.musi?'무신사 '+s.musi:''].filter(Boolean).join(' · ');
+    const chTxt=[s.cafe?'자사몰 '+s.cafe:'',s.naver?'네이버 '+s.naver:'',s.coup?'쿠팡 '+s.coup:'',s.musi?'무신사 '+s.musi:'',s.kakao?'카카오 '+s.kakao:''].filter(Boolean).join(' · ');
     return `<div class="ax-ach">
       <div class="ax-ach-h"><span>${s.name}</span><b style="color:${s.prf>=0?'#FFFFFF':'#FF4245'}">${fmtW(Math.round(s.prf))}</b></div>
       <div class="ax-track"><div class="ax-fill" style="width:${Math.max(0,barW)}%"></div></div>
@@ -8279,7 +8288,7 @@ function renderPriceManager(){
     {key:'musinsa', label:'무신사',  color:'#E5E5EA'},
     {key:'kakao',   label:'카카오',  color:'#FFD60A'},
   ];
-  const skuOrder = ['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS,'hairset','bodyset','washset'];
+  const skuOrder = ['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS,'hairset','bodyset','washset',...kakaoOnlySets().map(p=>p.id)];
   const skuName  = {shampoo:'샴푸',treatment:'트리트먼트',bodywash:'바디워시',bodylotion:'바디로션',wego120:'위고슬림핏',...NEW_SKU_NAMES,hairset:'헤어세트',bodyset:'바디세트',washset:'워시세트'};
 
   // 채널 탭
@@ -8295,8 +8304,8 @@ function renderPriceManager(){
     const p = products.find(x=>x.id===id);
     if(!p || !p.channels[pricingCh]) return;
     const c = p.channels[pricingCh];
-    if(!c.price) return;
     const history = c.priceHistory || [];
+    if(!c.price && !history.length) return;
     const today = getTodayKST();
     const activeEntry = history.find(h => today >= h.from && today <= h.to);
     const currentPrice = activeEntry ? activeEntry.price : c.price;
@@ -8304,7 +8313,7 @@ function renderPriceManager(){
     let rowsHtml = '';
     history.sort((a,b)=>b.from.localeCompare(a.from)).forEach((h, i) => {
       const isPast = h.to < today, isActive = today >= h.from && today <= h.to;
-      const _tmpCh = Object.assign({}, c, { price: h.price, gwp: h.gwpCost||0 });
+      const _tmpCh = Object.assign({}, c, { price: h.price, gwp: typeof h.gwpCost==='number' ? h.gwpCost : (c.gwp||0) });
       const _tmpP = Object.assign({}, p, { channels: Object.assign({}, p.channels, { [pricingCh]: _tmpCh }) });
       const _entryProfit = calcProfit(_tmpP, pricingCh) || 0;
       const _entryMargin = h.price > 0 ? Math.round(_entryProfit/h.price*100) : 0;
@@ -8312,7 +8321,7 @@ function renderPriceManager(){
         <span>${h.from} ~ ${h.to} · 수익 <em style="font-style:normal;color:${_entryProfit>=0?'#30D158':'#FF4245'}">₩${_entryProfit.toLocaleString()} (${_entryMargin}%)</em>${h.gwpName?` · ${h.gwpName} ₩${(h.gwpCost||0).toLocaleString()}`:''}</span></div>
         <button onclick="openAddPriceHistory('${id}','${pricingCh}',${i})">수정</button><button onclick="deletePriceHistory('${id}','${pricingCh}',${i})">삭제</button></div>`;
     });
-    bodyHtml += `<div class="nx-srow"><div class="top"><div class="tx"><div>${skuName[id]||id}</div><span>${isOnSale?`행사 중 · 기본가 ₩${c.price.toLocaleString()}`:(history.length?`행사 ${history.length}건 · 현재 기본가`:'행사 없음')}</span></div>
+    bodyHtml += `<div class="nx-srow"><div class="top"><div class="tx"><div>${skuName[id]||p.name}</div><span>${isOnSale?`행사 중 · 기본가 ₩${c.price.toLocaleString()}`:(history.length?`행사 ${history.length}건 · 현재 기본가`:'행사 없음')}</span></div>
       <div class="val" style="color:${isOnSale?'#30D158':'#fff'}">₩${currentPrice.toLocaleString()}</div>
       <button class="nx-plus" aria-label="행사 추가" onclick="openAddPriceHistory('${id}','${pricingCh}')">+</button></div>${rowsHtml}</div>`;
   });
@@ -8397,7 +8406,7 @@ function openAddPriceHistory(skuId, ch, editIdx){
 
   const p = products.find(x=>x.id===skuId);
   const defaultPrice = p?.channels?.[ch]?.price || 0;
-  const skuNames = {shampoo:'샴푸',treatment:'트리트먼트',bodywash:'바디워시',bodylotion:'바디로션',wego120:'위고슬림핏',...NEW_SKU_NAMES,hairset:'헤어세트',bodyset:'바디세트',washset:'워시세트'};
+  const skuNames = {shampoo:'샴푸',treatment:'트리트먼트',bodywash:'바디워시',bodylotion:'바디로션',wego120:'위고슬림핏',...NEW_SKU_NAMES,hairset:'헤어세트',bodyset:'바디세트',washset:'워시세트',[skuId]:p?.name||skuId};
   const chLabels = {cafe:'자사몰',naver:'네이버',coupang:'쿠팡',musinsa:'무신사',kakao:'카카오'};
 
   const modal = document.createElement('div');
@@ -9191,6 +9200,7 @@ function calcAnnualSeries(year){
     mRecs.forEach(r=>{
       const d = calcDay(r); eRev += d.cRev+d.nRev+d.oRev+(d.mRev||0)+(d.kRev||0); ePrf += d.profit;
       ['cafe','naver','coupang','musinsa','kakao'].forEach(ch=>{ const c=r[ch]||{}; K.forEach(k=>eUnits+=c[k]||0); SETS.forEach(k=>eUnits+=2*(c[k]||0)); });
+      kakaoOnlySets().forEach(p=>{ const q=(r.kakao||{})[p.id]||0; if(q) eUnits += q*Object.values(p.components||{}).reduce((a,b)=>a+b,0); });
     });
     const ecAd = calcMetaAd(mRecs) + calcNaverAd(mRecs) + calcAgencyFee(mRecs) + calcExpensesByMonth(month,'ecommerce');
     const eNet = ePrf - ecAd;
