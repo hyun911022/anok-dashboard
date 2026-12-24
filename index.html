@@ -1686,36 +1686,62 @@ body.nx-modal::before{display:none}
     }
   });
 
+  // ── 공통 읽기 ── 문서가 없으면 null, 끝내 못 읽으면 예외 (빈 데이터로 넘어가지 않는다)
+  //    SDK 연결이 2.5초 안에 답하지 않으면 REST로도 함께 요청해 먼저 온 답을 쓴다. 8초씩 최대 3회.
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+  async function readDoc(name){
+    let lastErr;
+    for(let attempt=0; attempt<3; attempt++){
+      if(attempt) await wait(1000);
+      let done = false;
+      const viaSdk = getDoc(doc(db, 'anok', name)).then(s => s.exists() ? s.data() : null);
+      const viaRest = wait(2500).then(async () => {
+        if(done) return null;
+        const r = await window.anokApi.get(name);
+        return r.updateTime ? r.data : null;
+      });
+      const timeout = wait(8000).then(() => { throw new Error(name + ' 읽기 시간 초과'); });
+      try { return await Promise.race([Promise.any([viaSdk, viaRest]), timeout]); }
+      catch(e){ lastErr = e; console.log('Firestore read retry:', name, e); }
+      finally { done = true; }
+    }
+    throw lastErr;
+  }
+
+  // ── 저장 잠금 ── 서버 값을 읽어 온 문서만 저장할 수 있다 (빈 화면 값이 기존 데이터를 덮는 사고 방지)
+  const loadedDocs = new Set();
+  const markLoaded = (name) => { loadedDocs.add(name); };
+  const saveFailed = (msg) => { setTimeout(() => window.showToast(msg, true), 50); };   // 호출부의 저장 완료 안내보다 나중에 띄운다
+  function canSave(name){
+    if(loadedDocs.has(name)) return true;
+    console.error('저장 차단: ' + name + ' 문서를 아직 불러오지 못함');
+    saveFailed('저장 안 됨. 데이터를 먼저 불러와야 합니다');
+    return false;
+  }
+
   async function loadFromFirestore() {
-    try {
-      const docRef = doc(db, 'anok', 'records');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        return docSnap.data().records || [];
-      }
-    } catch(e) { console.log('Firestore load error:', e); }
-    return null;
+    const d = await readDoc('records');
+    return (d && d.records) || [];
   }
 
   async function saveToFirestore(records) {
+    if(!canSave('records')) return;
     try {
       const docRef = doc(db, 'anok', 'records');
       // ── 덮어쓰기 방지: 서버 최신본을 읽어 '날짜 단위'로 병합 ──
       // 다른 기기가 그 사이 추가한 날짜를 지우지 않는다.
+      // 서버본을 읽지 못하면 병합할 수 없으므로 저장하지 않는다 (아래 catch).
       let merged = records;
-      try {
-        const snap = await getDoc(docRef);
-        const server = (snap.exists() && snap.data().records) ? snap.data().records : [];
-        if (server.length) {
-          const byDate = new Map();
-          server.forEach(r => { if(r && r.date) byDate.set(r.date, r); });
-          // 이 기기가 들고 있는 날짜로 덮어쓴다 (내가 방금 수정한 날짜 우선)
-          records.forEach(r => { if(r && r.date) byDate.set(r.date, r); });
-          // 이 기기에서 '삭제'한 날짜는 window.__deletedDates__ 에 기록해 반영
-          (window.__deletedDates__ || []).forEach(d => byDate.delete(d));
-          merged = Array.from(byDate.values()).sort((a,b)=>a.date.localeCompare(b.date));
-        }
-      } catch(mergeErr) { console.log('merge skip:', mergeErr); }
+      const server = await loadFromFirestore();
+      if (server.length) {
+        const byDate = new Map();
+        server.forEach(r => { if(r && r.date) byDate.set(r.date, r); });
+        // 이 기기가 들고 있는 날짜로 덮어쓴다 (내가 방금 수정한 날짜 우선)
+        records.forEach(r => { if(r && r.date) byDate.set(r.date, r); });
+        // 이 기기에서 '삭제'한 날짜는 window.__deletedDates__ 에 기록해 반영
+        (window.__deletedDates__ || []).forEach(d => byDate.delete(d));
+        merged = Array.from(byDate.values()).sort((a,b)=>a.date.localeCompare(b.date));
+      }
       markSelfWrite();
       await setDoc(docRef, { records: merged });
       window.__deletedDates__ = [];
@@ -1724,54 +1750,39 @@ body.nx-modal::before{display:none}
         window.records = merged;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch(e){}
       }
-    } catch(e) { console.log('Firestore save error:', e); }
-  }
-
-  async function loadStockFromFirestore() {
-    try {
-      const docRef = doc(db, 'anok', 'stock');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) {
-        return docSnap.data();
-      }
-    } catch(e) { console.log('Firestore stock load error:', e); }
-    return null;
+    } catch(e) { console.log('Firestore save error:', e); saveFailed('저장 실패. 연결 확인 후 다시 저장해 주세요'); }
   }
 
   async function saveStockToFirestore(stockInitByMonth, manualOuts, stockIns, stockBatches) {
+    if(!canSave('stock')) return;
     try {
       const docRef = doc(db, 'anok', 'stock');
       // 배치는 id로 병합 — 다른 기기가 추가한 배치를 잃지 않는다
       let mBatches = stockBatches || [];
-      try {
-        const snap = await getDoc(docRef);
-        const srv = snap.exists() ? snap.data() : null;
-        if (srv && Array.isArray(srv.stockBatches) && srv.stockBatches.length) {
-          const byId = new Map();
-          srv.stockBatches.forEach(b => { if(b && b.id) byId.set(b.id, b); });
-          const localIds = new Set((stockBatches||[]).map(b=>b.id));
-          // 이 기기에서 의도적으로 지운 배치는 제외
-          (window.__deletedBatchIds__ || []).forEach(id => byId.delete(id));
-          (stockBatches||[]).forEach(b => { if(b && b.id) byId.set(b.id, b); });
-          // 서버에만 있고 로컬에 없는 배치 = 다른 기기가 추가 → 유지
-          mBatches = Array.from(byId.values());
-          if (mBatches.length !== (stockBatches||[]).length) {
-            window.stockBatches = mBatches;
-          }
+      const srv = await readDoc('stock');
+      if (srv && Array.isArray(srv.stockBatches) && srv.stockBatches.length) {
+        const byId = new Map();
+        srv.stockBatches.forEach(b => { if(b && b.id) byId.set(b.id, b); });
+        const localIds = new Set((stockBatches||[]).map(b=>b.id));
+        // 이 기기에서 의도적으로 지운 배치는 제외
+        (window.__deletedBatchIds__ || []).forEach(id => byId.delete(id));
+        (stockBatches||[]).forEach(b => { if(b && b.id) byId.set(b.id, b); });
+        // 서버에만 있고 로컬에 없는 배치 = 다른 기기가 추가 → 유지
+        mBatches = Array.from(byId.values());
+        if (mBatches.length !== (stockBatches||[]).length) {
+          window.stockBatches = mBatches;
         }
-      } catch(mergeErr) { console.log('stock merge skip:', mergeErr); }
+      }
       markSelfWrite();
       await setDoc(docRef, { stockInitByMonth, manualOuts, stockBatches: mBatches });
       window.__deletedBatchIds__ = [];
-    } catch(e) { console.log('Firestore stock save error:', e); }
+    } catch(e) { console.log('Firestore stock save error:', e); saveFailed('저장 실패. 연결 확인 후 다시 저장해 주세요'); }
   }
 
   async function loadChannelSharesFromFirestore() {
     try {
-      const docRef = doc(db, 'anok', 'channelShares');
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists()) return docSnap.data();
-    } catch(e) {}
+      return await readDoc('channelShares');
+    } catch(e) { console.log('channelShares load error:', e); }
     return null;
   }
 
@@ -1808,7 +1819,9 @@ body.nx-modal::before{display:none}
     markSelfWrite: markSelfWrite,
     load: loadFromFirestore,
     save: saveToFirestore,
-    loadStock: loadStockFromFirestore,
+    read: readDoc,
+    markLoaded: markLoaded,
+    canSave: canSave,
     saveStock: saveStockToFirestore,
     loadChannelShares: loadChannelSharesFromFirestore,
     saveChannelShares: saveChannelSharesToFirestore,
@@ -1824,6 +1837,14 @@ body.nx-modal::before{display:none}
     <div style="font-size:22px;font-weight:700;color:#EBEBF5;margin-bottom:28px">실적 대시보드</div>
     <button onclick="window.anokSignIn && window.anokSignIn()" style="width:100%;padding:13px 16px;border-radius:14px;border:1px solid #38383A;background:#FFFFFF;color:#1C1C1E;font-size:15px;font-weight:600;cursor:pointer">Google 계정으로 로그인</button>
     <div id="authMsg" style="min-height:18px;margin-top:14px;font-size:12px;color:#FF4245"></div>
+  </div>
+</div>
+
+<!-- 데이터를 모두 불러오기 전에는 요약의 0·'-' 초기값을 보여주지 않는다 -->
+<div id="loadGate" style="position:fixed;inset:0;z-index:99998;background:#000000;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:340px;text-align:center">
+    <div id="loadMsg" role="status" style="font-size:15px;color:#8E8E93">불러오는 중</div>
+    <button id="loadRetry" onclick="location.reload()" style="display:none;width:100%;margin-top:20px;padding:13px 16px;border-radius:14px;border:1px solid #38383A;background:#FFFFFF;color:#1C1C1E;font-size:15px;font-weight:600;cursor:pointer">다시 불러오기</button>
   </div>
 </div>
 
@@ -2745,49 +2766,32 @@ let records = [];
 let trendChart, donutChart;
 
 async function loadData(){
-  if(window._firestore) {
-    // 채널 비중 로드
-    const shares = await window._firestore.loadChannelShares();
-    if(shares){
-      const [sy,sm] = selectedMonth ? selectedMonth.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth()+1];
-      const prevYear = sm===1 ? sy-1 : sy;
-      const prevMonth = sm===1 ? 12 : sm-1;
-      const prevKey = `${prevYear}-${String(prevMonth).padStart(2,'0')}`;
-      if(shares[prevKey]) channelSharesOverride = shares[prevKey];
-    }
-    const fsData = await window._firestore.load();
-    if(fsData && fsData.length > 0) {
-      records = fsData;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      refreshTargets();
-      initCharts();
-      render();
-      return;
-    }
+  const [shares, fsData] = await Promise.all([ window._firestore.loadChannelShares(), window._firestore.load() ]);
+  if(shares){
+    const [sy,sm] = selectedMonth ? selectedMonth.split('-').map(Number) : [new Date().getFullYear(), new Date().getMonth()+1];
+    const prevYear = sm===1 ? sy-1 : sy;
+    const prevMonth = sm===1 ? 12 : sm-1;
+    const prevKey = `${prevYear}-${String(prevMonth).padStart(2,'0')}`;
+    if(shares[prevKey]) channelSharesOverride = shares[prevKey];
   }
+  records = fsData;
+  window._firestore.markLoaded('records');
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); }catch(e){}
+}
+
+// Chart.js가 첫 로드에서 빠졌으면 한 번 더 받는다. 끝내 없어도 숫자는 표시한다.
+async function ensureCharts(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw) records = JSON.parse(raw);
-  } catch(e){ records=[]; }
-  if(records.length === 0){
-    records = [
-      {
-        date: '2026-04-01',
-        cafe:    { shampoo:3, treatment:0, hairset:0, bodywash:2, bodylotion:0, bodyset:2, washset:0 },
-        naver:   { shampoo:1, treatment:0, hairset:2, bodywash:0, bodylotion:1, bodyset:0, washset:0 },
-        coupang: { shampoo:0, treatment:0, bodywash:1, bodylotion:0, fulfil:4099, coupon:3370, adcost:0 }
-      },
-      {
-        date: '2026-04-02',
-        cafe:    { shampoo:0, treatment:0, hairset:1, bodywash:0, bodylotion:0, bodyset:0, washset:0 },
-        naver:   { shampoo:0, treatment:0, hairset:0, bodywash:1, bodylotion:0, bodyset:0, washset:0 },
-        coupang: { shampoo:0, treatment:0, bodywash:0, bodylotion:0, fulfil:0, coupon:0, adcost:0 }
-      }
-    ];
-  }
-  refreshTargets();
-  initCharts();
-  render();
+    if(typeof Chart==='undefined'){
+      await new Promise((res, rej)=>{
+        const el = document.createElement('script');
+        el.src = document.querySelector('script[src*="Chart.js"]').src;
+        el.onload = res; el.onerror = rej; setTimeout(rej, 8000);
+        document.head.appendChild(el);
+      });
+    }
+    initCharts();
+  }catch(e){ console.log('chart init error:', e); }
 }
 
 function saveData(){
@@ -4341,37 +4345,29 @@ let manualOuts = [];
 
 // ── Firebase 로드/저장 ──────────────────────────────
 async function loadStockData(){
-  if(window._firestore){
-    try{
-      const data = await window._firestore.loadStock();
-      if(data){
-        if(data.stockInitByMonth) stockInitByMonth = data.stockInitByMonth;
-        else if(data.stockInit){
-          const now = new Date();
-          const cur = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-          stockInitByMonth = { [cur]: data.stockInit };
-        }
-        if(data.stockBatches) stockBatches = data.stockBatches;
-        // 구버전 stockIns 마이그레이션
-        else if(data.stockIns && data.stockIns.length>0){
-          stockBatches = data.stockIns.map((r,i)=>({
-            id: 'migrated_'+i,
-            date: r.date,
-            reason: r.reason||'기존 입고',
-            items: STOCK_SKUS.filter(k=>r[k]>0).map(k=>({
-              sku: k, qty: r[k], expiry: '', remaining: r[k]
-            }))
-          }));
-        }
-        if(data.manualOuts) manualOuts = data.manualOuts;
-        return;
-      }
-    }catch(e){ console.log('stock load error:', e); }
+  const data = await window._firestore.read('stock');
+  if(data){
+    if(data.stockInitByMonth) stockInitByMonth = data.stockInitByMonth;
+    else if(data.stockInit){
+      const now = new Date();
+      const cur = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+      stockInitByMonth = { [cur]: data.stockInit };
+    }
+    if(data.stockBatches) stockBatches = data.stockBatches;
+    // 구버전 stockIns 마이그레이션
+    else if(data.stockIns && data.stockIns.length>0){
+      stockBatches = data.stockIns.map((r,i)=>({
+        id: 'migrated_'+i,
+        date: r.date,
+        reason: r.reason||'기존 입고',
+        items: STOCK_SKUS.filter(k=>r[k]>0).map(k=>({
+          sku: k, qty: r[k], expiry: '', remaining: r[k]
+        }))
+      }));
+    }
+    if(data.manualOuts) manualOuts = data.manualOuts;
   }
-  try{
-    const raw = localStorage.getItem(STOCK_KEY);
-    if(raw){ const d=JSON.parse(raw); stockInitByMonth=d.stockInitByMonth||stockInitByMonth; stockBatches=d.stockBatches||[]; manualOuts=d.manualOuts||[]; }
-  }catch(e){}
+  window._firestore.markLoaded('stock');
 }
 
 function saveStockData(){
@@ -5483,18 +5479,13 @@ let expenses = []; // [{id, date, category:'b2b'|'ecommerce', amount, note}]
 let _expEditIdx = null;
 
 async function loadExpenses(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'expenses'));
-    if(snap.exists() && snap.data()?.items) expenses = snap.data().items;
-  } catch(e){ console.log('expenses load error:', e); }
+  const d = await window._firestore.read('expenses');
+  if(d && d.items) expenses = d.items;
+  window._firestore.markLoaded('expenses');
 }
 
 async function saveExpenses(){
-  if(!window._firestore) return;
+  if(!window._firestore || !window._firestore.canSave('expenses')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -5618,18 +5609,13 @@ function renderExpenses(){
 }
 
 async function loadGroupBuys(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'groupBuys'));
-    if(snap.exists() && snap.data()?.items) groupBuys = snap.data().items;
-  } catch(e){ console.log('groupBuys load error:', e); }
+  const d = await window._firestore.read('groupBuys');
+  if(d && d.items) groupBuys = d.items;
+  window._firestore.markLoaded('groupBuys');
 }
 
 async function saveGroupBuys(){
-  if(!window._firestore) return;
+  if(!window._firestore || !window._firestore.canSave('groupBuys')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -5728,18 +5714,14 @@ async function deleteGroupBuy(idx){
 }
 
 async function loadB2BClients(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'b2bClients'));
-    if(snap.exists() && snap.data()?.clients) b2bClients = snap.data().clients;
-    updateClientDropdown();
-  } catch(e){ console.log('b2bClients load error:', e); }
+  const d = await window._firestore.read('b2bClients');
+  if(d && d.clients) b2bClients = d.clients;
+  window._firestore.markLoaded('b2bClients');
+  updateClientDropdown();
 }
 
 async function saveB2BClients(){
+  if(!window._firestore || !window._firestore.canSave('b2bClients')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -6259,6 +6241,7 @@ function syncProfitConstants(){
 
 // ── Firebase 저장/로드 ──
 async function saveProducts(){
+  if(!window._firestore || !window._firestore.canSave('products')) return false;
   try{
     localStorage.setItem('anok_products_v1', JSON.stringify(products));
     // Firebase
@@ -6272,21 +6255,10 @@ async function saveProducts(){
 }
 
 async function loadProducts(){
-  try{
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db,'anok','products'));
-    if(snap.exists() && snap.data().products){
-      products = snap.data().products;
-      syncProfitConstants();
-      return;
-    }
-  }catch(e){}
-  try{
-    const raw = localStorage.getItem('anok_products_v1');
-    if(raw){ products = JSON.parse(raw); syncProfitConstants(); }
-  }catch(e){}
+  const d = await window._firestore.read('products');
+  if(d && d.products) products = d.products;
+  window._firestore.markLoaded('products');
+  syncProfitConstants();
 }
 
 // ── 렌더링 ──
@@ -7063,18 +7035,13 @@ let popups = [];
 let fcInbounds = [];   // 대화창고 → 쿠팡 FC 입고 이력
 
 async function loadFCInbounds(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'fcInbounds'));
-    if(snap.exists() && snap.data()?.items) fcInbounds = snap.data().items;
-  } catch(e){ console.log('fcInbounds load error:', e); }
+  const d = await window._firestore.read('fcInbounds');
+  if(d && d.items) fcInbounds = d.items;
+  window._firestore.markLoaded('fcInbounds');
 }
 
 async function saveFCInbounds(){
-  if(!window._firestore) return;
+  if(!window._firestore || !window._firestore.canSave('fcInbounds')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -7084,18 +7051,13 @@ async function saveFCInbounds(){
 }
 
 async function loadPopups(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'popups'));
-    if(snap.exists() && snap.data()?.items) popups = snap.data().items;
-  } catch(e){ console.log('popups load error:', e); }
+  const d = await window._firestore.read('popups');
+  if(d && d.items) popups = d.items;
+  window._firestore.markLoaded('popups');
 }
 
 async function savePopups(){
-  if(!window._firestore) return;
+  if(!window._firestore || !window._firestore.canSave('popups')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -7882,18 +7844,13 @@ function drillProfit(list){
 let payables = [];
 
 async function loadPayables(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'payables'));
-    if(snap.exists() && snap.data()?.items) payables = snap.data().items;
-  } catch(e){ console.log('payables load error:', e); }
+  const d = await window._firestore.read('payables');
+  if(d && d.items) payables = d.items;
+  window._firestore.markLoaded('payables');
 }
 
 async function savePayables(){
-  if(!window._firestore) return;
+  if(!window._firestore || !window._firestore.canSave('payables')) return;
   try {
     const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
     const { getFirestore, doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
@@ -9198,14 +9155,8 @@ function toggleCmThread(id, forceOpen){
 }
 let _annualResizeT=null; window.addEventListener('resize', ()=>{ if((window.__activeTab||'')!=='annual') return; clearTimeout(_annualResizeT); _annualResizeT=setTimeout(()=>{ try{ renderAnnual(); }catch(e){} }, 250); });   // Firestore anok/annual — 해석 문장(Claude가 anokApi.setInsight로 갱신), 숫자는 항상 자동 계산
 async function loadAnnual(){
-  if(!window._firestore) return;
-  try {
-    const { getApps } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
-    const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
-    const db = getFirestore(getApps()[0]);
-    const snap = await getDoc(doc(db, 'anok', 'annual'));
-    if(snap.exists()) annualDoc = Object.assign({insights:{}, notes:{}, comments:[], archive:{}}, snap.data());
-  } catch(e){ console.log('annual load error:', e); }
+  const d = await window._firestore.read('annual');
+  if(d) annualDoc = Object.assign({insights:{}, notes:{}, comments:[], archive:{}}, d);
 }
 let _annualCharts = {};
 
@@ -9827,10 +9778,20 @@ setTimeout(async function(){
   await window.__authReady;   // 허용 계정 로그인 전에는 데이터를 읽지 않음
   // 데이터 로드 전에 먼저 탭을 복원 → 화면 깜빡임 최소화
   try{ restoreTab(); }catch(e){ console.log('restoreTab error:', e); }
-  await Promise.all([
+  const loads = await Promise.allSettled([
     loadData(), loadStockData(), loadOrderData(), loadProducts(),
     loadB2BClients(), loadGroupBuys(), loadExpenses(), loadPopups(), loadFCInbounds(), loadPayables(), loadAnnual()
-  ].map(p => Promise.resolve(p).catch(e=>console.log('load error:', e))));
+  ]);
+  const failed = loads.filter(r=>r.status==='rejected');
+  if(failed.length){            // 일부라도 못 읽었으면 0이 섞인 화면을 보여주지 않고 저장도 막는다
+    failed.forEach(r=>console.error('load error:', r.reason));
+    document.getElementById('loadMsg').textContent = '데이터를 불러오지 못했습니다';
+    document.getElementById('loadRetry').style.display = '';
+    return;
+  }
+  await ensureCharts();
+  try{ render(); }catch(e){ console.error('render error:', e); }   // 모든 문서를 읽은 뒤 한 번에 그린다
+  document.getElementById('loadGate').style.display = 'none';
   // 로드 완료 후 현재 탭 재렌더 (데이터 반영)
   const cur = window.__activeTab || 'dashboard';
   if(cur !== 'dashboard'){
