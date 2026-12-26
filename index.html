@@ -6172,9 +6172,10 @@ const DEFAULT_PRODUCTS = [
 let products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
 let selectedSkuId = null;
 
-// 채널 수수료(원, VAT 별도). 카카오 요율은 VAT 별도 매출 기준, 나머지 채널은 VAT 포함 판매가 기준
+// 채널 수수료(원, VAT 별도). 카카오·무신사 요율은 VAT 별도 매출 기준, 나머지 채널은 VAT 포함 판매가 기준
+const FEE_EX_VAT = ['kakao','musinsa'];
 function channelFee(chKey, price, rate){
-  const base = chKey === 'kakao' ? price/1.1 : price;
+  const base = FEE_EX_VAT.includes(chKey) ? price/1.1 : price;
   return base * (rate||0);
 }
 
