@@ -2765,6 +2765,33 @@ function kakaoStockUnits(rec){
   return out;
 }
 
+// ── 카카오 주문별 실판매가 (2026-12-27) ──
+// records[날짜].kakaoOrders = {주문번호: {sku, qty, amt, coupon, couponCost, couponNo, at, type}}
+//   amt 실판매 금액(정산기준금액), coupon 퍼드 부담 쿠폰, couponCost 그중 amt에서 아직 빠지지 않아 비용으로 뺄 금액 (모두 VAT 포함), type 'live'|'normal'
+// records[날짜].kakao 수량에는 주문번호가 있는 판매도 포함된다. 주문번호가 없는 나머지 수량만 등록 판매가로 계산
+function kakaoListPrice(p, date){ const ph = getPriceOnDate(p,'kakao',date); return ph !== null ? ph : (p.channels.kakao.price||0); }
+// 판매가 price일 때 개당 이익 (행사 GWP·비용 변경 이력 반영)
+function kakaoUnitProfit(p, date, price){
+  const c = Object.assign({}, p.channels.kakao, {price});
+  const h = (c.priceHistory||[]).find(x => date >= x.from && date <= x.to);
+  if(h && typeof h.gwpCost === 'number') c.gwp = h.gwpCost;
+  return calcProfit(Object.assign({}, p, {channels:Object.assign({}, p.channels, {kakao:c})}), 'kakao') + costAdj(p,'kakao',date,price);
+}
+// 하루치 한 상품의 카카오 매출(VAT 포함)·이익
+function kakaoLine(rec, id){
+  const out = {qty:0, rev:0, prf:0}; const q = +((rec.kakao||{})[id])||0; if(!q) return out;
+  const p = products.find(x=>x.id===id); if(!p || !p.channels || !p.channels.kakao) return out;
+  let numbered = 0;
+  Object.values(rec.kakaoOrders||{}).forEach(o=>{
+    if(o.sku !== id) return;
+    numbered += o.qty; out.rev += o.amt;
+    out.prf += o.qty*kakaoUnitProfit(p, rec.date, o.amt/o.qty) - (o.couponCost||0)/1.1;
+  });
+  const rest = Math.max(0, q-numbered);
+  if(rest){ const list = kakaoListPrice(p, rec.date); out.rev += rest*list; out.prf += rest*kakaoUnitProfit(p, rec.date, list); }
+  out.qty = q; return out;
+}
+
 let records = [];
 let trendChart, donutChart;
 
@@ -2864,19 +2891,12 @@ function calcDay(rec){
     mRev+=(m[k]||0)*price; mPrf+=(m[k]||0)*profit;
   }
 
-  // 카카오 선물하기 — 상품관리 channels.kakao 기준 (priceHistory 우선)
-  for(const k in kk){
-    const q = kk[k]||0; if(!q) continue;
-    const p = products.find(x=>x.id===k); if(!p || !p.channels || !p.channels.kakao) continue;
-    const ph = getPriceOnDate(p,'kakao',date);
-    const price  = ph !== null ? ph : (p.channels.kakao.price||0);
-    const profit = ph !== null ? (getProfitOnDate(p,'kakao',date) ?? calcProfit(p,'kakao')) : calcProfit(p,'kakao');
-    kRev += q*price; kPrf += q*(profit||0);
-  }
+  // 카카오 선물하기 — 주문번호가 있으면 실판매가, 없으면 등록 판매가 (비용 변경 이력까지 kakaoLine에서 반영)
+  for(const k in kk){ const l = kakaoLine(rec, k); kRev += l.rev; kPrf += l.prf; }
 
   // 비용 변경 이력(costFrom) 반영 — 해당 날짜 이후 판매분만
   const _adj = ch => { let a=0; const r=rec[ch]||{}; for(const k in r){ const q=+r[k]||0; if(!q) continue; const p=products.find(x=>x.id===k); if(!p || !p.channels || !p.channels[ch] || !p.channels[ch].costFrom) continue; const ph=getPriceOnDate(p,ch,date); a += q*costAdj(p,ch,date,ph); } return a; };
-  cPrf+=_adj('cafe'); nPrf+=_adj('naver'); oPrf+=_adj('coupang'); mPrf+=_adj('musinsa'); kPrf+=_adj('kakao');
+  cPrf+=_adj('cafe'); nPrf+=_adj('naver'); oPrf+=_adj('coupang'); mPrf+=_adj('musinsa');
 
   return {cRev,cPrf,nRev,nPrf,oRev,oPrf,mRev,mPrf,kRev,kPrf,total:cRev+nRev+oRev+mRev+kRev,profit:cPrf+nPrf+oPrf+mPrf+kPrf};
 }
@@ -3711,7 +3731,8 @@ async function saveDay(){
     }catch(e){ console.log('sync error:', e); }
   }
   const idx=records.findIndex(r=>r.date===date);
-  if(idx>=0 && records[idx].kakao) entry.kakao = records[idx].kakao;   // 카카오는 입력 폼에 없음 → 기존 값 보존 (anokApi.addKakaoDay로만 기록)
+  if(idx>=0 && records[idx].kakao) entry.kakao = records[idx].kakao;   // 카카오는 입력 폼에 없음 → 기존 값 보존 (anokApi로만 기록)
+  if(idx>=0 && records[idx].kakaoOrders) entry.kakaoOrders = records[idx].kakaoOrders;
   if(idx>=0) records[idx]=entry; else records.push(entry);
   saveData();
   _restoreBtn();
@@ -4060,12 +4081,11 @@ function renderInsight(){
       const kakaoQ=(r.kakao||{})[k]||0;
       setQty += cafeQ + naverQ + musinsaQ + kakaoQ;
       // 세트 매출: 채널별 정가 적용
-      setRev += cafeQ*(CAFE_PRICES[k]||0) + naverQ*(NAVER_PRICES[k]||0) + musinsaQ*(MUSI_PRICES[k]||0) + kakaoQ*(KAKAO_PRICES[k]||0);
+      setRev += cafeQ*(CAFE_PRICES[k]||0) + naverQ*(NAVER_PRICES[k]||0) + musinsaQ*(MUSI_PRICES[k]||0) + kakaoLine(r,k).rev;
     });
     kakaoOnlySets().forEach(p=>{
       const q=(r.kakao||{})[p.id]||0; if(!q) return;
-      const ph=getPriceOnDate(p,'kakao',r.date);
-      setQty += q; setRev += q*(ph!==null ? ph : (p.channels.kakao.price||0));
+      setQty += q; setRev += kakaoLine(r,p.id).rev;
     });
     ['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS].forEach(k=>{
       singleQty += ((r.cafe||{})[k]||0)+((r.naver||{})[k]||0)+((r.coupang||{})[k]||0)+((r.musinsa||{})[k]||0)+((r.kakao||{})[k]||0);
@@ -4284,10 +4304,8 @@ function renderSkuProfit(mRecs){
     // 카카오 선물하기 (단품·세트 공통 — channels.kakao 기준)
     Object.keys(r.kakao||{}).forEach(id=>{
       const q=(r.kakao||{})[id]||0; if(!q || !stats[id]) return;
-      const p=products.find(x=>x.id===id); if(!p || !p.channels || !p.channels.kakao) return;
-      const ph=getPriceOnDate(p,'kakao',dt); const price= ph!==null ? ph : (p.channels.kakao.price||0);
-      const prf= ph!==null ? (getProfitOnDate(p,'kakao',dt) ?? calcProfit(p,'kakao')) : calcProfit(p,'kakao');
-      stats[id].qty += q; stats[id].rev += q*price; stats[id].prf += q*((prf||0)+costAdj(p,'kakao',dt,ph)); stats[id].kakao=(stats[id].kakao||0)+q;
+      const l=kakaoLine(r,id);
+      stats[id].qty += q; stats[id].rev += l.rev; stats[id].prf += l.prf; stats[id].kakao=(stats[id].kakao||0)+q;
     });
   }); // mRecs.forEach 끝
 
@@ -8939,6 +8957,7 @@ const anokApi = (()=>{
     const res = await mutate('records','records', arr=>{
       arr = arr||[]; let r = arr.find(x=>x.date===date);
       if(!r){ r = {date, cafe:{}, naver:{}, coupang:{}, musinsa:{}}; arr.push(r); arr.sort((a,b)=>a.date.localeCompare(b.date)); }
+      if(opts.overwrite && Object.keys(r.kakaoOrders||{}).length) throw new Error(date+' 주문번호로 등록된 판매가 있어 덮어쓸 수 없음 — addKakaoOrders로 수정');
       r.kakao = opts.overwrite ? {} : (r.kakao||{});
       Object.keys(add).forEach(k=>{ r.kakao[k] = (r.kakao[k]||0) + add[k]; }); return arr;
     }, opts);
@@ -8947,6 +8966,91 @@ const anokApi = (()=>{
     const st = res.dry ? withTemp(()=>{records=res.next;}, stockNow) : stockNow();
     const after = {}; Object.keys(units).forEach(k=>after[k]=st[k]);
     return {ok:!res.dry, dry:!!res.dry, date, kakao:r.kakao, dayRev:Math.round(d.kRev), dayRevExVat:Math.round(d.kRev/1.1), dayProfit:Math.round(d.kPrf), stockOut:units, stockAfter:after};
+  }
+
+  // 하루 카카오 실적 (금액은 VAT 별도, 쿠폰은 퍼드 부담분). 주문번호 없는 판매는 normal에 포함
+  function kakaoDay(date, recs){
+    const r = (recs||records).find(x=>x.date===date) || {date}; const t = {live:{qty:0,rev:0,coupon:0}, normal:{qty:0,rev:0,coupon:0}}; let rev=0, prf=0, qty=0;
+    Object.keys(r.kakao||{}).forEach(k=>{ const l = kakaoLine(r,k); rev+=l.rev; prf+=l.prf; qty+=l.qty; });
+    const os = Object.values(r.kakaoOrders||{}); os.forEach(o=>{ const x=t[o.type]||t.normal; x.qty+=o.qty; x.rev+=o.amt; x.coupon+=o.coupon||0; });
+    t.normal.qty = qty - t.live.qty; t.normal.rev = rev - t.live.rev;
+    Object.values(t).forEach(x=>{ x.rev=Math.round(x.rev/1.1); x.coupon=Math.round(x.coupon/1.1); });
+    return {date, kakao:r.kakao||{}, orders:os.length, unnumbered:qty-os.reduce((s,o)=>s+o.qty,0), rev:Math.round(rev/1.1), profit:Math.round(prf), coupon:t.live.coupon+t.normal.coupon, live:t.live, normal:t.normal};
+  }
+  // 라이브 방송 시간 (KST). 이 시간에 결제되고 퍼드 쿠폰이 붙은 주문은 'live'. 주문에 live:true/false를 주면 그 값 우선
+  const KAKAO_LIVES = [['2026-12-27 20:30:00','2026-12-27 21:30:00']];
+  // addKakaoOrders([{no:'주문번호', sku:'hairset', qty:1, paidAt:'2026-12-27 20:41:10', status:'배송 준비 중', base:37900, coupon:1700, couponNo:'19313', price:66000, discount:26400}], {dry:true})
+  //  · 금액은 판매자센터 값 그대로(VAT 포함): base 정산기준금액, coupon 판매자쿠폰할인금액(퍼드 부담), price 상품금액, discount 판매자할인금액. 카카오 부담 쿠폰은 coupon 0
+  //  · 주문번호 기준이라 같은 목록을 다시 넣어도 한 번만 잡힌다. 배송 준비 중 이후만 등록, 취소 완료는 등록분에서 제거, 그 외 상태는 waiting으로 돌려줌
+  //  · 판매일은 결제일. 그 날짜에 주문번호 없이 넣어 둔 같은 상품이 있으면 넣지 않고 held로 돌려줌 → {adopt:true}면 그 수량에 주문번호만 연결, 별개 주문이면 주문에 isNew:true
+  async function addKakaoOrders(orders, opts={}){
+    if(!Array.isArray(orders)) throw new Error('orders는 배열');
+    const prods = (await getDoc('products')).data.products||[];
+    const won = (v,l) => { const n = Number(String(v===undefined||v===null||v==='-'?0:v).replace(/[,원\s]/g,'')||0); if(!Number.isFinite(n) || n<0) throw new Error(l+' 금액 오류: '+v); return n; };
+    const seen = new Set();
+    const list = orders.map(o=>{
+      const no = String(o.no||'').trim(); if(!/^\d{5,}$/.test(no)) throw new Error('주문번호 오류: '+o.no);
+      if(seen.has(no)) throw new Error('같은 주문번호가 목록에 두 번 있음: '+no); seen.add(no);
+      const st = String(o.status||'').replace(/^\d+\s*/,'').replace(/\s+/g,'');
+      if(!st) throw new Error(no+' status 필요');
+      const at = String(o.paidAt||'').trim();
+      return {no, st, at, date:at.slice(0,10), sku:o.sku, qty:parseInt(o.qty===undefined?1:o.qty,10), base:won(o.base,no+' base'), coupon:won(o.coupon,no+' coupon'), couponNo:/\d/.test(o.couponNo||'')?String(o.couponNo).trim():'', price:won(o.price,no+' price'), discount:won(o.discount,no+' discount'), live:o.live, isNew:!!o.isNew};
+    });
+    const SOLD = /^(배송준비중|배송중|배송지연|배송완료|구매결정|구매확정|구매결정완료|구매확정완료)$/, CANCELLED = /^(결제)?취소완료$|^결제취소$/;
+    let out, days, delta;
+    const apply = arr => {
+      arr = arr||[]; out = {added:[], updated:[], cancelled:[], same:0, waiting:[], held:[], warnings:[]}; days = new Set(); delta = {};
+      const move = (r, sku, n) => { r.kakao = r.kakao||{}; r.kakao[sku] = (r.kakao[sku]||0)+n; if(!r.kakao[sku]) delete r.kakao[sku]; delta[sku] = (delta[sku]||0)+n; };
+      list.forEach(o=>{
+        const old = arr.find(r=>r.kakaoOrders && r.kakaoOrders[o.no]);
+        if(CANCELLED.test(o.st)){
+          if(!old) return;
+          const x = old.kakaoOrders[o.no]; move(old, x.sku, -x.qty); delete old.kakaoOrders[o.no]; days.add(old.date); out.cancelled.push(o.no); return;
+        }
+        if(!SOLD.test(o.st)){ out.waiting.push({no:o.no, status:o.st, registered:!!old}); return; }
+        const hold = reason => out.held.push({no:o.no, reason});
+        const p = prods.find(x=>x.id===o.sku);
+        if(!p || !(p.channels||{}).kakao) return hold('카카오 판매 설정 없는 상품: '+o.sku);
+        if(!(o.qty>0)) return hold('수량 오류'); if(!(o.base>0)) return hold('정산기준금액 없음');
+        if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(o.at)) return hold('결제일시 형식 오류 (YYYY-MM-DD HH:mm:ss)');
+        // 정산기준금액에 퍼드 쿠폰이 이미 빠져 있으면 비용으로 또 빼지 않는다
+        let couponCost = 0;
+        if(o.coupon){
+          const listAmt = kakaoListPrice(p, o.date)*o.qty;
+          if(o.price && o.price-o.discount-o.coupon===o.base) couponCost = 0;
+          else if(o.base===listAmt) couponCost = o.coupon;
+          else if(o.base!==listAmt-o.coupon) out.warnings.push(o.no+' 쿠폰 차감 여부를 금액으로 확인하지 못해 이미 차감된 것으로 계산');
+        }
+        const inLive = KAKAO_LIVES.some(([f,t])=>o.at>=f && o.at<=t);
+        const rec = {sku:o.sku, qty:o.qty, amt:o.base, coupon:o.coupon, couponCost, couponNo:o.couponNo, at:o.at, type:(typeof o.live==='boolean' ? o.live : (o.coupon>0 && inLive)) ? 'live' : 'normal'};
+        if(old){
+          const x = old.kakaoOrders[o.no];
+          if(Object.keys(rec).every(k=>x[k]===rec[k])){ out.same++; return; }
+          move(old, x.sku, -x.qty); delete old.kakaoOrders[o.no]; days.add(old.date);
+        }
+        let r = arr.find(x=>x.date===o.date);
+        if(!r){ r = {date:o.date, cafe:{}, naver:{}, coupang:{}, musinsa:{}}; arr.push(r); arr.sort((a,b)=>a.date.localeCompare(b.date)); }
+        let link = false;
+        if(!old && !o.isNew){
+          const loose = ((r.kakao||{})[o.sku]||0) - Object.values(r.kakaoOrders||{}).reduce((s,x)=>s+(x.sku===o.sku?x.qty:0),0);
+          if(loose>0){
+            if(!opts.adopt) return hold(o.date+' 주문번호 없이 등록된 '+o.sku+' '+loose+'개가 있음 — 같은 판매면 {adopt:true}, 별개면 isNew:true');
+            if(loose<o.qty) return hold('주문번호 없는 수량('+loose+')보다 주문 수량이 많음');
+            link = true;
+          }
+        }
+        if(!link) move(r, o.sku, o.qty);
+        r.kakaoOrders = r.kakaoOrders||{}; r.kakaoOrders[o.no] = rec; days.add(o.date);
+        out[old?'updated':'added'].push(o.no);
+      });
+      return arr;
+    };
+    let res = await mutate('records','records', apply, {dry:true});
+    if(!opts.dry && days.size) res = await mutate('records','records', apply, opts);
+    const stockChange = {}; Object.keys(delta).forEach(id=>{ const parts = kakaoParts(id); Object.keys(parts).forEach(s=>{ const n = -delta[id]*parts[s]; if(n) stockChange[s] = (stockChange[s]||0)+n; }); });
+    const st = opts.dry ? withTemp(()=>{records=res.next;}, stockNow) : stockNow();
+    const stockAfter = {}; Object.keys(stockChange).forEach(k=>stockAfter[k]=st[k]);
+    return {ok:!opts.dry, dry:!!opts.dry, saved:!opts.dry && days.size>0, ...out, days:[...days].sort().map(d=>kakaoDay(d, res.next)), stockChange, stockAfter};
   }
 
   // ═════ 채널 비용 변경 (날짜 이후만) ═════
@@ -9138,7 +9242,8 @@ const anokApi = (()=>{
       'addBatch(batch) / mergeIntoBatch(batchId, add)   입고 배치 신규 / 기존 배치 합산',
       'addPayable(p) / addKolmarPO(po)                  매입채무 / 콜마 발주 원스톱(매입채무+이천 배치)',
       'addFCInbound(f) / addExpense(e) / setCoupangCosts(date, c)',
-      'setKakaoChannel(sku, {price,fee,delivery,packaging,materials,gwp}) / addKakaoDay(date, {sku:qty})  카카오 선물하기 상품 설정 / 일 판매',
+      'setKakaoChannel(sku, {price,fee,delivery,packaging,materials,gwp}) / addKakaoDay(date, {sku:qty})  카카오 선물하기 상품 설정 / 일 판매(주문번호 없음)',
+      'addKakaoOrders([{no,sku,qty,paidAt,status,base,coupon,couponNo,price,discount}], {adopt})  카카오 주문별 실판매가·퍼드 쿠폰 (주문번호 중복 방지, 다시 실행해도 한 번만) / kakaoDay(date)  하루 실적',
       'setChannelCost(skus, ch, from, {opp,delivery,…})  날짜 이후 판매분만 채널 비용 변경 (과거 월 불변)',
       'addLogisticsMonth({month, storage, inbound, oliveyoung, parcel, box, labor, parcelLabor, b2bParcel, other})  이천 월 물류비 (2026-12월분부터, 택배·임가공은 상품관리 반영분 뺀 차액만)',
       'markPaid(ids, date) / markPayablePaid(ids, date) 입금·지급 완료',
@@ -9151,7 +9256,7 @@ const anokApi = (()=>{
     ].join('\n');
   }
 
-  return {setKakaoChannel, addKakaoDay, setChannelCost, addLogisticsMonth, addPopupDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
+  return {setKakaoChannel, addKakaoDay, addKakaoOrders, kakaoDay, setChannelCost, addLogisticsMonth, addPopupDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
           markPaid, markPayablePaid, patchItem, removeItem, setInsights, addInsight, updateInsight, archiveInsight, restoreInsight, removeInsight, pending, setAnnualNote, addComment, comments, replyComment, removeComment, find, get:getDoc, undo, stock:stockNow, help, _enc:enc, _dec:dec, _mutate:mutate};
 })();
 window.anokApi = anokApi;
