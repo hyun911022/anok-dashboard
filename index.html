@@ -6172,6 +6172,12 @@ const DEFAULT_PRODUCTS = [
 let products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
 let selectedSkuId = null;
 
+// 채널 수수료(원, VAT 별도). 카카오 요율은 VAT 별도 매출 기준, 나머지 채널은 VAT 포함 판매가 기준
+function channelFee(chKey, price, rate){
+  const base = chKey === 'kakao' ? price/1.1 : price;
+  return base * (rate||0);
+}
+
 // ── 이익 계산 함수 ──
 function calcProfit(p, chKey){
   const ch = p.channels[chKey];
@@ -6179,10 +6185,10 @@ function calcProfit(p, chKey){
   const price = ch.price;
   const vat   = price / 11;
   if(chKey === 'coupang'){
-    const fee = price * (ch.fee||0);
+    const fee = channelFee(chKey, price, ch.fee);
     return Math.round(price - vat - p.cost - (ch.toLogistics||0) - (ch.opp||0) - fee - (ch.gwp||0));
   } else {
-    const fee  = price * (ch.fee||0);
+    const fee  = channelFee(chKey, price, ch.fee);
     return Math.round(price - vat - p.cost - fee - (ch.delivery||0) - (ch.packaging||0) - (ch.materials||0) - (ch.gwp||0));
   }
 }
@@ -6475,7 +6481,7 @@ function profitBreakdown(p, ch, profit, margin, marginColor){
   const c = p.channels[ch];
   const price = c.price;
   const vat = Math.round(price/11);
-  const fee = Math.round(price*(c.fee||0));
+  const fee = Math.round(channelFee(ch, price, c.fee));
 
   let rows = `
     <div style="background:#000000;border-radius:10px;padding:14px">
@@ -9508,7 +9514,7 @@ function simCalcRow(p, ch, price){
   const chData = effChannel(p, ch);
   if(!chData) return null;
   const vat = price / 11;
-  const fee = price * (chData.fee || 0);
+  const fee = channelFee(ch, price, chData.fee);
   let profit, breakdown;
   if(ch === 'coupang'){
     const toLog = chData.toLogistics || 0;
