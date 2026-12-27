@@ -958,6 +958,7 @@ details.ax-in .ax-d-body{margin-top:8px}
 .gl-sep{height:.5px;background:#38383A;margin:12px 0}
 .sku-tbl{min-width:0!important}
 .sku-tbl th,.sku-tbl td{padding:8px 2px!important;white-space:nowrap}
+@media(max-width:480px){#nxP-sku .sku-tbl td{font-size:12px!important}#nxP-sku .sku-tbl th,#nxP-sku .sku-tbl td{padding:8px 1px!important}}
 .sku-tbl th{font-size:11px!important}
 .ax-d-body .sku-tbl-wrap{margin:0 -8px}
 /* 버튼·입력 */
@@ -1967,7 +1968,7 @@ body.nx-modal::before{display:none}
 
     <div class="nx-card" id="nxDaily"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg>이커머스 일 매출</div>
       <div class="nx-big m" id="nxDayNum">-</div><div class="nx-cap" id="nxDayCap"></div>
-      <div class="nx-seg" id="nxSeg"><i></i><button class="on">전체</button><button>자사몰</button><button>네이버</button><button>쿠팡</button><button>무신사</button></div>
+      <div class="nx-seg" id="nxSeg"><i></i><button class="on">전체</button><button>자사몰</button><button>네이버</button><button>쿠팡</button><button>무신사</button><button>카카오</button></div>
       <div id="nxBars"></div>
     </div>
 
@@ -1995,9 +1996,10 @@ body.nx-modal::before{display:none}
             <th style="text-align:right;white-space:nowrap">네이버</th>
             <th style="text-align:right;white-space:nowrap">쿠팡</th>
             <th style="text-align:right;white-space:nowrap;color:#E5E5EA">무신사</th>
+            <th style="text-align:right;white-space:nowrap;color:#FFD60A">카카오</th>
             <th style="text-align:right;white-space:nowrap;color:#64D2FF">B2B</th>
             <th style="text-align:right;white-space:nowrap">합계</th>
-            <th style="text-align:right;white-space:nowrap;color:#0091FF">단품환산</th>
+            <th style="text-align:right;white-space:nowrap;color:#0091FF">단품<br>환산</th>
           </tr></thead>
           <tbody id="skuBody"></tbody>
         </table>
@@ -3285,17 +3287,18 @@ function calcUnitQty(mRecs,sku){
   const month = selectedMonth || getTodayKST().slice(0,7);
   const sb=(k)=>manualOuts.filter(r=>r.date.startsWith(month)).reduce((sum,r)=>sum+(r[k]||0),0);
   const smu=(k)=>mRecs.reduce((sum,r)=>sum+((r.musinsa||{})[k]||0),0);
-  if(sku==='shampoo')    return sc('shampoo')+sc('hairset')+sc('washset')+sn('shampoo')+sn('hairset')+sn('washset')+so('shampoo')+smu('shampoo')+smu('hairset')+sb('shampoo');
-  if(sku==='treatment')  return sc('treatment')+sc('hairset')+sn('treatment')+sn('hairset')+so('treatment')+smu('treatment')+smu('hairset')+sb('treatment');
-  if(sku==='bodywash')   return sc('bodywash')+sc('bodyset')+sc('washset')+sn('bodywash')+sn('bodyset')+sn('washset')+so('bodywash')+smu('bodywash')+smu('bodyset')+sb('bodywash');
-  if(sku==='bodylotion') return sc('bodylotion')+sc('bodyset')+sn('bodylotion')+sn('bodyset')+so('bodylotion')+smu('bodylotion')+smu('bodyset')+sb('bodylotion');
-  if(sku==='wego120')    return sc('wego120')+sn('wego120')+so('wego120')+smu('wego120')+sb('wego120');
-  if(NEW_SKUS.includes(sku)) return sc(sku)+sn(sku)+so(sku)+smu(sku)+sb(sku);
+  const kk=mRecs.reduce((sum,r)=>sum+(kakaoStockUnits(r)[sku]||0),0);   // 카카오 (세트는 구성품으로 분해)
+  if(sku==='shampoo')    return sc('shampoo')+sc('hairset')+sc('washset')+sn('shampoo')+sn('hairset')+sn('washset')+so('shampoo')+smu('shampoo')+smu('hairset')+sb('shampoo')+kk;
+  if(sku==='treatment')  return sc('treatment')+sc('hairset')+sn('treatment')+sn('hairset')+so('treatment')+smu('treatment')+smu('hairset')+sb('treatment')+kk;
+  if(sku==='bodywash')   return sc('bodywash')+sc('bodyset')+sc('washset')+sn('bodywash')+sn('bodyset')+sn('washset')+so('bodywash')+smu('bodywash')+smu('bodyset')+sb('bodywash')+kk;
+  if(sku==='bodylotion') return sc('bodylotion')+sc('bodyset')+sn('bodylotion')+sn('bodyset')+so('bodylotion')+smu('bodylotion')+smu('bodyset')+sb('bodylotion')+kk;
+  if(sku==='wego120')    return sc('wego120')+sn('wego120')+so('wego120')+smu('wego120')+sb('wego120')+kk;
+  if(NEW_SKUS.includes(sku)) return sc(sku)+sn(sku)+so(sku)+smu(sku)+sb(sku)+kk;
   return null;
 }
 
 function renderSkuTable(mRecs){
-  const skus=['shampoo','treatment','hairset','bodywash','bodylotion','bodyset','washset','wego120',...NEW_SKUS];
+  const skus=['shampoo','treatment','hairset','bodywash','bodylotion','bodyset','washset','wego120',...NEW_SKUS,...kakaoOnlySets().map(p=>p.id)];
   const oSkus=['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS];
   const unitSkus=['shampoo','treatment','bodywash','bodylotion','wego120',...NEW_SKUS];
   const month = selectedMonth;
@@ -3307,6 +3310,9 @@ function renderSkuTable(mRecs){
   musinsaSkus.forEach(k=>{
     musiQty[k] = mRecs.reduce((s,r)=>s+((r.musinsa||{})[k]||0),0);
   });
+  // 카카오 이번달 판매 집계 (전용 묶음 상품 포함)
+  const kakaoQty = {};
+  skus.forEach(k=>{ kakaoQty[k] = mRecs.reduce((s,r)=>s+(+((r.kakao||{})[k])||0),0); });
   // B2B 이번달 수기출고 (유상+무상 모두, SKU별 합계)
   const b2bQty = {};
   STOCK_SKUS.forEach(k=>{ b2bQty[k]=0; });
@@ -3321,7 +3327,8 @@ function renderSkuTable(mRecs){
     const o=oSkus.includes(k)?mRecs.reduce((s,r)=>s+((r.coupang||{})[k]||0),0):0;
     const b=unitSkus.includes(k)?(b2bQty[k]||0):0;
     const mu=musinsaSkus.includes(k)?(musiQty[k]||0):0;
-    const tot=c+n+o+mu+b;
+    const kk=kakaoQty[k];
+    const tot=c+n+o+mu+kk+b;
     if(tot===0 && (!unitSkus.includes(k) || NEW_SKUS.includes(k))) return;
     const maxTot=Math.max(...skus.map(sk=>{
       const tc=mRecs.reduce((s,r)=>s+(r.cafe[sk]||0),0);
@@ -3329,7 +3336,7 @@ function renderSkuTable(mRecs){
       const to=oSkus.includes(sk)?mRecs.reduce((s,r)=>s+((r.coupang||{})[sk]||0),0):0;
       const tmu=musinsaSkus.includes(sk)?(musiQty[sk]||0):0;
       const tb=unitSkus.includes(sk)?(b2bQty[sk]||0):0;
-      return tc+tn+to+tmu+tb;
+      return tc+tn+to+tmu+kakaoQty[sk]+tb;
     }),1);
     const pct=Math.round(tot/maxTot*100);
     const uq=unitSkus.includes(k)?calcUnitQty(mRecs,k):null;
@@ -3342,7 +3349,7 @@ function renderSkuTable(mRecs){
     const muCell=musinsaSkus.includes(k)
       ?`<td class="num" style="color:#E5E5EA">${mu||'-'}</td>`
       :`<td class="num" style="color:#EBEBF5">-</td>`;
-    html+=`<tr><td style="white-space:nowrap">${SKU_NAMES[k]}<div class="sku-bar-bg"><div class="sku-bar" style="width:${pct}%"></div></div></td><td class="num" style="color:#0A84FF">${c}</td><td class="num" style="color:#30D158">${n}</td><td class="num" style="color:#FF453A">${o||'-'}</td>${muCell}${bCell}<td class="num">${tot}</td>${unitCell}</tr>`;
+    html+=`<tr><td style="white-space:nowrap">${SKU_NAMES[k]||((products.find(p=>p.id===k)||{}).name||k).replace(/\+/g,'+<wbr>')}<div class="sku-bar-bg"><div class="sku-bar" style="width:${pct}%"></div></div></td><td class="num" style="color:#0A84FF">${c}</td><td class="num" style="color:#30D158">${n}</td><td class="num" style="color:#FF453A">${o||'-'}</td>${muCell}<td class="num" style="color:#FFD60A">${kk||'-'}</td>${bCell}<td class="num">${tot}</td>${unitCell}</tr>`;
   });
   // 합계 행 — 자사/네이버는 세트 포함 (skus), 쿠팡은 단품만 (oSkus, 세트 미운영)
   const totalUnit = unitSkus.reduce((s,k)=>s+(calcUnitQty(mRecs,k)||0),0);
@@ -3350,19 +3357,21 @@ function renderSkuTable(mRecs){
   const totalN = skus.reduce((s,k)=>s+mRecs.reduce((ss,r)=>ss+((r.naver||{})[k]||0),0),0);
   const totalO = oSkus.reduce((s,k)=>s+mRecs.reduce((ss,r)=>ss+((r.coupang||{})[k]||0),0),0);
   const totalMu = musinsaSkus.reduce((s,k)=>s+(musiQty[k]||0),0);
+  const totalK = skus.reduce((s,k)=>s+kakaoQty[k],0);
   const totalB = unitSkus.reduce((s,k)=>s+(b2bQty[k]||0),0);
-  const totalTot = totalC+totalN+totalO+totalMu+totalB;
+  const totalTot = totalC+totalN+totalO+totalMu+totalK+totalB;
   const totalRow = `<tr style="border-top:2px solid var(--border);font-weight:700">
     <td style="color:var(--text2)">합계</td>
     <td class="num" style="color:#0A84FF">${totalC}</td>
     <td class="num" style="color:#30D158">${totalN}</td>
     <td class="num" style="color:#FF453A">${totalO||'-'}</td>
     <td class="num" style="color:#E5E5EA">${totalMu||'-'}</td>
+    <td class="num" style="color:#FFD60A">${totalK||'-'}</td>
     <td class="num" style="color:#64D2FF">${totalB||'-'}</td>
     <td class="num">${totalTot}</td>
     <td class="num" style="color:#0091FF;font-weight:700">${totalUnit}</td>
   </tr>`;
-  document.getElementById('skuBody').innerHTML=(html||'<tr><td colspan="8" class="empty">데이터 없음</td></tr>')+totalRow;
+  document.getElementById('skuBody').innerHTML=(html||'<tr><td colspan="9" class="empty">데이터 없음</td></tr>')+totalRow;
 }
 
 function renderDayTable(mRecs){
@@ -9613,6 +9622,8 @@ document.getElementById('inputDate').addEventListener('change',function(){
 let simCh = 'cafe';           // 현재 선택된 채널
 let simPrices = {};           // 사용자 입력 가격 캐시 {ch: {skuId: price}}
 
+// 채널의 현재 판매가. 카카오는 등록가와 행사가(priceHistory)가 달라 오늘 적용 중인 판매가를 쓴다
+function simDefaultPrice(p, ch){ return ch==='kakao' ? kakaoListPrice(p, getTodayKST()) : (p.channels[ch].price||0); }
 function simInitPrices(ch){
   // 현재 선택 채널의 모든 상품에 대해 초기값(default 판매가) 설정
   if(!simPrices[ch]) simPrices[ch] = {};
@@ -9620,7 +9631,7 @@ function simInitPrices(ch){
     const chData = p.channels?.[ch];
     if(!chData) return; // 해당 채널 미운영
     if(simPrices[ch][p.id] === undefined){
-      simPrices[ch][p.id] = chData.price || 0;
+      simPrices[ch][p.id] = simDefaultPrice(p, ch);
     }
   });
 }
@@ -9657,6 +9668,7 @@ function renderSimulator(){
     {key:'naver',   label:'네이버',  color:'#30D158', bg:'#1C1C1E'},
     {key:'coupang', label:'쿠팡',    color:'#FF453A', bg:'#1C1C1E'},
     {key:'musinsa', label:'무신사',  color:'#E5E5EA', bg:'#2C2C2E'},
+    {key:'kakao',   label:'카카오',  color:'#FFD60A', bg:'#2C2C2E'},
   ];
 
   // 채널 토글 버튼 렌더
@@ -9828,6 +9840,7 @@ function simRenderSummary(){
     naver:   {label:'네이버',  color:'#30D158', bg:'#1C1C1E'},
     coupang: {label:'쿠팡',    color:'#FF453A', bg:'#1C1C1E'},
     musinsa: {label:'무신사',  color:'#E5E5EA', bg:'#2C2C2E'},
+    kakao:   {label:'카카오',  color:'#FFD60A', bg:'#2C2C2E'},
   };
   const channelMeta = channels[simCh];
   if(!channelMeta) return;
@@ -9890,8 +9903,8 @@ function simResetToCurrent(){
   // 현재 default 판매가(p.channels[ch].price)로 초기화
   if(!simPrices[simCh]) simPrices[simCh] = {};
   products.forEach(p=>{
-    const chData = p.channels?.[simCh];
-    if(chData?.price) simPrices[simCh][p.id] = chData.price;
+    const price = p.channels?.[simCh] ? simDefaultPrice(p, simCh) : 0;
+    if(price) simPrices[simCh][p.id] = price;
   });
   renderSimulator();
 }
@@ -10054,13 +10067,13 @@ document.addEventListener('click',function(e){
     if(q.d>P.clientWidth*.3||q.d/(Date.now()-q.t)>.45)nxPop();}
   P.addEventListener('touchend',endPush);P.addEventListener('touchcancel',endPush);
   /* 정산: 화면 어디서든 좌우로 밀어 받을 돈·줄 돈 전환 */
-  var sg=null,SEGT={settlement:'stl',stock:'stock'},K4=['cafe','naver','coupang','musinsa'];
+  var sg=null,SEGT={settlement:'stl',stock:'stock'},CHS=['cafe','naver','coupang','musinsa','kakao'];
   function step(list,cur,d){var i=list.indexOf(cur)+d;return (i<0||i>=list.length)?null:list[i];}
   function slide(sel,d){var el=document.querySelector(sel);if(el){el.classList.remove('nx-in-l','nx-in-r');void el.offsetWidth;el.classList.add(d>0?'nx-in-r':'nx-in-l');}}
   var CYC={
     channel:function(d){var k=step(['popup','groupbuy','b2b','inout'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
-    pricing:function(d){var k=step(K4,pricingCh,d);if(k){pricingCh=k;renderPriceManager();slide('#priceManagerBody .nx-list',d);}},
-    simulator:function(d){var k=step(K4,simCh,d);if(k){simSelectChannel(k);slide('#simulatorTableWrap',d);}}
+    pricing:function(d){var k=step(CHS,pricingCh,d);if(k){pricingCh=k;renderPriceManager();slide('#priceManagerBody .nx-list',d);}},
+    simulator:function(d){var k=step(CHS,simCh,d);if(k){simSelectChannel(k);slide('#simulatorTableWrap',d);}}
   };
   document.addEventListener('touchstart',function(e){sg=null;if(e.touches.length!==1||(!SEGT[window.__activeTab]&&!CYC[window.__activeTab]))return;
     if(document.body.classList.contains('nx-pushed')||document.body.classList.contains('nx-modal'))return;
