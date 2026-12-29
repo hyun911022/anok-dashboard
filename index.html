@@ -1120,10 +1120,10 @@ button.nx-card{all:unset;box-sizing:border-box;display:block;background:#1C1C1E;
 .nx-big{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.37px;color:#fff}
 .nx-big.m{font-size:28px;line-height:34px;letter-spacing:.36px}
 .nx-cap{font-size:13px;line-height:18px;color:var(--nx-l2);margin-top:2px}
-.nx-cap #kpiTotalProfit{color:#30D158!important;font-size:13px!important;font-weight:600}
-.nx-cap #kpiTotalProfitRate{font-size:13px!important;color:var(--nx-l2)!important}
 .nx-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .nx-two .nx-card{cursor:pointer;min-width:0}
+.nx-subs{margin-top:12px}
+.nx-sub{background:#2C2C2E;border-radius:14px;padding:12px;cursor:pointer;min-width:0}
 .nx-two .nx-big.m{font-size:22px;line-height:28px;letter-spacing:.35px;white-space:nowrap}
 #tabDashboard .kpi-pop-line:empty{display:none}
 #tabDashboard .kpi-pop-line{font-size:13px;line-height:18px;color:var(--nx-l2);margin-top:2px}
@@ -1321,7 +1321,6 @@ body{font-size:15px;line-height:20px}
 .nx-big small{font-size:12px;line-height:16px}
 .ax-num{font-size:24px!important;line-height:30px!important}.ax-num2{font-size:19px!important;line-height:24px!important}
 .nx-cap,.nx-foot,.ax-note,#tabDashboard .kpi-pop-line{font-size:12px!important;line-height:16px!important}
-.nx-cap #kpiTotalProfit,.nx-cap #kpiTotalProfitRate{font-size:12px!important}
 .nx-say,.ax-say{font-size:15px!important;line-height:20px!important}
 .ax-vs b{font-size:19px!important;line-height:24px!important}.ax-vs span{font-size:12px!important}
 .nx-row{min-height:50px;padding:0 14px;gap:10px}
@@ -1397,8 +1396,7 @@ span.nx-date{color:rgba(235,235,245,.6)!important;padding-left:0!important}
 .nx-big.m,.nx-two .nx-big.m,.ax-num2{font-size:20px!important;line-height:25px!important;font-weight:600!important}
 .nx-row .tx>div,.nx-srow .tx>div{font-weight:400!important}
 .nx-row .val,.nx-srow .val{font-weight:400!important}
-.nx-cap,.nx-foot,.ax-note,#tabDashboard .kpi-pop-line,.nx-cap #kpiTotalProfit,.nx-cap #kpiTotalProfitRate,.nx-row .tx>span,.nx-srow .tx>span,.nx-srow .val span,.nx-row .ax-badge,.nx-big small{font-size:13px!important;line-height:18px!important}
-.nx-cap #kpiTotalProfit{font-weight:500!important}
+.nx-cap,.nx-foot,.ax-note,#tabDashboard .kpi-pop-line,.nx-row .tx>span,.nx-srow .tx>span,.nx-srow .val span,.nx-row .ax-badge,.nx-big small{font-size:13px!important;line-height:18px!important}
 /* 오늘 챙길 것 */
 .alert-head{padding:8px 16px!important}
 .alert-title{font-size:13px!important;line-height:18px!important;font-weight:600!important}
@@ -1954,14 +1952,18 @@ body.nx-modal::before{display:none}
 
   <!-- 대시보드 탭 -->
   <div id="tabDashboard">
-    <div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.5 12h9"/></svg>이번 달 매출<span class="r">이커머스 VAT 포함</span></div>
-      <div class="nx-big" id="kpiTotal">0</div>
-      <div class="nx-cap">상품 수익 <span id="kpiTotalProfit">0</span> · <span id="kpiTotalProfitRate"></span></div>
-      <div class="kpi-pop-line" id="kpiTotalWithPop"></div><div class="kpi-pop-line" id="kpiTotalProfitWithPop"></div>
+    <div class="nx-card"><div class="nx-hd" style="color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>이번 달 총 손익</div>
+      <div class="nx-big" id="profitTotal">0</div>
+      <div class="nx-cap" id="profitTotalRate"></div>
+      <div class="kpi-pop-line" id="profitTotalWithPop"></div>
+      <div class="nx-two nx-subs">
+        <div role="button" class="nx-sub nx-press" onclick="openProfitDetail()"><div class="nx-hd" style="color:#0A84FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>이커머스 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitVal">-</div><div class="nx-cap">광고·운영비 차감 후</div></div>
+        <div role="button" class="nx-sub nx-press" onclick="openB2BDetail()"><div class="nx-hd" style="color:#64D2FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></svg>B2B 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitB2BNet">-</div><div class="nx-cap">부대비용 차감 후</div></div>
+      </div>
     </div>
-    <div class="nx-two">
-      <div role="button" class="nx-card nx-press" onclick="openProfitDetail()"><div class="nx-hd" style="color:#0A84FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>이커머스 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitVal">0</div><div class="nx-cap">광고·운영비 차감 후</div></div>
-      <div role="button" class="nx-card nx-press" onclick="openB2BDetail()"><div class="nx-hd" style="color:#64D2FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></svg>B2B 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitB2BNet">-</div><div class="nx-cap">부대비용 차감 후</div></div>
+    <div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.5 12h9"/></svg>이번 달 매출<span class="r">이커머스 VAT 포함</span></div>
+      <div class="nx-big m" id="kpiTotal">0</div>
+      <div class="kpi-pop-line" id="kpiTotalWithPop"></div>
     </div>
 
     <div id="alertBanner" class="alert-wrap"></div>
@@ -2949,6 +2951,20 @@ function onMonthChange(){
 }
 // ──────────────────────────────────────────────────────────────
 
+// 요약 상단: 총 손익·마진율, 미정산 팝업을 더한 손익·매출
+function renderTotalProfit(month, rev, net){
+  const won = v => (v>=0?'':'−')+'₩'+fmt(Math.abs(v));
+  const el = document.getElementById('profitTotal');
+  el.textContent = won(net);
+  el.style.color = net>=0 ? '#30D158' : '#FF4245';
+  document.getElementById('profitTotalRate').textContent = rev>0 ? `마진율 ${(net/rev*100).toFixed(1)}%` : '';
+  // 마감된 월(초인 팝업 정산 건이 B2B 매출로 등록됨)은 이미 위 금액에 팝업이 들어가 있으므로 표시 안 함 (이중 집계 방지)
+  const settled = manualOuts.some(o => o.clientId==='client_1784508753237' && (o.date||'').slice(0,7)===month && ((o.id||'').startsWith('stl_') || (o.reason||'').includes('팝업 정산')));
+  const pop = settled ? {settle:0, prf:0} : calcPopupMonthPL(month);
+  document.getElementById('profitTotalWithPop').innerHTML = pop.settle>0 ? `${won(net + pop.prf)}<span>팝업 포함 · 미정산</span>` : '';
+  document.getElementById('kpiTotalWithPop').innerHTML = pop.settle>0 ? `₩${fmt(rev + pop.settle)}<span>팝업 정산 포함 · 미정산</span>` : '';
+}
+
 function render(){
   const now = new Date();
   // todayBadge는 항상 오늘 기준
@@ -2986,7 +3002,6 @@ function render(){
   // 무신사 이미 totRev/totPrf에 포함됨 (calcDay 반영)
   // 채널 총매출 = 이커머스 + B2B + 공구 / 채널 총수익 = 매출이익 합 − 부대비용
   const grandTotRev = totRev + totB2BRev + totGBRev;
-  const grandTotPrf = totPrf + totB2BPrf + totGBPrf - _ecExpI - _b2bExpI;
   const metaAd=calcMetaAd(mRecs), naverAdTotal=calcNaverAd(mRecs);
   const agencyFee=calcAgencyFee(mRecs);
   const profit=totPrf-metaAd-naverAdTotal-agencyFee-_ecExpI; // 이커머스 부대비용 차감 (위에서 정의된 _ecExpI 사용)
@@ -3001,17 +3016,6 @@ function render(){
   setKakaoKpi(totK, totKprf);
   // 채널 총매출/수익 = 이커머스 + B2B + 공구 (전체 매출 합산)
   document.getElementById('kpiTotal').textContent='₩'+fmt(grandTotRev);
-  // 총수익 (상품 마진 기준)
-  const totalProfitEl = document.getElementById('kpiTotalProfit');
-  const totalProfitRateEl = document.getElementById('kpiTotalProfitRate');
-  if(totalProfitEl){
-    totalProfitEl.textContent='₩'+fmt(Math.round(grandTotPrf));
-    totalProfitEl.style.color = grandTotPrf>=0 ? '#30D158' : '#FF4245';
-  }
-  if(totalProfitRateEl){
-    const pRate = grandTotRev>0 ? (grandTotPrf/grandTotRev*100).toFixed(1) : '0';
-    totalProfitRateEl.textContent = `마진율 ${pRate}% (상품 기준)`;
-  }
   // B2B 카드 (납품·공구 합계 + 분리 표시)
   const _gbM = (typeof calcGroupBuyByMonth==='function') ? calcGroupBuyByMonth(selectedMonth) : {rev:0, prf:0};
   const _combRev = totB2BRev + _gbM.rev;
@@ -3032,18 +3036,14 @@ function render(){
   // B2B 손익 = 납품 이익 + 공구 순수익 − B2B 부대비용 (위에서 정의된 _b2bExpI 사용)
   const b2bNetProfit = Math.round(totB2BPrf + totGBPrf - _b2bExpI);
   const b2bNetStr = (b2bNetProfit>=0?'':'−')+'₩'+fmt(Math.abs(b2bNetProfit));
-  // 합산 손익
-  const totalNetProfit = profit + b2bNetProfit;
-  const totalNetStr = (totalNetProfit>=0?'':'−')+'₩'+fmt(Math.abs(totalNetProfit));
-
   // 이커머스 손익
   const _pv = document.getElementById('profitVal');
   if(_pv){ _pv.textContent=profitStr; _pv.style.color=profit>=0?'#30D158':'#FF4245'; }
   // B2B 손익
   const _pb = document.getElementById('profitB2BNet');
   if(_pb){ _pb.textContent=b2bNetProfit===0?'-':b2bNetStr; _pb.style.color=b2bNetProfit>=0?'#30D158':'#FF4245'; }
-  // 합산 손익
-  // profitTotal 제거됨
+  // 총 손익 = 이커머스 손익 + B2B 손익
+  renderTotalProfit(month, grandTotRev, profit + b2bNetProfit);
 
   // 쿠팡 광고비 요약
   const totFulfil=mRecs.reduce((s,r)=>s+(r.coupang?.fulfil||0),0);
@@ -3873,7 +3873,6 @@ function renderInsight(){
   // 무신사 이미 totRev/totPrf에 포함됨 (calcDay 반영)
   // 채널 총매출 = 이커머스 + B2B + 공구 / 채널 총수익 = 매출이익 합 − 부대비용
   const grandTotRev = totRev + totB2BRev + totGBRev;
-  const grandTotPrf = totPrf + totB2BPrf + totGBPrf - _ecExpI - _b2bExpI;
   const metaAd=calcMetaAd(mRecs), naverAdTotal=calcNaverAd(mRecs);
   const agencyFee=calcAgencyFee(mRecs);
   const netProfit=totPrf-metaAd-naverAdTotal-agencyFee-_ecExpI; // 이커머스 부대비용 차감 (위에서 정의된 _ecExpI 사용)
@@ -4152,30 +4151,15 @@ function renderInsight(){
   if(_rtElI) _rtElI.textContent = _combRevI>0 ? `순이익률 ${(_combNetI/_combRevI*100).toFixed(1)}%` : '순이익률 -';
   // 채널 총매출/수익도 grandTot으로
   const _totEl=document.getElementById('kpiTotal');
-  const _totPrfEl=document.getElementById('kpiTotalProfit');
-  const _totPrfRateEl=document.getElementById('kpiTotalProfitRate');
   if(_totEl) _totEl.textContent='₩'+fmt(grandTotRev);
-  if(_totPrfEl){ _totPrfEl.textContent='₩'+fmt(Math.round(grandTotPrf)); _totPrfEl.style.color=grandTotPrf>=0?'#30D158':'#FF4245'; }
-  if(_totPrfRateEl) _totPrfRateEl.textContent=`마진율 ${grandTotRev>0?(grandTotPrf/grandTotRev*100).toFixed(1):0}% (상품 기준)`;
-  // 2줄째: 당월 팝업 정산매출·순이익 포함 (현재일 누적)
-  // 마감된 월(해당 월에 초인 팝업 정산 건이 B2B 매출로 등록됨)은 이미 1줄 금액에 팝업 매출이 들어가 있으므로 2줄 표시 안 함 (이중 집계 방지)
-  const _popSettled = (typeof manualOuts!=='undefined') && manualOuts.some(o => o.clientId==='client_1784508753237' && (o.date||'').slice(0,7)===month && ((o.id||'').startsWith('stl_') || (o.reason||'').includes('팝업 정산')));
-  const _popPL = (!_popSettled && typeof calcPopupMonthPL==='function') ? calcPopupMonthPL(month) : {settle:0, prf:0};
-  const _wpEl = document.getElementById('kpiTotalWithPop'), _wpPrfEl = document.getElementById('kpiTotalProfitWithPop');
-  if(_wpEl) _wpEl.innerHTML = _popPL.settle>0 ? `₩${fmt(grandTotRev + _popPL.settle)}<span>팝업 정산 포함 · 미정산</span>` : '';
-  if(_wpPrfEl) _wpPrfEl.innerHTML = _popPL.settle>0 ? `₩${fmt(Math.round(grandTotPrf + _popPL.prf))}<span>팝업 포함 · 미정산</span>` : '';
-
-  // 예상 손익 카드 — 이커머스 / B2B(+공구−비용) / 합산
+  // 이커머스 / B2B 손익 (총 손익은 render의 renderTotalProfit)
   const _np = netProfit;
   const _b2bNet = Math.round(totB2BPrf + totGBPrf - _b2bExpI);  // B2B + 공구 − B2B 부대비용
-  const _totalNet = _np + _b2bNet;
   const fmtNet = v => (v>=0?'':'−')+'₩'+fmt(Math.abs(v));
   const _pv2=document.getElementById('profitVal');
   const _pb2=document.getElementById('profitB2BNet');
-  const _pt2=document.getElementById('profitTotal');
   if(_pv2){ _pv2.textContent=fmtNet(_np); _pv2.style.color=_np>=0?'#30D158':'#FF4245'; }
   if(_pb2){ _pb2.textContent=_b2bNet===0?'-':fmtNet(_b2bNet); _pb2.style.color=_b2bNet>=0?'#30D158':'#FF4245'; }
-  if(_pt2){ _pt2.textContent=fmtNet(_totalNet); _pt2.style.color=_totalNet>=0?'#30D158':'#FF4245'; }
 }
 
 function renderSkuProfit(mRecs){
