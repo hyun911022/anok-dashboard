@@ -1124,6 +1124,7 @@ button.nx-card{all:unset;box-sizing:border-box;display:block;background:#1C1C1E;
 .nx-two .nx-card{cursor:pointer;min-width:0}
 .nx-subs{margin-top:12px}
 .nx-sub{background:#2C2C2E;border-radius:14px;padding:12px;cursor:pointer;min-width:0}
+.nx-two .nx-sub .nx-big.m{font-size:17px!important;line-height:22px!important}
 .nx-two .nx-big.m{font-size:22px;line-height:28px;letter-spacing:.35px;white-space:nowrap}
 #tabDashboard .kpi-pop-line:empty{display:none}
 #tabDashboard .kpi-pop-line{font-size:13px;line-height:18px;color:var(--nx-l2);margin-top:2px}
@@ -1952,18 +1953,18 @@ body.nx-modal::before{display:none}
 
   <!-- 대시보드 탭 -->
   <div id="tabDashboard">
+    <div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.5 12h9"/></svg>이번 달 매출<span class="r">이커머스 VAT 포함</span></div>
+      <div class="nx-big" id="kpiTotal">0</div>
+      <div class="kpi-pop-line" id="kpiTotalWithPop"></div>
+    </div>
     <div class="nx-card"><div class="nx-hd" style="color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>이번 달 총 손익</div>
-      <div class="nx-big" id="profitTotal">0</div>
+      <div class="nx-big m" id="profitTotal">0</div>
       <div class="nx-cap" id="profitTotalRate"></div>
       <div class="kpi-pop-line" id="profitTotalWithPop"></div>
       <div class="nx-two nx-subs">
         <div role="button" class="nx-sub nx-press" onclick="openProfitDetail()"><div class="nx-hd" style="color:#0A84FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>이커머스 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitVal">-</div><div class="nx-cap">광고·운영비 차감 후</div></div>
         <div role="button" class="nx-sub nx-press" onclick="openB2BDetail()"><div class="nx-hd" style="color:#64D2FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20M8 8h2M8 12h2M8 16h2"/></svg>B2B 손익<span class="r"><svg class="nx-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg></span></div><div class="nx-big m" id="profitB2BNet">-</div><div class="nx-cap">부대비용 차감 후</div></div>
       </div>
-    </div>
-    <div class="nx-card"><div class="nx-hd" style="color:#0091FF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 9l1.5 6 2.5-6 2.5 6L16 9M7.5 12h9"/></svg>이번 달 매출<span class="r">이커머스 VAT 포함</span></div>
-      <div class="nx-big m" id="kpiTotal">0</div>
-      <div class="kpi-pop-line" id="kpiTotalWithPop"></div>
     </div>
 
     <div id="alertBanner" class="alert-wrap"></div>
