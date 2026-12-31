@@ -10087,13 +10087,15 @@ document.addEventListener('click',function(e){
     var q=Math.round(n/4);
     host.innerHTML='<div class="nx-bars" style="--c:'+color+'">'+h+'</div><div class="nx-axis"><span>1일</span><span>'+(q+1)+'</span><span>'+(2*q+1)+'</span><span>'+(3*q+1)+'</span><span>'+n+'일</span></div>'+(stack?'<div class="nx-leg">'+stack.map(function(x){return '<span><i style="background:'+x.c+'"></i>'+x.n+'<em></em></span>';}).join('')+'</div>':'');
     var el=host.firstChild,total=d.reduce(function(a,b){return a+b},0);
-    function pick(i){el.classList.toggle('sel',i!=null);[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
+    function pick(i){cur=i;el.classList.toggle('sel',i!=null);[].forEach.call(el.children,function(b){b.classList.toggle('on',+b.dataset.i===(i==null?lastI:i)&&b.dataset.i!==undefined);});
       if(i==null){numEl.textContent=won(total);capEl.textContent=totalCap;}else{numEl.textContent=won(d[i]);capEl.textContent=monthLabel()+' '+(i+1)+'일 '+label;}
       if(stack){var lg=host.querySelector('.nx-leg');if(lg){lg.classList.toggle('val',i!=null);[].forEach.call(lg.children,function(sp,k){var v=i==null?0:(stack[k].d[i]||0),em=sp.querySelector('em');sp.classList.toggle('z',i!=null&&!v);if(em)em.textContent=i==null?'':' '+(v/10000).toFixed(1)+'만원';});}}}
     function at(e){var r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*n);return (i>=0&&i<=lastI)?i:null;}
-    var down=false;
-    el.addEventListener('pointerdown',function(e){down=true;pick(at(e));});
-    el.addEventListener('pointermove',function(e){if(down)pick(at(e));});
+    /* 선택된 날짜를 다시 누르면 전체(누적)로 복귀. 끌어서 이동했거나 스크롤로 취소되면 유지 */
+    var down=false,cur=null,again=false;
+    el.addEventListener('pointerdown',function(e){var i=at(e);down=true;again=i!=null&&i===cur;pick(i);});
+    el.addEventListener('pointermove',function(e){if(!down)return;var i=at(e);if(i!==cur)again=false;pick(i);});
+    el.addEventListener('pointerup',function(){if(down&&again)pick(null);again=false;});
     ['pointerup','pointerleave','pointercancel'].forEach(function(k){el.addEventListener(k,function(){down=false;});});
     pick(null);
   }
