@@ -7149,7 +7149,6 @@ function paintVendor(){
   const m = {sellout:0, sell:0, prf:0, qty:0};
   vendorEvents.forEach(ev=>{ const s=calcVendorStats(ev, d=>d.startsWith(mKey)); Object.keys(m).forEach(k=>m[k]+=s[k]); });
   const won = v => `${v<0?'−':''}₩${_chFmt(Math.abs(v))}`;
-  const anok = (calcAnnualSeries(mKey+'-01').find(r=>r.month===mKey)||{}).prf || 0;
   const order = {live:0, upcoming:1, done:2};
   const list = vendorEvents.slice().sort((a,b)=>(order[popupStatus(a)]-order[popupStatus(b)]) || (b.fromDate||'').localeCompare(a.fromDate||''));
   const cell = (l,v,sub) => `<div class="ps2-item vd-stat"><div class="ps2-lbl">${l}</div><div class="ps2-val">${v}</div>${sub?`<div class="ps2-sub">${sub}</div>`:''}</div>`;
@@ -7158,13 +7157,7 @@ function paintVendor(){
       <div class="ps2-gh">${mLabel} · VAT 별도</div>
       <div class="ps2-row">${cell('셀아웃', won(m.sellout), `${_chFmt(m.qty)}개`)}${cell('정산매출', won(m.sell))}${cell('이익', `<span style="color:${m.prf<0?'#FF4245':'#30D158'}">${won(m.prf)}</span>`)}</div>
     </div></div>
-    ${list.map(renderVendorCard).join('')}
-    <div class="pl2-gh" style="margin-left:4px">${mLabel} 퍼드 전체 이익</div>
-    <div class="ch-card" style="padding:0!important"><div class="pl2-list" style="background:none">
-      <div class="pl2-row pl2-sub"><span>아녹</span><b>${won(anok)}</b></div>
-      <div class="pl2-row pl2-sub"><span>벤더사업</span><b>${won(m.prf)}</b></div>
-      <div class="pl2-row pl2-tot"><span>합계</span><span>${won(anok+m.prf)}</span></div>
-    </div></div>`;
+    ${list.map(renderVendorCard).join('')}`;
 }
 
 function renderVendorCard(ev){
