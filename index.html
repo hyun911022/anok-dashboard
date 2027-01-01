@@ -360,6 +360,20 @@
   .pl2-pbar i{display:block;height:100%;background:#0A84FF}
   .pl2-pt{font-size:11px;color:#8E8E93;line-height:1.45}
   .pl2-pt i{font-style:normal;white-space:nowrap}
+  .vd-bars{display:flex;align-items:flex-end;gap:4px;height:104px}
+  .vd-bar{all:unset;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .vd-bar i{display:block;width:100%;max-width:26px;border-radius:4px;background:#0A84FF}
+  .vd-bar.off{cursor:default}
+  .vd-bar.off i{background:#3A3A3C}
+  .vd-bars.sel .vd-bar:not(.on):not(.off) i{background:#48484A}
+  .vd-bar span{font-size:11px;line-height:14px;color:#8E8E93;margin-top:6px}
+  .vd-bar.on span{color:#fff;font-weight:600}
+  .vd-g{cursor:pointer}
+  .ps2-item.vd-stat{cursor:default}
+  .ps2-item.vd-stat::after{content:none}
+  .ps2-item.vd-stat:hover{background:#2C2C2E}
+  .vd-p{padding:8px 16px 8px 14px;font-size:13px}
+  .vd-p .pl2-q{font-size:15px;font-weight:400}
   .ps2-wrap{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
   .ps2-gh{font-size:12px;color:#8E8E93;font-weight:500;margin:0 0 6px 4px}
   .ps2-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -2024,12 +2038,14 @@ body.nx-modal::before{display:none}
           <button class="chsub" data-sub="groupbuy" onclick="switchChannelSub('groupbuy')">공구</button>
           <button class="chsub" data-sub="b2b" onclick="switchChannelSub('b2b')">B2B 납품</button>
           <button class="chsub" data-sub="inout" onclick="switchChannelSub('inout')">입출고</button>
+          <button class="chsub" data-sub="vendor" onclick="switchChannelSub('vendor')">벤더사업</button>
         </div>
       </div>
       <div id="chPanePopup"></div>
       <div id="chPaneGroupbuy" style="display:none"></div>
       <div id="chPaneB2b" style="display:none"></div>
       <div id="chPaneInout" style="display:none"></div>
+      <div id="chPaneVendor" style="display:none"></div>
     </div>
   </div>
 
@@ -3814,7 +3830,8 @@ const CH_SUBS = [
   {key:'popup',    pane:'chPanePopup',    render:'renderChannelPopup'},
   {key:'groupbuy', pane:'chPaneGroupbuy', render:'renderChannelGroupbuy'},
   {key:'b2b',      pane:'chPaneB2b',      render:'renderChannelB2b'},
-  {key:'inout',    pane:'chPaneInout',   render:'renderChannelInout'}
+  {key:'inout',    pane:'chPaneInout',   render:'renderChannelInout'},
+  {key:'vendor',   pane:'chPaneVendor',   render:'renderChannelVendor'}
 ];
 let channelSub = 'popup';
 
@@ -7057,6 +7074,144 @@ function renderChannelGroupbuy(){
 }
 
 // ══════════════════════════════════════════
+//  벤더사업 (타 브랜드 위탁: 브랜드 → 퍼드 → 운영사, 판매분 정산)
+//  · anok/vendor 문서에만 저장. 아녹 매출·손익·재고·정산일정 계산에서는 읽지 않는다
+//  · 브랜드·요율·단가·실적은 코드에 적지 않고 데이터로만 둔다 (쓰기: anokApi.addVendorEvent / addVendorDay)
+//  · 매입가·납품가 = 팝업가(VAT 포함) × 요율 ÷ 1.1, 제품별 원 단위 반올림. 화면 금액은 전부 VAT 별도
+// ══════════════════════════════════════════
+let vendorEvents = null;      // null = 아직 읽지 않음
+let _vendorReadAt = 0, _vendorErr = false;
+const vendorDaySel = {}, vendorOpen = {};
+const _vEsc = t => String(t??'').replace(/[&<>"']/g, c=>'&#'+c.charCodeAt(0)+';');
+
+function vendorUnit(ev, p){
+  const at = r => Math.round((p.price||0)*(r||0)/1.1);
+  return {buy:at(p.buyRate!==undefined?p.buyRate:ev.buyRate), sell:at(p.sellRate!==undefined?p.sellRate:ev.sellRate)};
+}
+
+// dayFilter(date) → 집계할 날짜. 생략하면 전체
+function calcVendorStats(ev, dayFilter){
+  const out = {qty:0, sellout:0, buy:0, sell:0, prf:0, sold:{}, days:0};
+  const days = (ev.days||[]).filter(d=>!dayFilter || dayFilter(d.date));
+  out.days = days.length;
+  (ev.products||[]).forEach(p=>{
+    const q = days.reduce((a,d)=>a+((d.sales||{})[p.id]||0)-((d.returns||{})[p.id]||0),0);
+    const u = vendorUnit(ev, p);
+    out.sold[p.id] = q; out.qty += q;
+    out.sellout += q*(p.price||0)/1.1; out.buy += q*u.buy; out.sell += q*u.sell;
+  });
+  out.sellout = Math.round(out.sellout); out.prf = out.sell-out.buy;
+  return out;
+}
+
+// 잔량 = 입고 − 판매(반품 차감) − 0원 출고. 향 미확인 0원 출고는 묶음(group) 잔량에서만 뺀다
+function calcVendorStock(ev){
+  const sold = calcVendorStats(ev).sold, free = {}, freeGroup = {};
+  (ev.days||[]).forEach(d=>(d.free||[]).forEach(f=>{
+    if(f.pid) free[f.pid] = (free[f.pid]||0)+(f.qty||0);
+    else if(f.group) freeGroup[f.group] = (freeGroup[f.group]||0)+(f.qty||0);
+  }));
+  const remain = {}, group = {};
+  (ev.products||[]).forEach(p=>{
+    remain[p.id] = (p.initQty||0)-(sold[p.id]||0)-(free[p.id]||0);
+    group[p.group] = (group[p.group]||0)+remain[p.id];
+  });
+  Object.keys(freeGroup).forEach(g=>{ if(group[g]!==undefined) group[g] -= freeGroup[g]; });
+  return {remain, group, total:Object.values(group).reduce((a,b)=>a+b,0)};
+}
+
+async function loadVendor(){
+  try{
+    const d = await window._firestore.read('vendor');
+    vendorEvents = (d && d.items) || [];
+    _vendorErr = false; _vendorReadAt = Date.now();
+  }catch(e){ console.error('vendor load error:', e); _vendorErr = true; }
+}
+
+// 벤더 문서는 탭을 열 때만 읽는다 → 읽기에 실패해도 아녹 화면은 영향 없음
+function renderChannelVendor(){
+  paintVendor();
+  if(Date.now()-_vendorReadAt > 60000) loadVendor().then(paintVendor);
+}
+
+function vendorPickDay(id, date){ vendorDaySel[id] = vendorDaySel[id]===date ? null : date; paintVendor(); }
+function vendorToggle(key){ vendorOpen[key] = !vendorOpen[key]; paintVendor(); }
+
+function paintVendor(){
+  const el = document.getElementById('chPaneVendor');
+  if(!el) return;
+  if(!vendorEvents || !vendorEvents.length){
+    const msg = _vendorErr ? '벤더사업 데이터를 불러오지 못했습니다' : (vendorEvents ? '등록된 행사가 없습니다' : '불러오는 중');
+    el.innerHTML = `<div style="text-align:center;color:var(--text3);padding:40px;font-size:12px">${msg}</div>`;
+    return;
+  }
+  const mKey = selectedMonth || getTodayKST().slice(0,7), mLabel = `${parseInt(mKey.slice(5),10)}월`;
+  const m = {sellout:0, sell:0, prf:0, qty:0};
+  vendorEvents.forEach(ev=>{ const s=calcVendorStats(ev, d=>d.startsWith(mKey)); Object.keys(m).forEach(k=>m[k]+=s[k]); });
+  const won = v => `${v<0?'−':''}₩${_chFmt(Math.abs(v))}`;
+  const anok = (calcAnnualSeries(mKey+'-01').find(r=>r.month===mKey)||{}).prf || 0;
+  const order = {live:0, upcoming:1, done:2};
+  const list = vendorEvents.slice().sort((a,b)=>(order[popupStatus(a)]-order[popupStatus(b)]) || (b.fromDate||'').localeCompare(a.fromDate||''));
+  const cell = (l,v,sub) => `<div class="ps2-item vd-stat"><div class="ps2-lbl">${l}</div><div class="ps2-val">${v}</div>${sub?`<div class="ps2-sub">${sub}</div>`:''}</div>`;
+  el.innerHTML = `
+    <div class="ps2-wrap"><div class="ps2-grp">
+      <div class="ps2-gh">${mLabel} · VAT 별도</div>
+      <div class="ps2-row">${cell('셀아웃', won(m.sellout), `${_chFmt(m.qty)}개`)}${cell('정산매출', won(m.sell))}${cell('이익', `<span style="color:${m.prf<0?'#FF4245':'#30D158'}">${won(m.prf)}</span>`)}</div>
+    </div></div>
+    ${list.map(renderVendorCard).join('')}
+    <div class="pl2-gh" style="margin-left:4px">${mLabel} 퍼드 전체 이익</div>
+    <div class="ch-card" style="padding:0!important"><div class="pl2-list" style="background:none">
+      <div class="pl2-row pl2-sub"><span>아녹</span><b>${won(anok)}</b></div>
+      <div class="pl2-row pl2-sub"><span>벤더사업</span><b>${won(m.prf)}</b></div>
+      <div class="pl2-row pl2-tot"><span>합계</span><span>${won(anok+m.prf)}</span></div>
+    </div></div>`;
+}
+
+function renderVendorCard(ev){
+  const st = popupStatus(ev), sel = vendorDaySel[ev.id] || null;
+  const badge = {live:['진행중','#30D158'], upcoming:['예정','#0091FF'], done:['종료','var(--text3)']}[st];
+  const all = calcVendorStats(ev), s = sel ? calcVendorStats(ev, d=>d===sel) : all, stock = calcVendorStock(ev);
+  const id = _vEsc(ev.id), md = d => `${+d.slice(5,7)}/${+d.slice(8,10)}`;
+  const byDate = {}; (ev.days||[]).forEach(d=>byDate[d.date]=calcVendorStats(ev, x=>x===d.date).sellout);
+  const dates = []; for(let t=Date.parse(ev.fromDate), e=Date.parse(ev.toDate); t<=e; t+=864e5) dates.push(new Date(t).toISOString().slice(0,10));
+  const mx = Math.max(1, ...Object.values(byDate));
+  const bars = dates.map(d=>{
+    const has = byDate[d]!==undefined, h = has ? Math.max(3, Math.round(Math.max(0,byDate[d])/mx*80)) : 3;
+    return `<button class="vd-bar${has?'':' off'}${sel===d?' on':''}" ${has?`onclick="vendorPickDay('${id}','${d}')"`:'disabled'} aria-label="${md(d)}"><i style="height:${h}px"></i><span>${+d.slice(8,10)}</span></button>`;
+  }).join('');
+  const groups = [...new Set((ev.products||[]).map(p=>p.group))];
+  const rows = groups.map((g,i)=>{
+    const ps = ev.products.filter(p=>p.group===g), key = ev.id+'|'+i, open = !!vendorOpen[key];
+    const q = ps.reduce((a,p)=>a+(s.sold[p.id]||0),0);
+    const line = (cls,name,rem,n,click) => `<div class="pl2-row ${cls}"${click||''}><span class="pl2-nm">${_vEsc(name)}</span><span class="pl2-r"><span class="pl2-s"><i style="${sigStyle(sigRemain(rem))}">잔량 ${_chFmt(rem)}</i></span><span class="pl2-q">${_chFmt(n)}</span></span></div>`;
+    return line('vd-g', g, stock.group[g], q, ` role="button" aria-expanded="${open}" onclick="vendorToggle('${id}|${i}')"`)
+      + (open ? ps.slice().sort((a,b)=>(s.sold[b.id]||0)-(s.sold[a.id]||0)).map(p=>line('vd-p'+(s.sold[p.id]?'':' z'), p.name, stock.remain[p.id], s.sold[p.id]||0)).join('') : '');
+  }).join('');
+  const settle = (who, amt, due, paid, doneLbl) => `<div class="pl2-row pl2-sub"><span>${_vEsc(who)}</span><span class="pl2-r">${paid||due?`<span class="pl2-s">${paid?`${md(paid)} ${doneLbl}`:`${md(due)} 예정`}</span>`:''}<b>₩${_chFmt(amt)}</b></span></div>`;
+  return `<div class="ch-card" style="padding:16px 18px">
+    <div class="pop-head">
+      <div>
+        <div style="display:flex;align-items:center;gap:7px"><span style="font-size:15px;font-weight:700;color:var(--text)">${_vEsc(ev.brand)}</span><span style="font-size:11px;font-weight:700;color:${badge[1]}">${badge[0]}</span></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">${_vEsc(ev.venue)} · ${md(ev.fromDate)}~${md(ev.toDate)}</div>
+      </div>
+      <div class="pop-head-num">
+        <div class="pop-head-sub">${sel?md(sel):'누계'} 이익</div>
+        <div class="pop-head-rev">${s.prf<0?'−':''}₩${_chFmt(Math.abs(s.prf))}</div>
+      </div>
+    </div>
+    <div class="pl2-gh" style="margin-left:0">일별 셀아웃<span style="float:right;color:#fff">₩${_chFmt(s.sellout)}</span></div>
+    <div class="vd-bars${sel?' sel':''}" style="margin-bottom:18px">${bars}</div>
+    <div class="pl2-grid" style="margin-bottom:0">
+      <div><div class="pl2-gh">${sel?md(sel)+' ':''}판매 ${_chFmt(s.qty)}개 · 잔량 ${_chFmt(stock.total)}개</div><div class="pl2-list">${rows}</div></div>
+      <div><div class="pl2-gh">누계 정산</div><div class="pl2-list">
+        ${settle(ev.operator+' → 퍼드', all.sell, ev.inDue, ev.inPaidDate, '입금')}
+        ${settle('퍼드 → '+ev.brand, all.buy, ev.outDue, ev.outPaidDate, '지급')}
+      </div></div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════
 //  팝업 (위탁 판매 채널)
 // ══════════════════════════════════════════
 let popups = [];
@@ -8750,6 +8905,7 @@ const anokApi = (()=>{
     try{
       if(name==='popups' && field==='items') popups = value;
       else if(name==='payables' && field==='items') payables = value;
+      else if(name==='vendor' && field==='items'){ vendorEvents = value; _vendorReadAt = Date.now(); }
       else if(name==='fcInbounds' && field==='items') fcInbounds = value;
       else if(name==='expenses' && field==='items') expenses = value;
       else if(name==='products' && field==='products'){ products = value; try{ localStorage.setItem('anok_products_v1', JSON.stringify(products)); }catch(e){} if(typeof syncProfitConstants==='function') syncProfitConstants(); }
@@ -8803,6 +8959,50 @@ const anokApi = (()=>{
     const open = p.days.filter(x=>!closed.has(x.date) && x.date<=d.date);
     const cum = open.reduce((s,x)=>s+(x.rev||0),0);
     return {ok:!res.dry, dry:!!res.dry, popup:p.name, day:d, cumRev:cum, dayCount:open.length, targetPct:p.dailyTarget?Math.round(cum/(p.dailyTarget*open.length)*100):null};
+  }
+
+  // ═════ 벤더사업 (타 브랜드 위탁) ═════  아녹 매출·재고·정산일정과 분리된 anok/vendor 문서에만 기록
+  const vendorSum = s => ({qty:s.qty, sellout:s.sellout, receive:s.sell, pay:s.buy, profit:s.prf});
+  // addVendorEvent({id, brand, venue, operator, fromDate, toDate, buyRate, sellRate, products:[{id, group, name, price, initQty}], inDue?, outDue?})
+  //  요율은 0~1, price는 팝업가(VAT 포함). 제품에 buyRate·sellRate를 주면 그 제품만 다르게 적용
+  async function addVendorEvent(ev, opts={}){
+    chkDate(ev.fromDate,'fromDate'); chkDate(ev.toDate,'toDate'); if(ev.toDate<ev.fromDate) throw new Error('toDate가 fromDate보다 빠름');
+    ['inDue','outDue'].forEach(k=>{ if(ev[k]) chkDate(ev[k],k); });
+    if(!/^[\w-]+$/.test(ev.id||'')) throw new Error('id는 영문·숫자·_·-만: '+ev.id);
+    ['brand','venue','operator'].forEach(k=>{ if(!ev[k]) throw new Error(k+' 필요'); });
+    if(!Array.isArray(ev.products)||!ev.products.length) throw new Error('products 필요');
+    const seen = new Set();
+    const products = ev.products.map(p=>{
+      if(!p.id||!p.name||!p.group) throw new Error('제품 id·name·group 필요: '+JSON.stringify(p));
+      if(seen.has(p.id)) throw new Error('제품 id 중복: '+p.id); seen.add(p.id);
+      const o = {...p, price:numOr0(p.price), initQty:numOr0(p.initQty)}; if(o.price<=0) throw new Error(p.name+' price 0');
+      const b = p.buyRate!==undefined?p.buyRate:ev.buyRate, s = p.sellRate!==undefined?p.sellRate:ev.sellRate;
+      if(!(b>0 && b<1 && s>0 && s<1)) throw new Error(p.name+' 요율은 0~1 사이');
+      return o;
+    });
+    const o = {...ev, products, days:[]};
+    const res = await mutate('vendor','items', arr=>{ arr=arr||[]; chkId(arr,o.id); arr.push(o); return arr; }, opts);
+    return {ok:!res.dry, dry:!!res.dry, event:o, initQty:products.reduce((a,p)=>a+p.initQty,0), units:products.map(p=>({name:p.name, ...vendorUnit(o,p)}))};
+  }
+  // addVendorDay('행사id', {date, sales:{제품id:수량}, returns?:{제품id:수량}, free?:[{name, qty, pid? | group?}]}, {overwrite})
+  //  free = 0원 출고. 판매 제품이면 pid(품목 미확인이면 group)를 주면 잔량에서 빠진다
+  async function addVendorDay(eventId, day, opts={}){
+    chkDate(day.date);
+    Object.keys(day).forEach(k=>{ if(!['date','sales','returns','free'].includes(k)) throw new Error('일별 실적에 없는 필드: '+k); });
+    const qty = (v,l) => { const n=numOr0(v); if(!Number.isInteger(n)||n<0) throw new Error(l+' 수량 오류: '+v); return n; };
+    const d = {date:day.date, sales:{}, returns:{}, free:(day.free||[]).map(f=>({...f, qty:qty(f.qty,f.name)}))};
+    const res = await mutate('vendor','items', arr=>{
+      const ev = (arr||[]).find(x=>x.id===eventId); if(!ev) throw new Error('행사 없음: '+eventId);
+      if(d.date<ev.fromDate||d.date>ev.toDate) throw new Error(d.date+'는 행사 기간 밖');
+      ['sales','returns'].forEach(k=>Object.keys(day[k]||{}).forEach(id=>{ if(!ev.products.some(p=>p.id===id)) throw new Error('제품 없음: '+id); d[k][id]=qty(day[k][id],id); }));
+      d.free.forEach(f=>{ if(f.pid && !ev.products.some(p=>p.id===f.pid)) throw new Error('제품 없음: '+f.pid); if(f.group && !ev.products.some(p=>p.group===f.group)) throw new Error('묶음 없음: '+f.group); });
+      ev.days = ev.days||[];
+      if(ev.days.some(x=>x.date===d.date)){ if(!opts.overwrite) throw new Error(d.date+' 실적이 이미 있음 — {overwrite:true}로 덮어쓰기'); ev.days = ev.days.filter(x=>x.date!==d.date); }
+      ev.days.push(d); ev.days.sort((a,b)=>a.date.localeCompare(b.date)); return arr;
+    }, opts);
+    const ev = res.next.find(x=>x.id===eventId), st = calcVendorStock(ev);
+    return {ok:!res.dry, dry:!!res.dry, day:d, today:vendorSum(calcVendorStats(ev, x=>x===d.date)), total:vendorSum(calcVendorStats(ev)),
+            remain:st.total, negative:ev.products.filter(p=>st.remain[p.id]<0).map(p=>p.name)};
   }
 
   // ═════ 출고 (B2B 납품 · 샘플 · 위탁) ═════
@@ -9232,6 +9432,7 @@ const anokApi = (()=>{
     return [
       'anokApi — 모든 함수는 async, 마지막 인자 {dry:true}면 저장 없이 미리보기',
       'addPopupDay(popupId, day, {overwrite})          팝업 일별 실적',
+      'addVendorEvent(event) / addVendorDay(eventId, {date,sales,returns,free}, {overwrite})  벤더사업 행사 / 일별 실적 (아녹 집계와 분리). 정산일·완료는 patchItem(\'vendor\',\'items\',id,{inDue,outDue,inPaidDate,outPaidDate})',
       'addOut(out)                                      출고(B2B 납품·샘플·위탁) — isB2B+clientId면 단가 자동',
       'addBatch(batch) / mergeIntoBatch(batchId, add)   입고 배치 신규 / 기존 배치 합산',
       'addPayable(p) / addKolmarPO(po)                  매입채무 / 콜마 발주 원스톱(매입채무+이천 배치)',
@@ -9250,7 +9451,7 @@ const anokApi = (()=>{
     ].join('\n');
   }
 
-  return {setKakaoChannel, addKakaoDay, addKakaoOrders, kakaoDay, setChannelCost, addLogisticsMonth, addPopupDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
+  return {setKakaoChannel, addKakaoDay, addKakaoOrders, kakaoDay, setChannelCost, addLogisticsMonth, addPopupDay, addVendorEvent, addVendorDay, addOut, addBatch, mergeIntoBatch, addPayable, addKolmarPO, addFCInbound, addExpense, setCoupangCosts,
           markPaid, markPayablePaid, patchItem, removeItem, setInsights, addInsight, updateInsight, archiveInsight, restoreInsight, removeInsight, pending, setAnnualNote, addComment, comments, replyComment, removeComment, find, get:getDoc, undo, stock:stockNow, help, _enc:enc, _dec:dec, _mutate:mutate};
 })();
 window.anokApi = anokApi;
@@ -9955,7 +10156,7 @@ setTimeout(async function(){
 
 <script>
 (function(){
-  var CAP={dashboard:['요약','채널 실적 · 이커머스 VAT 포함'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용','월 고정비 · 변동비'],products:['상품','SKU · 원가 · 채널가'],pricing:['판매가','채널별 판매가 · 행사가'],simulator:['시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · 이커머스 VAT 포함']};
+  var CAP={dashboard:['요약','채널 실적 · 이커머스 VAT 포함'],channel:['채널','팝업 · 공구 · B2B 납품 · 벤더사업'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용','월 고정비 · 변동비'],products:['상품','SKU · 원가 · 채널가'],pricing:['판매가','채널별 판매가 · 행사가'],simulator:['시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · 이커머스 VAT 포함']};
   var MORE=['channel','expenses','products','pricing','simulator'];
   var DOW=['일','월','화','수','목','금','토'];
   function chrome(tab){
@@ -10066,7 +10267,7 @@ document.addEventListener('click',function(e){
   function step(list,cur,d){var i=list.indexOf(cur)+d;return (i<0||i>=list.length)?null:list[i];}
   function slide(sel,d){var el=document.querySelector(sel);if(el){el.classList.remove('nx-in-l','nx-in-r');void el.offsetWidth;el.classList.add(d>0?'nx-in-r':'nx-in-l');}}
   var CYC={
-    channel:function(d){var k=step(['popup','groupbuy','b2b','inout'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
+    channel:function(d){var k=step(['popup','groupbuy','b2b','inout','vendor'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
     pricing:function(d){var k=step(CHS,pricingCh,d);if(k){pricingCh=k;renderPriceManager();slide('#priceManagerBody .nx-list',d);}},
     simulator:function(d){var k=step(CHS,simCh,d);if(k){simSelectChannel(k);slide('#simulatorTableWrap',d);}}
   };
