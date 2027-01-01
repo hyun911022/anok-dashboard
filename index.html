@@ -1113,7 +1113,21 @@ body{font-size:17px;line-height:22px;word-break:keep-all}
 .header.ax-top.solid{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--nx-sep)!important}
 #nxMid{position:absolute;left:16px;text-align:left;font-size:17px;font-weight:600;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none}
 .header.ax-top.solid #nxMid{opacity:1}
-.header.ax-top.solid>img{opacity:0}.header.ax-top>img{transition:opacity .2s}
+.header.ax-top.solid #bizBtn{opacity:0}
+#biz{position:relative}
+#bizBtn{all:unset;display:flex;align-items:center;gap:6px;height:32px;cursor:pointer;color:#fff;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
+#bizBtn:focus-visible,#bizMenu button:focus-visible{outline:2px solid #0091FF;outline-offset:2px;border-radius:6px}
+#bizBtn img{height:20px;width:auto;display:block}
+#bizBtn svg{opacity:.7}
+#bizBtn .biz-vendor,body[data-ax-tab=vendor] #bizBtn .biz-anok{display:none}
+body[data-ax-tab=vendor] #bizBtn .biz-vendor{display:block}
+#bizMenu{position:absolute;top:40px;left:-4px;width:180px;background:rgba(44,44,46,.96);border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#bizMenu button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:15px;line-height:20px;color:#fff;cursor:pointer}
+#bizMenu button+button{border-top:.5px solid #48484A}
+body:not([data-ax-tab=vendor]) #bizMenu .biz-anok::after,body[data-ax-tab=vendor] #bizMenu .biz-vendor::after{content:'✓';color:#0091FF;font-weight:600}
+/* 벤더사업 화면: 아녹 하단 탭·아녹 일 실적 입력 버튼을 감추고 배경을 퍼드 네이비로 */
+body[data-ax-tab=vendor] .ax-tabbar,body[data-ax-tab=vendor] .ax-circ{display:none!important}
+body[data-ax-tab=vendor]::before{background:linear-gradient(180deg,#1D3979 0%,#162B5C 34%,#0E1B3A 66%,#000 100%)}
 .ax-pill,.ax-circ{height:36px!important;border-radius:18px!important;background:rgba(120,120,128,.28)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);transition:transform .15s,opacity .15s}
 .ax-circ{width:36px!important}.ax-pill select{height:36px!important;font-size:15px!important}
 .ax-pill:active,.ax-circ:active{transform:scale(.96);opacity:.7}
@@ -1863,7 +1877,16 @@ body.nx-modal::before{display:none}
 </div>
 
 <div class="header ax-top"><div id="nxMid"></div>
-  <img src="brand/anok-white.png" alt="anok" onclick="switchTab('dashboard');window.scrollTo({top:0,behavior:'smooth'})" style="height:20px;width:auto;display:block;cursor:pointer" title="홈으로">
+  <div id="biz">
+    <button id="bizBtn" onclick="toggleBizMenu()" aria-haspopup="true" aria-expanded="false" aria-label="사업 전환">
+      <img class="biz-anok" src="brand/anok-white.png" alt="아녹"><img class="biz-vendor" src="brand/prd-white.png" alt="퍼드">
+      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>
+    </button>
+    <div id="bizMenu" hidden>
+      <button class="biz-anok" onclick="switchBiz('anok')">아녹</button>
+      <button class="biz-vendor" onclick="switchBiz('vendor')">벤더사업</button>
+    </div>
+  </div>
   <div class="ax-top-r">
     <div class="ax-pill">
       <select id="monthSelect" onchange="onMonthChange()"></select>
@@ -2038,16 +2061,17 @@ body.nx-modal::before{display:none}
           <button class="chsub" data-sub="groupbuy" onclick="switchChannelSub('groupbuy')">공구</button>
           <button class="chsub" data-sub="b2b" onclick="switchChannelSub('b2b')">B2B 납품</button>
           <button class="chsub" data-sub="inout" onclick="switchChannelSub('inout')">입출고</button>
-          <button class="chsub" data-sub="vendor" onclick="switchChannelSub('vendor')">벤더사업</button>
         </div>
       </div>
       <div id="chPanePopup"></div>
       <div id="chPaneGroupbuy" style="display:none"></div>
       <div id="chPaneB2b" style="display:none"></div>
       <div id="chPaneInout" style="display:none"></div>
-      <div id="chPaneVendor" style="display:none"></div>
     </div>
   </div>
+
+  <!-- 벤더사업 (아녹과 별개 사업, 로고 메뉴로 전환) -->
+  <div id="tabVendor" style="display:none"></div>
 
   <div id="tabStock" style="display:none">
 
@@ -3777,7 +3801,8 @@ const TAB_DEFS = [
   {key:'products',   panel:'tabProducts',   render:'renderProducts'},
   {key:'pricing',    panel:'tabPricing',    render:'renderPriceManager'},
   {key:'simulator',  panel:'tabSimulator',  render:'renderSimulator'},
-  {key:'annual',     panel:'tabAnnual',     render:'renderAnnual'}
+  {key:'annual',     panel:'tabAnnual',     render:'renderAnnual'},
+  {key:'vendor',     panel:'tabVendor',     render:'renderVendor'}   // 하단 탭에는 없음. 로고 메뉴(switchBiz)로만 들어간다
 ];
 
 function switchTab(tab){
@@ -3796,6 +3821,24 @@ function switchTab(tab){
 }
 
 // ── 탭 상태 유지 (새로고침해도 현재 탭 복원) ──
+// ── 사업 전환 (아녹 ↔ 벤더사업) ── 아녹으로 돌아올 때는 마지막에 보던 탭으로
+let _anokTab = 'dashboard';
+function switchBiz(biz){
+  toggleBizMenu(false);
+  const cur = window.__activeTab || 'dashboard';
+  if((cur==='vendor') === (biz==='vendor')) return;
+  if(biz==='vendor') _anokTab = cur;
+  switchTab(biz==='vendor' ? 'vendor' : _anokTab);
+}
+function toggleBizMenu(on){
+  const m = document.getElementById('bizMenu'); if(!m) return;
+  const open = on===undefined ? m.hidden : on;
+  m.hidden = !open;
+  document.getElementById('bizBtn').setAttribute('aria-expanded', open);
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('#biz')) toggleBizMenu(false); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') toggleBizMenu(false); });
+
 function writeTabHash(){
   const tab = window.__activeTab || 'dashboard';
   const h = (tab==='channel') ? `#${tab}/${channelSub}` : `#${tab}`;
@@ -3811,7 +3854,7 @@ function readTabHash(){
   if(!raw){ try{ raw = localStorage.getItem('anok_tab') || ''; }catch(e){} }
   raw = raw.replace(/^#/,'');
   if(!raw) return null;
-  const [tab, sub] = raw.split('/');
+  const [tab, sub] = raw==='channel/vendor' ? ['vendor'] : raw.split('/');   // 예전 주소로 열어도 벤더사업으로 연결
   if(!TAB_DEFS.some(d=>d.key===tab)) return null;
   return {tab, sub: (sub && CH_SUBS.some(s=>s.key===sub)) ? sub : null};
 }
@@ -3830,8 +3873,7 @@ const CH_SUBS = [
   {key:'popup',    pane:'chPanePopup',    render:'renderChannelPopup'},
   {key:'groupbuy', pane:'chPaneGroupbuy', render:'renderChannelGroupbuy'},
   {key:'b2b',      pane:'chPaneB2b',      render:'renderChannelB2b'},
-  {key:'inout',    pane:'chPaneInout',   render:'renderChannelInout'},
-  {key:'vendor',   pane:'chPaneVendor',   render:'renderChannelVendor'}
+  {key:'inout',    pane:'chPaneInout',   render:'renderChannelInout'}
 ];
 let channelSub = 'popup';
 
@@ -7129,7 +7171,7 @@ async function loadVendor(){
 }
 
 // 벤더 문서는 탭을 열 때만 읽는다 → 읽기에 실패해도 아녹 화면은 영향 없음
-function renderChannelVendor(){
+function renderVendor(){
   paintVendor();
   if(Date.now()-_vendorReadAt > 60000) loadVendor().then(paintVendor);
 }
@@ -7138,7 +7180,7 @@ function vendorPickDay(id, date){ vendorDaySel[id] = vendorDaySel[id]===date ? n
 function vendorToggle(key){ vendorOpen[key] = !vendorOpen[key]; paintVendor(); }
 
 function paintVendor(){
-  const el = document.getElementById('chPaneVendor');
+  const el = document.getElementById('tabVendor');
   if(!el) return;
   if(!vendorEvents || !vendorEvents.length){
     const msg = _vendorErr ? '벤더사업 데이터를 불러오지 못했습니다' : (vendorEvents ? '등록된 행사가 없습니다' : '불러오는 중');
@@ -10149,7 +10191,7 @@ setTimeout(async function(){
 
 <script>
 (function(){
-  var CAP={dashboard:['요약','채널 실적 · 이커머스 VAT 포함'],channel:['채널','팝업 · 공구 · B2B 납품 · 벤더사업'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용','월 고정비 · 변동비'],products:['상품','SKU · 원가 · 채널가'],pricing:['판매가','채널별 판매가 · 행사가'],simulator:['시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · 이커머스 VAT 포함']};
+  var CAP={dashboard:['요약','채널 실적 · 이커머스 VAT 포함'],vendor:['벤더사업','브랜드 위탁 · 판매분 정산'],channel:['채널','팝업 · 공구 · B2B 납품'],stock:['재고','배치별 유통기한 · 납품 가용'],settlement:['정산','입금 · 지급 예정'],expenses:['비용','월 고정비 · 변동비'],products:['상품','SKU · 원가 · 채널가'],pricing:['판매가','채널별 판매가 · 행사가'],simulator:['시뮬레이션','가격 · 수량 가정'],annual:['보고','누계 성과 · 만원 · 이커머스 VAT 포함']};
   var MORE=['channel','expenses','products','pricing','simulator'];
   var DOW=['일','월','화','수','목','금','토'];
   function chrome(tab){
@@ -10260,7 +10302,7 @@ document.addEventListener('click',function(e){
   function step(list,cur,d){var i=list.indexOf(cur)+d;return (i<0||i>=list.length)?null:list[i];}
   function slide(sel,d){var el=document.querySelector(sel);if(el){el.classList.remove('nx-in-l','nx-in-r');void el.offsetWidth;el.classList.add(d>0?'nx-in-r':'nx-in-l');}}
   var CYC={
-    channel:function(d){var k=step(['popup','groupbuy','b2b','inout','vendor'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
+    channel:function(d){var k=step(['popup','groupbuy','b2b','inout'],channelSub,d);if(k){switchChannelSub(k);slide('#tabChannel>div',d);}},
     pricing:function(d){var k=step(CHS,pricingCh,d);if(k){pricingCh=k;renderPriceManager();slide('#priceManagerBody .nx-list',d);}},
     simulator:function(d){var k=step(CHS,simCh,d);if(k){simSelectChannel(k);slide('#simulatorTableWrap',d);}}
   };
